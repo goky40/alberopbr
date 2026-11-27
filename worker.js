@@ -109,13 +109,11 @@ export default {
       const configuredModel = String(env.GEMINI_MODEL || "").trim();
       const geminiModels = [
         ...new Set([
-          "gemini-2.5-flash",
           "gemini-2.5-flash-lite",
+          "gemini-2.5-flash",
           "gemini-2.0-flash",
-          "gemini-2.0-flash-lite",
           configuredModel,
-          "gemini-3.8-flash",
-        ].filter(Boolean)),
+        ].filter((m) => m && m !== "gemini-3.8-flash")),
       ];
 
       let reply = "";
@@ -126,7 +124,7 @@ export default {
         const payloadBody = JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.25, maxOutputTokens: 1400 },
+          generationConfig: { temperature: 0.25, maxOutputTokens: 1050 },
         });
 
         for (const m of geminiModels) {
@@ -137,6 +135,7 @@ export default {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: payloadBody,
+                signal: AbortSignal.timeout(6500),
               }
             );
 
@@ -159,8 +158,9 @@ export default {
             }
           } catch (err) {
             if (!primaryErrTxt) {
-              primaryErrTxt = `[${m} -> fetch_error] ${String(err?.message || err)}`;
+              primaryErrTxt = `[${m} -> timeout_or_error] ${String(err?.message || err)}`;
             }
+            continue;
           }
         }
       }
