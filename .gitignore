@@ -1,0 +1,9 @@
+# مجلد ملفات التطوير الخاصة (لا يُرفع أبداً إلى GitHub)
+private/
+
+# ملفات البيئة والأسرار المحلية
+.env
+.env.*
+.dev.vars
+.wrangler/
+node_modules/
