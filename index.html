@@ -49,6 +49,24 @@
       </div>
     </header>
 
+    <section id="savedCasesBar" class="bg-[#0c1322] border border-cyan-500/35 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg">
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+        <span class="bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-xl font-black">💾 ذاكرة الجلسات والمتابعة (Cookies)</span>
+        <select id="savedCasesSelect" onchange="switchSavedCase(this.value)" class="flex-1 bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl p-2 text-white font-bold min-w-[200px]">
+          <option value="">— لا توجد قضايا محفوظة سابقاً على هذا المتصفح —</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="cookieRestoreBadge" class="text-[11px] font-bold text-emerald-300 hidden">✓ تم استرجاع جلستك تلقائياً</span>
+        <button type="button" onclick="followUpSavedCase()" class="bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-500/40 font-bold px-3 py-1.5 rounded-xl transition">
+          📩 متابعة رد دعم جديد على قضيتي
+        </button>
+        <button type="button" onclick="clearAllSavedCases()" class="bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-500/40 font-bold px-3 py-1.5 rounded-xl transition">
+          🗑️ مسح الذاكرة والكوكيز
+        </button>
+      </div>
+    </section>
+
     <section class="bg-[#0c1322] border-2 border-emerald-500/40 rounded-3xl p-5 shadow-2xl space-y-4">
       <div onclick="document.getElementById('zipInput').click()"
            ondragover="event.preventDefault(); this.classList.add('border-emerald-300')"
@@ -460,7 +478,30 @@
   <script>
     (function () {
       const ALBER_WORKER_URL = "https://alberopbr.goky40.workers.dev";
+      const CHAT_STORAGE_KEY = "alber_rsi_chat_history_v3";
       const chatHistory = [];
+
+      function saveChatHistoryToLocal() {
+        try {
+          localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatHistory.slice(-24)));
+        } catch (_) {}
+      }
+
+      function restoreChatHistoryFromLocal() {
+        try {
+          const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+          if (!raw) return;
+          const arr = JSON.parse(raw);
+          if (!Array.isArray(arr) || !arr.length) return;
+          chatHistory.length = 0;
+          arr.forEach((m) => {
+            if (m && m.text) {
+              chatHistory.push(m);
+              appendChatBubble(m.role === "User" ? "user" : "bot", m.text, false);
+            }
+          });
+        } catch (_) {}
+      }
 
       function buildCurrentContextSummary() {
         const parts = [];
@@ -563,6 +604,7 @@
 
       window.clearAlberChat = function () {
         chatHistory.length = 0;
+        try { localStorage.removeItem(CHAT_STORAGE_KEY); } catch (_) {}
         const box = document.getElementById("aiChatMessages");
         if (box) {
           box.innerHTML = "";
@@ -590,6 +632,7 @@
 
         appendChatBubble("user", userText);
         chatHistory.push({ role: "User", text: userText });
+        saveChatHistoryToLocal();
         input.value = "";
         sendBtn.disabled = true;
         sendBtn.textContent = "جاري التحليل...";
@@ -620,6 +663,7 @@
             }
             appendChatBubble("bot", reply);
             chatHistory.push({ role: "Assistant", text: reply });
+            saveChatHistoryToLocal();
           }
         } catch (err) {
           appendChatBubble("bot", "حدث خطأ في الشبكة أثناء الاتصال بخادم المساعد الذكي.", true);
@@ -635,6 +679,8 @@
           window.sendBuiltInChat();
         }
       });
+
+      window.addEventListener("DOMContentLoaded", restoreChatHistoryFromLocal);
     })();
   </script>
 </body>
