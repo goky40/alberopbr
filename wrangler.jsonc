@@ -2,6 +2,9 @@
   "name": "alberopbr",
   "main": "worker.js",
   "compatibility_date": "2026-11-19",
+  "ai": {
+    "binding": "AI"
+  },
   "kv_namespaces": [
     {
       "binding": "ALBER_CACHE",

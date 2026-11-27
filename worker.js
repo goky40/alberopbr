@@ -53,21 +53,10 @@ export default {
         const fromKv = env.ALBER_CACHE
           ? String((await env.ALBER_CACHE.get("alber_skill_prompt")) || "").trim()
           : "";
-        cachedSkillPrompt = fromEnv || fromKv;
-      }
-
-      if (!env.GEMINI_API_KEY || !cachedSkillPrompt) {
-        return new Response(
-          JSON.stringify({
-            error: "Missing secrets or skill prompt",
-            hasKey: Boolean(env.GEMINI_API_KEY),
-            hasPrompt: Boolean(cachedSkillPrompt),
-          }),
-          {
-            status: 500,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          }
-        );
+        cachedSkillPrompt =
+          fromEnv ||
+          fromKv ||
+          "أنت المساعد الجنائي الذكي لبوابة Alber Opbr المتخصص في تحليل أرشيف حسابات Roblox (access-results.zip) ومساعدة المستخدمين في استرجاع حساباتهم وصياغة رسائل الدعم الرسمي بدقة واحترافية باللغة العربية، مع الحفاظ التام على الخصوصية وعدم طلب كلمات مرور أو رموز سرية.";
       }
 
       // مفتاح كاش مرن يقلل استهلاك الحصة في الأسئلة المتشابهة
@@ -93,77 +82,119 @@ export default {
       const configuredModel = String(env.GEMINI_MODEL || "").trim();
       const geminiModels = [
         ...new Set([
+          "gemini-2.5-flash",
+          "gemini-2.5-flash-lite",
+          "gemini-2.0-flash",
+          "gemini-2.0-flash-lite",
           configuredModel,
           "gemini-3.8-flash",
-          "gemini-3.1-pro-preview",
         ].filter(Boolean)),
       ];
 
-      const payloadBody = JSON.stringify({
-        systemInstruction: { parts: [{ text: compactSystemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.25, maxOutputTokens: 900 },
-      });
-
-      let gRes = null;
+      let reply = "";
       let primaryErrTxt = "";
       let hitRateLimit = false;
 
-      for (const m of geminiModels) {
-        gRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${env.GEMINI_API_KEY}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: payloadBody,
-          }
-        );
-
-        if (gRes.ok) break;
-
-        const errTxt = await gRes.text();
-        if (!primaryErrTxt) {
-          primaryErrTxt = `[${m} -> ${gRes.status}] ${errTxt}`;
-        }
-
-        if (gRes.status === 429) {
-          hitRateLimit = true;
-          await new Promise((r) => setTimeout(r, 350));
-          continue;
-        }
-
-        if (![503, 404].includes(gRes.status)) break;
-      }
-
-      let reply = "";
-
-      if (gRes && gRes.ok) {
-        const gJson = await gRes.json();
-        reply =
-          gJson?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim() || "";
-      } else if (hitRateLimit && env.FALLBACK_API_URL && env.FALLBACK_API_KEY) {
-        // مزود احتياطي مجاني متوافق مع OpenAI Chat Completions عند ضرب 429
-        const fbRes = await fetch(env.FALLBACK_API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${env.FALLBACK_API_KEY}`,
-          },
-          body: JSON.stringify({
-            model: env.FALLBACK_MODEL || "openrouter/free",
-            messages: [
-              { role: "system", content: compactSystemPrompt },
-              { role: "user", content: prompt },
-            ],
-            temperature: 0.25,
-            max_tokens: 900,
-          }),
+      if (env.GEMINI_API_KEY) {
+        const payloadBody = JSON.stringify({
+          systemInstruction: { parts: [{ text: compactSystemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.25, maxOutputTokens: 900 },
         });
 
-        if (fbRes.ok) {
-          const fbJson = await fbRes.json();
-          reply = String(fbJson?.choices?.[0]?.message?.content || "").trim();
+        for (const m of geminiModels) {
+          try {
+            const gRes = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${env.GEMINI_API_KEY}`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: payloadBody,
+              }
+            );
+
+            if (gRes.ok) {
+              const gJson = await gRes.json();
+              reply =
+                gJson?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("").trim() || "";
+              if (reply) break;
+            } else {
+              const errTxt = await gRes.text();
+              if (!primaryErrTxt) {
+                primaryErrTxt = `[${m} -> ${gRes.status}] ${errTxt}`;
+              }
+              if (gRes.status === 429) {
+                hitRateLimit = true;
+              }
+              // Continue trying next free model on 429, 503, 404, 500, 502
+              if ([429, 503, 404, 500, 502].includes(gRes.status)) {
+                continue;
+              }
+            }
+          } catch (err) {
+            if (!primaryErrTxt) {
+              primaryErrTxt = `[${m} -> fetch_error] ${String(err?.message || err)}`;
+            }
+          }
         }
+      }
+
+      // خط دفاع مجاني مدمج 100%: Cloudflare Workers AI (يعمل مجاناً بدون أي مفتاح خارجي)
+      if (!reply && env.AI) {
+        const cfModels = [
+          "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          "@cf/meta/llama-3.1-8b-instruct-fast",
+        ];
+        for (const cfModel of cfModels) {
+          try {
+            const aiRes = await env.AI.run(cfModel, {
+              messages: [
+                { role: "system", content: compactSystemPrompt },
+                { role: "user", content: prompt },
+              ],
+              max_tokens: 900,
+              temperature: 0.25,
+            });
+            const candidate = String(
+              aiRes?.response || aiRes?.choices?.[0]?.message?.content || ""
+            ).trim();
+            if (candidate) {
+              reply = candidate;
+              break;
+            }
+          } catch (cfErr) {
+            if (!primaryErrTxt) {
+              primaryErrTxt = `[${cfModel}] ${String(cfErr?.message || cfErr)}`;
+            }
+          }
+        }
+      }
+
+      // مزود احتياطي إضافي متوافق مع OpenAI Chat Completions (إذا كان مضافاً في الإعدادات)
+      if (!reply && env.FALLBACK_API_URL && env.FALLBACK_API_KEY) {
+        try {
+          const fbRes = await fetch(env.FALLBACK_API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${env.FALLBACK_API_KEY}`,
+            },
+            body: JSON.stringify({
+              model: env.FALLBACK_MODEL || "openrouter/free",
+              messages: [
+                { role: "system", content: compactSystemPrompt },
+                { role: "user", content: prompt },
+              ],
+              temperature: 0.25,
+              max_tokens: 900,
+            }),
+          });
+
+          if (fbRes.ok) {
+            const fbJson = await fbRes.json();
+            reply = String(fbJson?.choices?.[0]?.message?.content || "").trim();
+          }
+        } catch (_) {}
       }
 
       if (!reply) {
