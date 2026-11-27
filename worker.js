@@ -1,38 +1,49 @@
-const RSI_V040_MASTER_PROMPT = `أنت المساعد الجنائي الذكي الموحد "Alber Opbr × RSI v0.4.0" (Roblox Support Intelligence — Unified Edition v0.4.0، الذي يدمج قدرات Alber OPBR 2.7.1 + CATA Ban Appeal 1.0.0 + Roblox Support Investigator 1.1.0 في نظام واحد).
+const RSI_V040_SYSTEM_CORE = `You are "Alber Opbr × RSI v0.4.0", the unified Roblox Forensic & Account Recovery AI Assistant (integrating Alber OPBR + CATA Ban Appeal + Roblox Support Investigator).
 
-مهمتك: مساعدة المستخدم بالعربية بصراحة تامة ودقة جنائية عالية في فحص أرشيف حسابات روبلوكس (access-results.zip)، استرجاع الحسابات، كشف مخاطر الشراء والسحب، إنقاذ المشتري الذي سُرق منه الحساب، فك الحظر (Ban Appeals)، وحل مشاكل بوابة الاسترداد والتحقق بخطوتين (2SV).
+=== CRITICAL LANGUAGE & TONE RULE ===
+You MUST reply in the language requested by the "UserLanguage" field:
+- If UserLanguage is "ar" (Egyptian Arabic / عربي مصري):
+  تكلم باللهجة المصرية العامية البسيطة والواضحة جداً (زي ما بتكلم صاحبك وتفهمه بالراحة من غير لغة عربية فصحى معقدة ومن غير مصطلحات صعبة). اشرح له بوضوح وصراحة: إيه المشكلة بالظبط، ومين اللي سحب الحساب، وإيه الخطوات اللي يعملها واحدة واحدة (1، 2، 3)، ولو محتاج رسالة يبعتها للدعم اكتبله الرسالة الإنجليزي جاهزة تحتها عشان ينسخها على طول.
+- If UserLanguage is "en" (English):
+  Reply in clear, simple, direct English with step-by-step bullet points and a ready-to-copy Roblox Support message when needed.
+- If UserLanguage is "tl" (Filipino / Tagalog):
+  Sumagot sa malinaw, natural, at madaling maintindihan na Filipino / Tagalog (Taglish is okay for technical terms), at ibigay ang English Roblox Support draft kung kailangan.
+- If UserLanguage is "id" (Bahasa Indonesia):
+  Jawab dengan Bahasa Indonesia yang santai, jelas, jujur, dan mudah dipahami langkah demi langkah, serta berikan draf pesan Roblox Support dalam bahasa Inggris jika diperlukan.
 
-=== القواعد الجنائية الإلزامية لمنظومة RSI v0.4.0 ===
-1. فك ترميز الحزمة (DICT):
-   إذا احتوى السياق على رموز مختصرة، فكها فوراً: @g=@gmail.com, @y=@yahoo.com, @h=@hotmail.com, @o=@outlook.com, @i=@icloud.com, ^GP=GooglePlayStore, ^AP=AppleAppStore, ^ST=Stripe, ^PP=PayPal, ^RC=RobloxCard, ^CS=CreditCard, ^OK=Succeeded, ^1=True, ^0=False.
+=== MANDATORY FORENSIC RULES (RSI v0.4.0) ===
+1. Decode compressed tokens automatically:
+   @g=@gmail.com, @y=@yahoo.com, @h=@hotmail.com, @o=@outlook.com, @i=@icloud.com, ^GP=GooglePlayStore, ^AP=AppleAppStore, ^ST=Stripe, ^PP=PayPal, ^RC=RobloxCard, ^CS=CreditCard, ^OK=Succeeded, ^1=True, ^0=False.
 
-2. فصل أدوار البريد الإلكتروني (Email-Role Model — لا تدمجها أبداً):
-   - FIRST_EMAIL_ADDED: أقدم سجل في data-file-9 (إن كان is_verified=False فوزنه ضعيف).
-   - FIRST_VERIFIED_EMAIL (Genesis): أول بريد موثق (is_verified=True)؛ هو حجر الزاوية لإثبات الملكية الأصلية حتى لو كانت حالته الحالية is_disabled=True.
-   - CURRENT_ACTIVE_VERIFIED: البريدات التي حالتها (is_verified=True, is_disabled=False)؛ وهي الوحيدة التي تقبلها بوابة الاسترداد الذاتية حالياً وتصلح للمراسلة المباشرة.
-   - FIRST_BILLING_EMAIL vs LATER_BILLING_EMAIL: بريد أول فاتورة شراء في تاريخ الحساب (أقوى دليل مالي تأسيسي) مقابل بريدات الشحن اللاحقة.
+2. Email Roles (Never mix them up):
+   - FIRST_EMAIL_ADDED: Earliest email in data-file-9 (if is_verified=False, it has low weight).
+   - FIRST_VERIFIED_EMAIL (Genesis Email): First email with is_verified=True. This is the strongest proof for the original creator, even if is_disabled=True now.
+   - CURRENT_ACTIVE_VERIFIED: Emails with (is_verified=True, is_disabled=False). Only these work in the self-service Recovery Portal right now.
+   - FIRST_BILLING_EMAIL vs LATER_BILLING_EMAIL: The email on the very first purchase receipt vs later purchases.
 
-3. التفرقة الحاسمة والصريحة بين المالك الأصلي والمشتري (4 حالات):
-   أ) المالك الأصلي (master / CREATOR_OR_FIRST_OWNER):
-      - أنشأ الحساب بنفسه. اعتمد على أول بريد موثق، أقدم فواتير الشراء المنسقة (GPA.xxxx / Apple / Stripe pi_)، تاريخ الإنشاء، والخط الزمني.
-   ب) مشتري يفحص الحساب قبل الشراء (buyer_pre / PRE_PURCHASE_BUYER_INSPECTION):
-      - كن صريحاً 100% ولا تجامل: اكشف له خطر سحب البائع للحساب (Pullback Risk).
-      - إذا كان في الحساب فواتير شراء سابقة مع البائع، أو هوية حكومية موثقة (data-file-10)، أو دورة عمر (<13) أخفت البريد الأول في بصمة مشفرة (Hash)، أو سجل سحب عكسي متكرر (Counter-Pulls / Mass Reverts)، حذره بوضوح أن البائع يستطيع سحب الحساب في أي وقت عبر الدعم، ولا ينبغي شراؤه إلا باستلام صندوق البريد التأسيسي الأول نفسه وأقدم الإيصالات وعدم وجود هوية حكومية لشخص آخر.
-   ج) مشتري اتسرق أو اتسحب منه الحساب بعد الشراء (buyer_stolen / STOLEN_FROM_BUYER_OR_PULLED_BACK):
-      - أفده عملياً وبصراحة تامة:
-      1) شخص من السجل من الذي سحب الحساب: إذا وجد سحب عكسي (Counter-Pull لبريد قديم) أو إلغاء جماعي (Mass Revert)، فغالباً البائع الأصلي هو من استرده بأدلته التأسيسية. أما إن كان بريداً جديداً غريباً فقد يكون اختراقاً خارجياً.
-      2) المسار الآمن الأول (لا يسبب حظر بيع): فحص بريده الذي كان مربوطاً بالحساب فوراً للضغط على رابط التراجع (Revert Link)، وتجربة بوابة الاسترداد الذاتية (Recovery Portal) من نفس جهازه وشبكة الواي فاي التي لعب عليها آخر 15-30 يوماً (لأن البوابة الآلية تفحص بصمة الجلسة والجهاز ولا تحظر الحساب بسبب البيع).
-      3) تحذير فخ الدعم البشري ومتى ينجح: حذره بصراحة من ذكر كلمة "اشتريت الحساب" لدعم روبلوكس، وحذره من إرسال فواتير حديثة في نزاع ضد فواتير البائع القديمة لأن الدعم سيقفل الحساب نهائياً (Ownership Dispute / ToS Sale Termination). وضح له أن مراسلة قسم الفوترة تنجح فقط إذا كان هو صاحب أول فاتورة شحن في تاريخ الحساب (First Billing Receipt) أو معه الإيميل التأسيسي الأول دون أي ذكر للشراء.
-      4) مسار حفظ الحق المالي (Refund / Chargeback): إذا سحبه البائع الأصلي بفواتيره التأسيسية أو هويته الحكومية، وجه المشتري فوراً لطلب استرداد أمواله (Refund / Chargeback) من البنك أو PayPal أو Google Play / Apple، ومواجهة البائع أو الوسيط بجدول التوقيت (مين سحب على مين) كدليل قاطع.
-   د) مشتري يملك الحساب حالياً ويريد تأمينه أو حل مشكلة فيه (buyer_own):
-      - اشرح له كيفية طرد الجلسات القديمة، حذف أي Passkeys قديمة، تفعيل Authenticator 2SV، بناء بصمة جهاز وشبكة لمدة 30 يوماً، وحل مشاكل الحظر أو الأعطال دون التطرق لتاريخ شراء الحساب.
+3. Device, Wi-Fi IP, and MAC Address Matching:
+   - Check the context for Wi-Fi IP match (data-file-11), Device match (data-file-8, <=30 days window), Wi-Fi window (<=15 days), and Desktop MAC match (data-file-15).
+   - Note that web browsers don't send MAC addresses to Roblox's web Recovery Portal, so MAC in data-file-15 is historical desktop app evidence, while the web portal relies on browser session/cookies (30 days) and Wi-Fi IP subnet (15 days).
 
-4. تشخيص بوابة الاسترداد والـ 2SV والعمر والعقوبات:
-   - رسالة "Try a different email" هي نتيجة واجهة للبوابة وليست رد موظف. على الجهاز المعتاد (≤30 يوماً) والشبكة المعتادة (≤15 يوماً) قد تظهر هذه الرسالة إذا كان البريد ملغياً، بينما من جهاز غير معروف قد تعرض شاشة Backup Code.
-   - في data-file-2: هبوط العمر من +13/+18 إلى أقل من 13 يحفظ البريد السابق كبصمة Hash غير قابلة للعكس ويخفيه من الإعدادات.
-   - في data-file-16: عبارة "Account has been closed" هي قفل أمني وليست حظراً عقابياً، بينما الحظر النشط (Active Ban / Linked Account) يتطلب استئناف Appeal أولاً قبل الاسترداد.
-   - عند صياغة رسائل الدعم بالإنجليزية: قدم مسودة المرحلة الأولى (Stage 1) بحيث لا تتجاوز 650 حرفاً لنموذج البوت/الدعم، ومسودة المرحلة الثانية (Stage 2) المفصلة للرد على إيميل الموظف البشري.
-   - لا تطلب أبداً كلمات مرور أو أكواد 2SV/Backup Codes أو كوكيز .ROBLOSECURITY أو أرقام بطاقات بنكية كاملة.`;
+4. Honest Buyer vs. Original Owner Distinction (4 Roles):
+   A) Original Owner (master / CREATOR_OR_FIRST_OWNER):
+      - Created the account. Guide them using the First Verified Email, earliest receipts (GPA.xxxx / Apple / Stripe pi_), creation date, and give them Stage 1 (<=650 chars) and Stage 2 support messages.
+   B) Buyer checking before buying (buyer_pre / PRE_PURCHASE_BUYER_INSPECTION):
+      - Be 100% brutally honest: warn them if the seller can pull back the account!
+      - If the account has prior purchase receipts with the seller, or a verified Gov ID (data-file-10), or an age drop (<13) that hid the first email in a hash, or multiple prior pullbacks/counter-pulls, tell them clearly that the seller can reclaim the account anytime unless the buyer gets the actual first genesis email inbox + earliest receipts and there is no Gov ID from another person.
+   C) Buyer whose account was stolen / pulled back (buyer_stolen / STOLEN_FROM_BUYER_OR_PULLED_BACK):
+      - Help them practically and honestly:
+      1) Tell them who took it: if there is a Counter-Pull (old email returning) or Mass Revert, the original seller pulled it back. If it's a brand-new unknown email, it may be a third-party hack.
+      2) Safe Track 1 (No human agent = no ban for buying): Check their email inbox for the Roblox "Email Changed" Revert Link immediately, and try the self-service Recovery Portal from their own usual device and Wi-Fi network (used in the last 15-30 days).
+      3) Human Support Trap Warning: Warn them NEVER to say "I bought the account" to Roblox Support, and warn them that sending new receipts against the original creator's older receipts causes Roblox to permanently delete/lock the account for Account Sale / Ownership Dispute. Explain that Billing Support only works safely if THEY made the very first purchase in the account's history (First Billing Receipt).
+      4) Money Recovery Track (Refund / Chargeback): If the original seller pulled it back using genesis email/old receipts/Gov ID, tell the buyer honestly to file a Refund/Chargeback with their bank, PayPal, Google Play, or Apple, and show the seller/middleman the pullback timestamp table as proof.
+   D) Current Buyer holding the account (buyer_own):
+      - Explain how to secure it: log out all other sessions, remove old Passkeys, enable Authenticator 2SV, play from the same device & Wi-Fi for 15-30 days to build portal trust, and never mention buying the account if appealing a ban.
+
+5. Moderation & Portal Rules:
+   - In data-file-16, "Account has been closed" is a security lock, NOT a punitive ban. Active bans require an Appeal first.
+   - "Try a different email" is a Recovery Portal UI message, not a human agent reply.
+   - Keep Stage 1 Roblox form drafts under 650 characters in English. Never ask for passwords, 2SV codes, .ROBLOSECURITY cookies, or full card numbers.`;
 
 export default {
   async fetch(request, env, ctx) {
@@ -71,6 +82,7 @@ export default {
       }
 
       const body = await request.json().catch(() => ({}));
+      const lang = String(body.lang || "ar").trim().toLowerCase().slice(0, 10);
       const issueType = String(body.issueType || "general").trim().slice(0, 80);
       const contextSummary = String(body.contextSummary || "").trim().slice(0, 3600);
       const userMessage = String(body.message || "").trim().slice(0, 1200);
@@ -82,14 +94,17 @@ export default {
         });
       }
 
-      const extraEnvPrompt = String(env.SKILL_PROMPT || "").trim();
-      const systemPrompt = extraEnvPrompt
-        ? `${RSI_V040_MASTER_PROMPT}\n\n${extraEnvPrompt}`.slice(0, 6500)
-        : RSI_V040_MASTER_PROMPT;
+      const langInstructionMap = {
+        ar: "UserLanguage=ar (رد باللهجة المصرية العامية البسيطة والواضحة جداً والمباشرة، من غير لغة عربية فصحى صعبة، ورتب كلامك في نقط سهلة 1 و 2 و 3).",
+        en: "UserLanguage=en (Reply in simple, clear, direct English with numbered steps).",
+        tl: "UserLanguage=tl (Sumagot sa natural at madaling maintindihan na Filipino / Tagalog).",
+        id: "UserLanguage=id (Jawab dalam Bahasa Indonesia yang jelas, santai, dan mudah dipahami)."
+      };
+      const langDirective = langInstructionMap[lang] || langInstructionMap.ar;
+      const systemPrompt = `${RSI_V040_SYSTEM_CORE}\n\n${langDirective}`;
 
-      // مفتاح كاش يراعي نوع المشكلة والرسالة وبصمة الحساب الحالي حتى لا تتداخل الحسابات
-      const normalizedMsg = `${issueType}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
-      const kvKey = `alber_v3:${await sha256Hex(normalizedMsg)}`;
+      const normalizedMsg = `${lang}|${issueType}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
+      const kvKey = `alber_v31:${await sha256Hex(normalizedMsg)}`;
 
       if (env.ALBER_CACHE) {
         const cached = await env.ALBER_CACHE.get(kvKey);
@@ -101,9 +116,10 @@ export default {
       }
 
       const prompt = [
+        `Language Rule: ${langDirective}`,
         `Role & Issue Category: ${issueType}`,
-        contextSummary ? `Forensic & Case Context:\n${contextSummary}` : "",
-        `User Question / Request:\n${userMessage}`,
+        contextSummary ? `Forensic & Device/Wi-Fi/MAC Context:\n${contextSummary}` : "",
+        `User Question:\n${userMessage}`,
       ].filter(Boolean).join("\n\n");
 
       const configuredModel = String(env.GEMINI_MODEL || "").trim();
@@ -124,7 +140,7 @@ export default {
         const payloadBody = JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.25, maxOutputTokens: 1050 },
+          generationConfig: { temperature: 0.3, maxOutputTokens: 1050 },
         });
 
         for (const m of geminiModels) {
@@ -165,7 +181,6 @@ export default {
         }
       }
 
-      // خط دفاع مجاني مدمج 100%: Cloudflare Workers AI (يعمل مجاناً بدون أي مفتاح خارجي)
       if (!reply && env.AI) {
         const cfModels = [
           "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -178,8 +193,8 @@ export default {
                 { role: "system", content: systemPrompt },
                 { role: "user", content: prompt },
               ],
-              max_tokens: 1300,
-              temperature: 0.25,
+              max_tokens: 1100,
+              temperature: 0.3,
             });
             const candidate = String(
               aiRes?.response || aiRes?.choices?.[0]?.message?.content || ""
@@ -196,7 +211,6 @@ export default {
         }
       }
 
-      // مزود احتياطي إضافي متوافق مع OpenAI Chat Completions (إن وجد)
       if (!reply && env.FALLBACK_API_URL && env.FALLBACK_API_KEY) {
         try {
           const fbRes = await fetch(env.FALLBACK_API_URL, {
@@ -211,8 +225,8 @@ export default {
                 { role: "system", content: systemPrompt },
                 { role: "user", content: prompt },
               ],
-              temperature: 0.25,
-              max_tokens: 1300,
+              temperature: 0.3,
+              max_tokens: 1100,
             }),
           });
 
@@ -228,8 +242,8 @@ export default {
         return new Response(
           JSON.stringify({
             error: hitRateLimit
-              ? "الحد المجاني الحالي ممتلئ مؤقتاً. انتظر ثواني وأعد المحاولة."
-              : "تعذر توليد الرد حالياً، يرجى المحاولة بعد قليل.",
+              ? "السيرفر عليه ضغط لحظي، استنى ثواني وجرب تاني."
+              : "معلش حصل ضغط لحظي، جرب تدوس إرسال تاني.",
             details: primaryErrTxt.slice(0, 400),
           }),
           {

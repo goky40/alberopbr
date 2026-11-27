@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alber Opbr × RSI v0.4.0 — البوابة الذكية للفحص الجنائي الشامل (Release 3.0.0)</title>
+  <title>Alber Opbr × RSI v0.4.0 — بوابة الفحص الجنائي الشاملة (Release 3.1.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -16,6 +16,12 @@
       background-image: radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
                         radial-gradient(circle at 85% 15%, rgba(6, 182, 212, 0.08), transparent 35%);
       color: #f1f5f9;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+    * {
+      user-select: text !important;
+      -webkit-user-select: text !important;
     }
     .mono-val { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: embed; }
     ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -24,46 +30,74 @@
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
   </style>
 </head>
-<body class="min-h-screen bg-[#050811] text-slate-100 p-3 sm:p-6 pb-24" oncontextmenu="return false;">
+<body class="min-h-screen bg-[#050811] text-slate-100 p-3 sm:p-6 pb-24">
   <div id="killScreen" class="hidden max-w-xl mx-auto mt-20 bg-rose-950/40 border border-rose-500/50 rounded-3xl p-8 text-center text-rose-300 font-bold text-base"></div>
 
   <div id="appContent" class="max-w-7xl mx-auto space-y-5">
     <header class="bg-[#0c1322]/95 backdrop-blur border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
       <div>
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-base sm:text-lg font-black text-white">Alber Opbr — البوابة الجنائية الشاملة <span class="mono-val text-emerald-400">access-results.zip</span></h1>
-          <span class="text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-bold">Release 3.0.0 • RSI v0.4.0</span>
-          <span class="text-[11px] bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-2.5 py-0.5 rounded-full font-bold">محلي 100% + ذكاء اصطناعي مجاني</span>
+          <h1 data-i18n="portalTitle" class="text-base sm:text-lg font-black text-white">Alber Opbr — بوابة الفحص الجنائي الشاملة</h1>
+          <span class="mono-val text-xs text-emerald-400 font-bold">access-results.zip</span>
+          <span class="text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-full font-bold">v3.1 • RSI v0.4.0</span>
         </div>
-        <p class="text-xs text-slate-400 mt-1">فحص جنائي محلي وعرض كامل للبريدات بدون سحابة • يميز بين المالك والمشتري وينقذ الحساب المسروق • حقن تلقائي لقواعد RSI v0.4.0 لأي AI خارجي</p>
+        <p data-i18n="portalSub" class="text-xs text-slate-400 mt-1">فحص ملفات الداتا وعرض الإيميلات من جهازك مباشرة • كوكيز ذكية باسم الحساب • مقارنة الـ Wi-Fi والـ MAC • مساعد ذكي بالمصري</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button id="topCopyBtn" onclick="copyCodecNow()" disabled class="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition shadow-lg">
-          📋 نسخ حزمة الفحص + تعليمات AI
+        <div class="flex items-center gap-1.5 bg-[#060a12] border border-cyan-500/40 rounded-xl px-2.5 py-1.5">
+          <span class="text-xs">🌐</span>
+          <select id="portalLangSelect" onchange="setPortalLanguage(this.value, true)" class="bg-transparent text-xs font-black text-cyan-300 outline-none cursor-pointer">
+            <option value="ar" class="bg-[#0c1322] text-white">🇪🇬 عربي مصري (AR)</option>
+            <option value="en" class="bg-[#0c1322] text-white">🇺🇸 English (EN)</option>
+            <option value="tl" class="bg-[#0c1322] text-white">🇵🇭 Filipino (PH)</option>
+            <option value="id" class="bg-[#0c1322] text-white">🇮🇩 Indonesia (ID)</option>
+          </select>
+        </div>
+        <button id="topCopyBtn" data-i18n="btnCopyTop" onclick="copyCodecNow()" disabled class="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition shadow-lg">
+          📋 نسخ حزمة الفحص للـ AI
         </button>
-        <button onclick="openBuiltInAssistant()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-3.5 py-2.5 rounded-xl text-xs transition shadow-lg">
-          🤖 المساعد الذكي المباشر
+        <button data-i18n="btnOpenAiTop" onclick="openBuiltInAssistant()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-3.5 py-2.5 rounded-xl text-xs transition shadow-lg">
+          🤖 المساعد الذكي
         </button>
-        <button onclick="openAIEngine('chatgpt')" class="bg-[#10a37f] hover:opacity-90 text-white font-bold px-3 py-2.5 rounded-xl text-xs transition" title="ينسخ الحزمة المحقونة بتعليمات RSI ويفتح ChatGPT">🚀 ChatGPT</button>
-        <button onclick="openAIEngine('gemini')" class="bg-[#4f46e5] hover:opacity-90 text-white font-bold px-3 py-2.5 rounded-xl text-xs transition" title="ينسخ الحزمة المحقونة بتعليمات RSI ويفتح Gemini">💎 Gemini</button>
+        <button onclick="openAIEngine('chatgpt')" class="bg-[#10a37f] hover:opacity-90 text-white font-bold px-3 py-2.5 rounded-xl text-xs transition" title="ChatGPT">🚀 ChatGPT</button>
+        <button onclick="openAIEngine('gemini')" class="bg-[#4f46e5] hover:opacity-90 text-white font-bold px-3 py-2.5 rounded-xl text-xs transition" title="Gemini">💎 Gemini</button>
       </div>
     </header>
 
-    <section id="savedCasesBar" class="bg-[#0c1322] border border-cyan-500/35 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs shadow-lg">
-      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-        <span class="bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-xl font-black">💾 ذاكرة الجلسات والمتابعة (Cookies)</span>
-        <select id="savedCasesSelect" onchange="switchSavedCase(this.value)" class="flex-1 bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl p-2 text-white font-bold min-w-[200px]">
-          <option value="">— لا توجد قضايا محفوظة سابقاً على هذا المتصفح —</option>
-        </select>
+    <section id="savedCasesBar" class="bg-[#0c1322] border-2 border-cyan-500/35 rounded-2xl p-4 space-y-3 text-xs shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+          <span data-i18n="cookieBarTitle" class="bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-xl font-black">💾 حساباتك المحفوظة على جهازك (Cookies):</span>
+          <select id="savedCasesSelect" onchange="switchSavedCase(this.value)" class="flex-1 bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl p-2 text-white font-bold min-w-[220px]">
+            <option value="" data-i18n="noSavedCases">— مفيش حسابات محفوظة لسه على متصفحك (ارفع ملف وهيتحفظ باسم الحساب تلقائياً) —</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="cookieRestoreBadge" class="text-[11px] font-bold text-emerald-300 hidden">✓ تم استرجاع الحساب تلقائياً</span>
+          <button type="button" data-i18n="btnFollowUp" onclick="followUpSavedCase()" class="bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-500/40 font-bold px-3 py-1.5 rounded-xl transition">
+            📩 جالي رد من الدعم (متابعة القضية)
+          </button>
+          <button type="button" data-i18n="btnClearCookies" onclick="clearAllSavedCases()" class="bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-500/40 font-bold px-3 py-1.5 rounded-xl transition">
+            🗑️ مسح الكوكيز
+          </button>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="cookieRestoreBadge" class="text-[11px] font-bold text-emerald-300 hidden">✓ تم استرجاع جلستك تلقائياً</span>
-        <button type="button" onclick="followUpSavedCase()" class="bg-indigo-500/25 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-500/40 font-bold px-3 py-1.5 rounded-xl transition">
-          📩 متابعة رد دعم جديد على قضيتي
-        </button>
-        <button type="button" onclick="clearAllSavedCases()" class="bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-500/40 font-bold px-3 py-1.5 rounded-xl transition">
-          🗑️ مسح الذاكرة والكوكيز
-        </button>
+
+      <div id="savedAccountPillsBox" class="flex flex-wrap gap-2"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+        <div class="bg-[#060a12] border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span id="visitorLiveNetBadge" class="text-[11px] font-bold text-cyan-300">🌐 جاري فحص الـ Wi-Fi / IP والدولة...</span>
+          <span id="liveWifiMatchBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">ارفع ملف الحساب لمقارنة الـ Wi-Fi بالداتا</span>
+        </div>
+
+        <div class="bg-[#060a12] border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+            <span class="text-[11px] font-bold text-amber-300 shrink-0">💻 MAC Address:</span>
+            <input type="text" id="userMacInput" data-i18n-placeholder="macInputPlaceholder" oninput="onUserMacInputChanged()" placeholder="حط الـ MAC بتاع جهازك (مثال AA:BB:CC:DD:EE:FF) للمقارنة بالداتا" class="flex-1 bg-[#0c1322] border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1 text-xs mono-val text-white outline-none" />
+          </div>
+          <span id="liveMacMatchBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">ارفع ملف الحساب لفحص data-file-15</span>
+        </div>
       </div>
     </section>
 
@@ -74,91 +108,90 @@
            ondrop="handleDrop(event)"
            class="border-2 border-dashed border-emerald-500/70 hover:border-emerald-400 bg-emerald-950/20 rounded-2xl p-6 text-center cursor-pointer transition">
         <input type="file" id="zipInput" class="hidden" accept=".zip,application/zip,.csv,.txt" multiple onchange="handleZipSelect(event)" />
-        <div class="inline-block bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-lg mb-2 cursor-pointer">
-          📂 اضغط هنا أو اسحب ملف access-results.zip (أو ملفات CSV) لبدء الفحص الجنائي المحلي
+        <div data-i18n="dropTitle" class="inline-block bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-lg mb-2 cursor-pointer">
+          📂 اضغط هنا أو اسحب ملف access-results.zip (أو ملفات CSV) عشان نبدأ الفحص
         </div>
-        <p class="text-xs text-slate-300">معالجة محلية 100% داخل متصفحك بدون رفع ملفاتك لأي خادم • عرض فوري للبريدات وتاريخ السحب والفواتير • حقن ذكي لهدفك مع الحزمة</p>
+        <p data-i18n="dropSub" class="text-xs text-slate-300">الفحص شغال 100% على جهازك من غير سحابة • بيعرض كل الإيميلات والفواتير ويقارن الواي فاي والـ MAC بتاعك بالداتا</p>
       </div>
-      <div id="statusBar" class="bg-[#060a12] border border-slate-800 rounded-xl px-4 py-2.5 text-xs font-bold text-amber-300">
-        في انتظار وضع ملف access-results.zip داخل البوابة (أو افتح تبويب 6 للتحدث مع المساعد الذكي مباشرة بدون ملف)...
+      <div id="statusBar" data-i18n="statusWaiting" class="bg-[#060a12] border border-slate-800 rounded-xl px-4 py-2.5 text-xs font-bold text-amber-300">
+        مستنيك ترفع ملف access-results.zip هنا (أو ادخل على المساعد الذكي في تبويب 6 على طول)...
       </div>
     </section>
 
     <nav class="bg-[#0c1322] border border-slate-800 rounded-2xl p-1.5 flex flex-wrap gap-1.5">
-      <button id="btnTabForensic" onclick="showPane('p-forensic', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950">1. التقرير الجنائي والمالك/المشتري</button>
-      <button id="btnTabDeep" onclick="showPane('p-deep', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800">2. الأجهزة والهوية والخط الزمني</button>
-      <button id="btnTabM52" onclick="showPane('p-m52', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800">3. عرض البريدات وسجل السحب (محلياً)</button>
-      <button id="btnTabCodec" onclick="showPane('p-codec', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800">4. الحزمة المحقونة للـ AI الخارجي</button>
-      <button id="btnTabManual" onclick="showPane('p-manual', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800">5. فحص يدوي (بدون ZIP)</button>
-      <button id="btnTabAiChat" onclick="showPane('p-aichat', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-cyan-300 hover:bg-slate-800 border border-cyan-500/30">6. المساعد الذكي المباشر 🤖</button>
+      <button id="btnTabForensic" data-i18n="tab1" onclick="showPane('p-forensic', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950">1. التقرير الجنائي والمالك/الشاري</button>
+      <button id="btnTabDeep" data-i18n="tab2" onclick="showPane('p-deep', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800">2. الأجهزة والواي فاي والخط الزمني</button>
+      <button id="btnTabM52" data-i18n="tab3" onclick="showPane('p-m52', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800">3. عرض الإيميلات ومين سحب على مين</button>
+      <button id="btnTabCodec" data-i18n="tab4" onclick="showPane('p-codec', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800">4. الكود المحقون لـ ChatGPT / Gemini</button>
+      <button id="btnTabManual" data-i18n="tab5" onclick="showPane('p-manual', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800">5. فحص يدوي (من غير ملف ZIP)</button>
+      <button id="btnTabAiChat" data-i18n="tab6" onclick="showPane('p-aichat', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-cyan-300 hover:bg-slate-800 border border-cyan-500/30">6. المساعد الذكي بالمصري 🤖</button>
     </nav>
 
     <section id="p-forensic" class="pane-box space-y-4">
       <div id="kpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-3.5"><div class="text-slate-400">الحساب وتاريخ الإنشاء</div><div id="kpiUser" class="font-black text-white mt-1">-</div></div>
-        <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-3.5"><div class="text-slate-400">قوة ملف الأدلة (Score)</div><div id="kpiScore" class="font-black text-emerald-400 mt-1">-</div></div>
-        <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-3.5"><div class="text-slate-400">تصنيف الصفة والملكية</div><div id="kpiOwnership" class="font-black text-cyan-300 mt-1">-</div></div>
-        <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-3.5"><div class="text-slate-400">مستوى المخاطر / السحب</div><div id="kpiRisk" class="font-black text-amber-300 mt-1">-</div></div>
+        <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-3.5"><div data-i18n="kpiUserLbl" class="text-slate-400">اسم الحساب وتاريخ الإنشاء</div><div id="kpiUser" class="font-black text-white mt-1">-</div></div>
+        <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-3.5"><div data-i18n="kpiScoreLbl" class="text-slate-400">قوة أدلة الحساب (Score)</div><div id="kpiScore" class="font-black text-emerald-400 mt-1">-</div></div>
+        <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-3.5"><div data-i18n="kpiOwnerLbl" class="text-slate-400">وضعك في الحساب (مالك / شاري)</div><div id="kpiOwnership" class="font-black text-cyan-300 mt-1">-</div></div>
+        <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-3.5"><div data-i18n="kpiRiskLbl" class="text-slate-400">نسبة الخطر / احتمال السحب</div><div id="kpiRisk" class="font-black text-amber-300 mt-1">-</div></div>
       </div>
 
       <div class="bg-[#0c1322] border-2 border-cyan-500/35 rounded-2xl p-4 space-y-3 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
           <div>
-            <h3 class="text-sm font-black text-cyan-300">🎯 حدد صفتك وهدفك من الفحص (يُحقن تلقائياً في التشخيص وفي الكود الخارج لأي AI)</h3>
-            <p class="text-[11px] text-slate-400">اختيارك هنا يغير خطة العمل ومسودة الدعم ويحقن تعليمات RSI v0.4.0 المناسبة لحالتك داخل حزمة النسخ</p>
+            <h3 data-i18n="roleHeaderTitle" class="text-sm font-black text-cyan-300">🎯 حدد إنت مين في الحساب وعايز تعمل إيه (بيتسجل في الكوكيز وبيتحقن لأي AI):</h3>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label class="block font-bold text-emerald-300 mb-1">1. صفتك بالنسبة للحساب (المالك vs المشتري):</label>
+            <label data-i18n="roleLbl" class="block font-bold text-emerald-300 mb-1">1. إنت مين بالنسبة للحساب؟</label>
             <select id="fRole" onchange="runForensicEngine()" class="w-full bg-[#060a12] border border-slate-700 focus:border-emerald-400 rounded-xl p-2.5 text-white font-bold">
-              <option value="master">👑 المالك الأصلي للحساب (أنشأت الحساب بنفسي)</option>
-              <option value="buyer_pre">🔍 مشتري يفحص الحساب قبل الشراء (هل آمن أم يُسحب؟)</option>
-              <option value="buyer_stolen">🚨 مشتري اتسرق أو اتسحب منه الحساب بعد الشراء</option>
-              <option value="buyer_own">🛡️ مشتري يملك الحساب حالياً (تأمينه / حل مشكلة)</option>
+              <option value="master" data-i18n="role_master">👑 أنا صاحب الحساب الأصلي (أنا اللي عامله)</option>
+              <option value="buyer_pre" data-i18n="role_buyer_pre">🔍 أنا شاري وبفحص الحساب قبل ما أشتريه (أشتريه ولا يتسحب؟)</option>
+              <option value="buyer_stolen" data-i18n="role_buyer_stolen">🚨 أنا شاري الحساب واتسرق/اتسحب مني بعد الشراء</option>
+              <option value="buyer_own" data-i18n="role_buyer_own">🛡️ أنا شاري الحساب ومعايا حالياً (عايز أأمنه أو أحل مشكلة فيه)</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-cyan-300 mb-1">2. المشكلة أو الهدف المطلوب بعد الفحص:</label>
+            <label data-i18n="issueLbl" class="block font-bold text-cyan-300 mb-1">2. إيه المشكلة أو اللي عايز تعمله؟</label>
             <select id="fIssue" onchange="runForensicEngine()" class="w-full bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl p-2.5 text-white font-bold">
-              <option value="hijacked">اختراق / تغيير البريد وفقدان الوصول</option>
-              <option value="pulled_back">سحب الحساب من البائع أو طرف سابق (Pullback)</option>
-              <option value="pre_buy_check">فحص أمان الحساب قبل الشراء وكشف ثغرات السحب</option>
-              <option value="secure_account">تأمين الحساب وسد ثغرات السحب بعد الشراء</option>
-              <option value="lost_2fa">قفل التحقق بخطوتين (2FA / Backup Codes / Passkey)</option>
-              <option value="portal_codes">البوابة ترفض البريد (Try a different email) أو لا تصل الأكواد</option>
-              <option value="banned">الحساب محظور / متبند (Banned / Linked Account)</option>
-              <option value="billing_refund">مشكلة شحن أو استرداد أموال (Billing / Refund)</option>
+              <option value="hijacked" data-i18n="issue_hijacked">الحساب اتسرق والإيميل اتغير ومش عارف أدخل</option>
+              <option value="pulled_back" data-i18n="issue_pulled_back">البائع أو حد قديم سحب الحساب مني (Pullback)</option>
+              <option value="pre_buy_check" data-i18n="issue_pre_buy_check">فحص قبل الشراء (هل الحساب أمان ولا ممكن يتسحب؟)</option>
+              <option value="secure_account" data-i18n="issue_secure_account">تأمين الحساب وسد ثغرات السحب بعد الشراء</option>
+              <option value="lost_2fa" data-i18n="issue_lost_2fa">قفل التحقق بخطوتين (2FA / كود الأمان / Passkey)</option>
+              <option value="portal_codes" data-i18n="issue_portal_codes">البوابة رافضة الإيميل (Try a different email) أو الكود مش بيوصل</option>
+              <option value="banned" data-i18n="issue_banned">الحساب واخد بان / محظور (Banned / Linked Account)</option>
+              <option value="billing_refund" data-i18n="issue_billing_refund">مشكلة شحن أو عايز أسترد فلوسي (Refund)</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-amber-300 mb-1">3. المدة منذ حدوث المشكلة:</label>
+            <label data-i18n="winLbl" class="block font-bold text-amber-300 mb-1">3. المشكلة دي حصلت امتى؟</label>
             <select id="fWindow" onchange="runForensicEngine()" class="w-full bg-[#060a12] border border-slate-700 focus:border-amber-400 rounded-xl p-2.5 text-white font-bold">
-              <option value="recent">أقل من 30 يوماً (حديث — نافذة التراجع والبوابة)</option>
-              <option value="old">أكثر من 30 يوماً (قديم — مسار الفوترة والأدلة التأسيسية)</option>
+              <option value="recent" data-i18n="win_recent">أقل من 30 يوم (قريب — فرصة التراجع والبوابة)</option>
+              <option value="old" data-i18n="win_old">أكتر من 30 يوم (قديم — مسار الفواتير والأدلة القديمة)</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-300 mb-1">4. تفاصيل إضافية أو آخر رد وصلك من دعم روبلوكس (اختياري — يُحقن مع الكود الخارج ليقرأه الـ AI):</label>
-          <input type="text" id="fUserContextNote" oninput="rebuildCodecPayload()" placeholder="مثال: اشتريت الحساب منذ أسبوع وفجأة خرجني، أو البوت رد عليّ بـ Try a different email..." class="w-full bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl p-2.5 text-white" />
+          <label data-i18n="noteLbl" class="block font-bold text-slate-300 mb-1">4. اكتب أي تفاصيل زيادة أو انسخ آخر رد جالك من دعم روبلوكس (اختياري):</label>
+          <input type="text" id="fUserContextNote" oninput="rebuildCodecPayload()" placeholder="مثال: اشتريت الحساب من أسبوع وفجأة خرجني، أو البوت قالي Try a different email..." class="w-full bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl p-2.5 text-white" />
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-2">
-        <button onclick="openBuiltInAssistant(true)" class="bg-indigo-500 hover:bg-indigo-400 text-white font-black px-4 py-2.5 rounded-xl text-xs transition shadow">
-          🤖 استشر المساعد الذكي في هذه النتيجة
+        <button data-i18n="btnAskAiResult" onclick="openBuiltInAssistant(true)" class="bg-indigo-500 hover:bg-indigo-400 text-white font-black px-4 py-2.5 rounded-xl text-xs transition shadow">
+          🤖 اسأل المساعد الذكي في النتيجة دي
         </button>
-        <button onclick="copyCodecNow()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition shadow">
+        <button data-i18n="btnCopyInjected" onclick="copyCodecNow()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition shadow">
           📋 نسخ الكود المحقون لـ ChatGPT / Gemini
         </button>
-        <button onclick="runForensicEngine(); runEligibilityCheck();" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-black px-4 py-2.5 rounded-xl text-xs transition shadow">
-          🔄 تحديث التقييم
+        <button data-i18n="btnRefreshEval" onclick="runForensicEngine(); runEligibilityCheck();" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-black px-4 py-2.5 rounded-xl text-xs transition shadow">
+          🔄 تحديث الفحص
         </button>
-        <button id="exportMdBtn" onclick="exportForensicMarkdown()" disabled class="bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition shadow">
-          ⬇️ تصدير التقرير الكامل (.md)
+        <button id="exportMdBtn" data-i18n="btnExportMd" onclick="exportForensicMarkdown()" disabled class="bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition shadow">
+          ⬇️ تحميل التقرير (.md)
         </button>
       </div>
 
@@ -167,67 +200,67 @@
       <div class="bg-[#0c1322] border border-indigo-500/40 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-black text-indigo-300">فحص أهلية بوابة الاسترداد الذاتية (الجهاز vs الشبكة vs دور البريد في RSI v0.4.0)</h3>
-            <p class="text-xs text-slate-400">يقارن نوع جهازك الحالي تلقائياً بسجل الأجهزة في الأرشيف مع مؤشرات الرصد العملي (30 يوماً للجهاز / 15 يوماً للشبكة)</p>
+            <h3 data-i18n="eligTitle" class="text-sm font-black text-indigo-300">فحص تطابق جهازك والواي فاي والـ MAC والإيميل مع الداتا (أهلية بوابة الاسترداد)</h3>
+            <p class="text-xs text-slate-400">بيقارن جهازك والواي فاي بتاعك والـ MAC تلقائياً بملفات الداتا (30 يوم للجهاز / 15 يوم للواي فاي)</p>
           </div>
-          <span id="autoDeviceMatchBadge" class="text-xs font-bold px-3 py-1 rounded-xl bg-slate-800 text-slate-300">فئة الجهاز الحالي: جاري الفحص...</span>
+          <span id="autoDeviceMatchBadge" class="text-xs font-bold px-3 py-1 rounded-xl bg-slate-800 text-slate-300">جهازك الحالي: جاري الفحص...</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div class="bg-[#060a12] border border-slate-800 rounded-xl p-3 space-y-2">
-            <div class="font-bold text-cyan-300">1. محور الجهاز (بصمة المتصفح/الجلسة)</div>
+            <div class="font-bold text-cyan-300">1. الجهاز والمتصفح (بصمة الجلسة)</div>
             <select id="elSameDevice" onchange="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-lg p-2 text-white">
-              <option value="yes">نفس الجهاز والمتصفح المعتاد</option>
-              <option value="no">جهاز جديد أو تم مسح بيانات المتصفح</option>
+              <option value="yes">نفس الجهاز والمتصفح اللي بفتح منه</option>
+              <option value="no">جهاز جديد أو مسحت بيانات المتصفح</option>
             </select>
-            <input type="number" id="elDeviceDays" min="0" placeholder="الأيام منذ آخر دخول من هذا الجهاز" oninput="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-lg p-2 text-white" />
-            <div id="elDeviceBadge" class="text-[11px] font-bold text-slate-400">الحالة: بيانات غير كافية</div>
+            <input type="number" id="elDeviceDays" min="0" placeholder="آخر مرة دخلت من الجهاز ده من كام يوم؟" oninput="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-lg p-2 text-white" />
+            <div id="elDeviceBadge" class="text-[11px] font-bold text-slate-400">الحالة: مستني عدد الأيام</div>
           </div>
 
           <div class="bg-[#060a12] border border-slate-800 rounded-xl p-3 space-y-2">
-            <div class="font-bold text-amber-300">2. محور الشبكة (نطاق IP الواي فاي)</div>
+            <div class="font-bold text-amber-300">2. شبكة الواي فاي (الـ IP)</div>
             <select id="elSameWifi" onchange="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-lg p-2 text-white">
-              <option value="yes">نفس شبكة الواي فاي المنزلية (نفس المزود)</option>
-              <option value="no">شبكة مختلفة أو VPN / بيانات هاتف جديدة</option>
+              <option value="yes">نفس شبكة الواي فاي بتاعة البيت</option>
+              <option value="no">واي فاي مختلف أو باقة موبايل جديدة / VPN</option>
             </select>
-            <input type="number" id="elWifiDays" min="0" placeholder="الأيام منذ آخر دخول من هذه الشبكة" oninput="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-lg p-2 text-white" />
-            <div id="elWifiBadge" class="text-[11px] font-bold text-slate-400">الحالة: بيانات غير كافية</div>
+            <input type="number" id="elWifiDays" min="0" placeholder="آخر مرة دخلت من الواي فاي ده من كام يوم؟" oninput="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-lg p-2 text-white" />
+            <div id="elWifiBadge" class="text-[11px] font-bold text-slate-400">الحالة: مستني عدد الأيام</div>
           </div>
 
           <div class="bg-[#060a12] border border-slate-800 rounded-xl p-3 space-y-2">
-            <div class="font-bold text-emerald-300">3. محور البريد الموثق المتاح معك</div>
+            <div class="font-bold text-emerald-300">3. الإيميل اللي معاك دلوقتي</div>
             <select id="elEmailAccess" onchange="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-lg p-2 text-white">
-              <option value="active_verified">أملك وصولاً لبريد موثق نشط حالياً (True,False)</option>
-              <option value="old_verified">أملك بريداً موثقاً قديماً تم تغييره/إلغاؤه</option>
-              <option value="billing_only">أملك بريد فواتير/شحن فقط غير مربوط بالحساب</option>
-              <option value="none">لا أملك وصولاً لأي بريد</option>
+              <option value="active_verified">معايا الإيميل الشغال والموثق دلوقتي (True,False)</option>
+              <option value="old_verified">معايا إيميل قديم كان موثق واتغير/اتلغى</option>
+              <option value="billing_only">معايا إيميل فواتير شحن بس</option>
+              <option value="none">ممعيش أي إيميل خالص</option>
             </select>
-            <div id="elZipHardwareNote" class="text-[11px] text-slate-400">ارفع ملف ZIP لعرض إحصائيات الأجهزة والشبكة من السجل.</div>
-            <div id="elEmailBadge" class="text-[11px] font-bold text-slate-400">الحالة: بانتظار التقييم</div>
+            <div id="elZipHardwareNote" class="text-[11px] text-slate-400">ارفع ملف الـ ZIP عشان يظهرلك عدد الأجهزة والـ IP والـ MAC.</div>
+            <div id="elEmailBadge" class="text-[11px] font-bold text-slate-400">الحالة: مستني التقييم</div>
           </div>
         </div>
         <div id="elVerdictBox" class="bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs leading-relaxed text-slate-300">
-          أدخل عدد الأيام منذ آخر دخول للجهاز والشبكة لعرض حكم الأهلية التفصيلي.
+          ارفع ملف الحساب أو اكتب عدد الأيام عشان تشوف فرصة نجاحك في بوابة الاسترداد الذاتية.
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
         <div class="bg-[#0c1322] border border-emerald-500/40 rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-black text-emerald-400">1. نقاط القوة (الأدلة المؤكدة في الأرشيف)</h3>
+          <h3 data-i18n="strengthsTitle" class="text-sm font-black text-emerald-400">1. نقط القوة في الحساب (الأدلة الثابتة في الداتا)</h3>
           <ul id="forensicStrengths" class="list-disc pr-4 space-y-1.5 text-slate-200">
-            <li>ارفع ملف access-results.zip لبدء التقييم الجنائي التلقائي.</li>
+            <li>ارفع ملف access-results.zip عشان يطلعلك التقييم الجنائي.</li>
           </ul>
         </div>
         <div class="bg-[#0c1322] border border-rose-500/40 rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-black text-rose-400">2. الثغرات والمخاطر وتضارب الأدلة</h3>
+          <h3 data-i18n="risksTitle" class="text-sm font-black text-rose-400">2. الثغرات والمخاطر (خلي بالك منها)</h3>
           <ul id="forensicRisks" class="list-disc pr-4 space-y-1.5 text-slate-200">
-            <li>في انتظار بيانات الأرشيف...</li>
+            <li>مستني ملف الداتا...</li>
           </ul>
         </div>
         <div class="bg-[#0c1322] border border-cyan-500/40 rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-black text-cyan-400">3. الخطة العملية الصريحة حسب صفتك</h3>
+          <h3 data-i18n="planTitle" class="text-sm font-black text-cyan-400">3. تعمل إيه دلوقتي خطوة بخطوة (بصراحة)</h3>
           <ul id="forensicPlan" class="list-disc pr-4 space-y-1.5 text-slate-200">
-            <li>في انتظار بيانات الأرشيف...</li>
+            <li>مستني ملف الداتا...</li>
           </ul>
         </div>
       </div>
@@ -236,88 +269,88 @@
         <div class="bg-[#0c1322] border border-amber-500/40 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-black text-amber-300">مسودة المرحلة الأولى (Stage 1 — حد 650 حرفاً لنموذج روبلوكس)</h3>
-              <p class="text-xs text-slate-400">مضبوطة تلقائياً حسب صفتك (مالك / مشتري) ونوع المشكلة</p>
+              <h3 data-i18n="stage1Title" class="text-sm font-black text-amber-300">رسالة الدعم الجاهزة — المرحلة الأولى (أقل من 650 حرف لنموذج روبلوكس)</h3>
+              <p class="text-xs text-slate-400">تقدر تحدد وتنسخ أي جزء منها عادي أو تدوس زرار النسخ</p>
             </div>
             <div class="flex items-center gap-2">
               <span id="ticketCharCount" class="mono-val text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300">0 / 650</span>
               <button onclick="copyTicketDraft()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs transition">📋 نسخ Stage 1</button>
             </div>
           </div>
-          <textarea id="ticketDraftArea" readonly class="w-full h-40 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-slate-100" dir="ltr" placeholder="ستظهر مسودة المرحلة الأولى هنا فور فحص ملف access-results.zip..."></textarea>
+          <textarea id="ticketDraftArea" class="w-full h-40 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-slate-100" dir="ltr" placeholder="هتظهر هنا رسالة الدعم الجاهزة أول ما ترفع ملف access-results.zip..."></textarea>
         </div>
 
         <div class="bg-[#0c1322] border border-cyan-500/40 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-black text-cyan-300">مسودة المتابعة البشرية التفصيلية (Stage 2 — للرد على الإيميل)</h3>
-              <p class="text-xs text-slate-400">تُرسل بعد فتح التذكرة ووصول إيميل المتابعة من الموظف البشري</p>
+              <h3 data-i18n="stage2Title" class="text-sm font-black text-cyan-300">رسالة المتابعة التفصيلية — المرحلة الثانية (لما يردوا عليك بالإيميل)</h3>
+              <p class="text-xs text-slate-400">ابعتها في الرد على إيميل التذكرة لما يتحول لموظف بشري</p>
             </div>
             <button onclick="copyStage2Draft()" class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs transition">📋 نسخ Stage 2</button>
           </div>
-          <textarea id="ticketStage2Area" readonly class="w-full h-40 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-cyan-100" dir="ltr" placeholder="ستظهر مسودة المتابعة البشرية الكاملة (Stage 2) هنا فور فحص الملف..."></textarea>
+          <textarea id="ticketStage2Area" class="w-full h-40 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-cyan-100" dir="ltr" placeholder="هتظهر هنا رسالة المتابعة الكاملة (Stage 2) أول ما ترفع الملف..."></textarea>
         </div>
       </div>
     </section>
 
     <section id="p-deep" class="pane-box hidden space-y-4 text-xs">
       <div class="bg-[#0c1322] border border-cyan-500/40 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-black text-cyan-300">الخط الزمني الجنائي الموحد (Timeline Reconstruction)</h3>
-        <div id="timelineBox" class="overflow-x-auto bg-[#060a12] border border-slate-800 rounded-xl p-2 text-slate-300">ارفع ملف access-results.zip لبناء الخط الزمني...</div>
+        <h3 class="text-sm font-black text-cyan-300">الخط الزمني الكامل لأحداث الحساب (Timeline)</h3>
+        <div id="timelineBox" class="overflow-x-auto bg-[#060a12] border border-slate-800 rounded-xl p-2 text-slate-300">ارفع ملف access-results.zip عشان يظهر الخط الزمني...</div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-black text-indigo-300">سجل الأجهزة والشبكات والجلسات (data-file-8 / 11 / 13 / 14 / 15)</h3>
-          <div id="deviceNetworkBox" class="space-y-2 text-slate-300">في انتظار رفع الملف...</div>
+          <h3 class="text-sm font-black text-indigo-300">سجل الأجهزة وعناوين الـ IP والواي فاي والـ MAC (data-file-8 / 11 / 13 / 14 / 15)</h3>
+          <div id="deviceNetworkBox" class="space-y-2 text-slate-300">مستني ترفع الملف...</div>
         </div>
 
         <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-black text-emerald-300">التحقق الحكومي والعمر والهاتف والأسماء (data-file-2 / 10 / 17 / 18 / 19)</h3>
-          <div id="identityBox" class="space-y-2 text-slate-300">في انتظار رفع الملف...</div>
+          <h3 class="text-sm font-black text-emerald-300">البطاقة الحكومية والعمر والموبايل والأسماء (data-file-2 / 10 / 17 / 18 / 19)</h3>
+          <div id="identityBox" class="space-y-2 text-slate-300">مستني ترفع الملف...</div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-[#0c1322] border border-amber-500/40 rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-black text-amber-300">التحليل المالي والفواتير المنسقة وبريدات الدفع (data-file-3)</h3>
-          <div id="billingDeepBox" class="space-y-2 text-slate-300">في انتظار رفع الملف...</div>
+          <h3 class="text-sm font-black text-amber-300">كل فواتير الشحن وإيميلات الدفع (data-file-3)</h3>
+          <div id="billingDeepBox" class="space-y-2 text-slate-300">مستني ترفع الملف...</div>
         </div>
 
         <div class="bg-[#0c1322] border border-rose-500/40 rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-black text-rose-300">سجل العقوبات والحظر والقفل الأمني (data-file-16)</h3>
-          <div id="moderationDeepBox" class="space-y-2 text-slate-300">في انتظار رفع الملف...</div>
+          <h3 class="text-sm font-black text-rose-300">سجل البان والعقوبات والقفل الأمني (data-file-16)</h3>
+          <div id="moderationDeepBox" class="space-y-2 text-slate-300">مستني ترفع الملف...</div>
         </div>
       </div>
 
       <div class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 space-y-2">
-        <h3 class="text-sm font-black text-slate-200">جرد ملفات الأرشيف وفحص أمان المسارات</h3>
-        <div id="inventoryBox" class="text-slate-300">في انتظار رفع الملف...</div>
+        <h3 class="text-sm font-black text-slate-200">جرد ملفات الداتا</h3>
+        <div id="inventoryBox" class="text-slate-300">مستني ترفع الملف...</div>
       </div>
     </section>
 
     <section id="p-m52" class="pane-box hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div class="bg-[#0c1322] border border-rose-500/40 rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-black text-rose-300">أول بريد مسجل وأول بريد موثق معتمد (Genesis / First Verified Email)</h3>
-          <div id="firstEmailBox" class="text-xs text-slate-300">اختر ملف الأرشيف أعلاه لعرض البريدات محلياً بدون سحابة...</div>
+          <h3 class="text-sm font-black text-rose-300">أول إيميل اتسجل وأول إيميل موثق (Genesis Email)</h3>
+          <div id="firstEmailBox" class="text-xs text-slate-300">ارفع ملف الداتا فوق عشان تشوف الإيميلات هنا من غير سحابة...</div>
         </div>
         <div class="bg-[#0c1322] border border-cyan-500/40 rounded-2xl p-4 space-y-2">
-          <h3 class="text-sm font-black text-cyan-300">مقارنة أول بريد موثق مع تاريخ إنشاء الحساب</h3>
-          <div id="gapBox" class="text-xs text-slate-300">اختر ملف الأرشيف أعلاه لبدء الفحص التلقائي...</div>
+          <h3 class="text-sm font-black text-cyan-300">الفرق بين وقت عمل الحساب وأول إيميل</h3>
+          <div id="gapBox" class="text-xs text-slate-300">ارفع ملف الداتا فوق عشان يبدأ الفحص...</div>
         </div>
       </div>
 
       <div class="bg-[#0c1322] border border-emerald-500/40 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-black text-emerald-300">البريدات النشطة حالياً في الحساب والدعم (تُعرض محلياً 100% من متصفحك)</h3>
+        <h3 class="text-sm font-black text-emerald-300">الإيميلات اللي شغالة دلوقتي في الحساب والدعم (بتتعرض من جهازك مباشرة وتقدر تنسخها عادي)</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div class="bg-[#060a12] border border-emerald-500/30 rounded-xl p-3">
-            <div class="text-xs font-bold text-emerald-400 mb-1.5">1. نشط وموثق في الدعم والبوابة (is_verified=True, is_disabled=False):</div>
-            <div id="activeTrueFalseBox" class="mono-val text-xs text-emerald-200 space-y-1.5">لا توجد بيانات حتى الآن</div>
+            <div class="text-xs font-bold text-emerald-400 mb-1.5">1. إيميل شغال وموثق دلوقتي (True,False):</div>
+            <div id="activeTrueFalseBox" class="mono-val text-xs text-emerald-200 space-y-1.5">مفيش بيانات لسه</div>
           </div>
           <div class="bg-[#060a12] border border-amber-500/30 rounded-xl p-3">
-            <div class="text-xs font-bold text-amber-400 mb-1.5">2. نشط غير موثق (is_verified=False, is_disabled=False):</div>
-            <div id="activeFalseFalseBox" class="mono-val text-xs text-amber-200 space-y-1.5">لا توجد بيانات حتى الآن</div>
+            <div class="text-xs font-bold text-amber-400 mb-1.5">2. إيميل شغال بس مش موثق (False,False):</div>
+            <div id="activeFalseFalseBox" class="mono-val text-xs text-amber-200 space-y-1.5">مفيش بيانات لسه</div>
           </div>
         </div>
       </div>
@@ -325,150 +358,149 @@
       <div class="bg-[#0c1322] border border-cyan-500/40 rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-black text-cyan-300">📧 سجل جميع البريدات الكامل وتصنيف أدوارها الجنائية (data-file-9 — محلياً بدون سحابة)</h3>
-            <p class="text-xs text-slate-400">يعرض كل بريد مر على الحساب بالترتيب الزمني مع دوره وفق منظومة RSI v0.4.0 وزر نسخ سريع</p>
+            <h3 class="text-sm font-black text-cyan-300">📧 جدول كل الإيميلات اللي عدت على الحساب بالترتيب (data-file-9 — محلياً بدون سحابة)</h3>
+            <p class="text-xs text-slate-400">حدد وانسخ أي إيميل براحتك أو دوس على زرار (نسخ) اللي جنبه</p>
           </div>
         </div>
         <div id="allEmailsTableBox" class="overflow-x-auto bg-[#060a12] border border-slate-800 rounded-xl p-2 text-xs text-slate-300">
-          ارفع ملف access-results.zip (أو data-file-9.csv) لعرض جدول البريدات الكامل هنا فوراً بدون أي اتصال سحابي...
+          ارفع ملف access-results.zip (أو data-file-9.csv) عشان يظهرلك جدول الإيميلات كلها هنا فوراً...
         </div>
       </div>
 
       <div class="bg-[#0c1322] border border-amber-500/40 rounded-2xl p-4 space-y-3">
-        <h3 class="text-sm font-black text-amber-300">عدادات السحب وجدول (مين سحب على مين) والفترات الزمنية</h3>
+        <h3 class="text-sm font-black text-amber-300">عدادات السحب وجدول (مين سحب على مين) بالتوقيت</h3>
         <div id="countersBox" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">
-          <div class="bg-[#060a12] p-2 rounded-xl border border-slate-800"><div class="text-lg font-black">-</div><div>إجمالي السجلات</div></div>
+          <div class="bg-[#060a12] p-2 rounded-xl border border-slate-800"><div class="text-lg font-black">-</div><div>كل السجلات</div></div>
           <div class="bg-[#060a12] p-2 rounded-xl border border-rose-500/40"><div class="text-lg font-black text-rose-400">-</div><div>مرات السحب</div></div>
           <div class="bg-[#060a12] p-2 rounded-xl border border-amber-500/40"><div class="text-lg font-black text-amber-400">-</div><div>سحب عكسي</div></div>
           <div class="bg-[#060a12] p-2 rounded-xl border border-purple-500/40"><div class="text-lg font-black text-purple-400">-</div><div>إلغاء جماعي</div></div>
-          <div class="bg-[#060a12] p-2 rounded-xl border border-emerald-500/40"><div class="text-lg font-black text-emerald-400">-</div><div>بريدات نشطة (False)</div></div>
+          <div class="bg-[#060a12] p-2 rounded-xl border border-emerald-500/40"><div class="text-lg font-black text-emerald-400">-</div><div>إيميلات شغالة</div></div>
         </div>
-        <div id="massRevertBox" class="text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-xl p-3">في انتظار رفع الملف...</div>
-        <div id="chainTableBox" class="overflow-x-auto bg-[#060a12] border border-slate-800 rounded-xl p-2 text-xs">في انتظار رفع الملف...</div>
+        <div id="massRevertBox" class="text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-xl p-3">مستني ترفع الملف...</div>
+        <div id="chainTableBox" class="overflow-x-auto bg-[#060a12] border border-slate-800 rounded-xl p-2 text-xs">مستني ترفع الملف...</div>
       </div>
     </section>
 
     <section id="p-codec" class="pane-box hidden bg-[#0c1322] border border-emerald-500/40 rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <div>
-          <h3 class="text-sm font-black text-emerald-300">حزمة الأدلة المحقونة بقواعد RSI v0.4.0 وهدف المستخدم (جاهزة لأي AI خارجي)</h3>
-          <p class="text-xs text-slate-400">تحتوي على قواعد النظام الجنائية + صفتك (مالك / مشتري قبل الشراء / مشتري مسروق) + البيانات المضغوطة ليفهمها ChatGPT أو Gemini فوراً</p>
+          <h3 class="text-sm font-black text-emerald-300">الكود المحقون بتعليمات النظام وهدفك (جاهز تحطه في ChatGPT أو Gemini)</h3>
+          <p class="text-xs text-slate-400">متحقن فيه إنك مالك أو شاري، ونتيجة الواي فاي والـ MAC، وكل الداتا عشان أي AI يفهمك ويرد عليك بالمصري فوراً</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="openBuiltInAssistant(true)" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition">🤖 أرسل الحزمة للمساعد المدمج</button>
-          <button onclick="copyCodecNow()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition">📋 نسخ الحزمة المحقونة</button>
+          <button onclick="openBuiltInAssistant(true)" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition">🤖 ابعته للمساعد الذكي هنا</button>
+          <button onclick="copyCodecNow()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition">📋 نسخ الكود المحقون</button>
           <button onclick="openAIEngine('gemini')" class="bg-[#4f46e5] hover:opacity-90 text-white font-bold px-3 py-2 rounded-xl text-xs transition">💎 افتح Gemini</button>
           <button onclick="openAIEngine('chatgpt')" class="bg-[#10a37f] hover:opacity-90 text-white font-bold px-3 py-2 rounded-xl text-xs transition">🚀 افتح ChatGPT</button>
         </div>
       </div>
-      <textarea id="codecArea" readonly class="w-full h-96 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-emerald-200" dir="ltr" placeholder="ستظهر الحزمة المحقونة بتعليمات RSI v0.4.0 وهدفك هنا تلقائياً فور رفع الملف..."></textarea>
+      <textarea id="codecArea" class="w-full h-96 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-emerald-200" dir="ltr" placeholder="هيظهر الكود المحقون هنا تلقائياً أول ما ترفع الملف..."></textarea>
     </section>
 
     <section id="p-manual" class="pane-box hidden bg-[#0c1322] border border-slate-800 rounded-2xl p-5 space-y-4">
       <div class="border-b border-slate-800 pb-3">
-        <h3 class="text-sm font-black text-amber-300">مسار الإدخال اليدوي المحقون بقواعد RSI v0.4.0 (لمن لا يملك ملف access-results.zip)</h3>
-        <p class="text-xs text-slate-400 mt-1">حدد صفتك ومشكلتك ليتم توليد حزمة توجيه وتشخيص كاملة للمساعد الذكي أو لأي AI خارجي</p>
+        <h3 class="text-sm font-black text-amber-300">فحص يدوي سريع (لو ممعكش ملف access-results.zip)</h3>
+        <p class="text-xs text-slate-400 mt-1">املأ البيانات اللي تعرفها وهنطلعلك كود توجيه جاهز للمساعد الذكي</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="space-y-3 text-xs">
           <div>
-            <label class="block font-bold text-slate-300 mb-1">رابط الاستعادة أو اسم الحساب:</label>
-            <input type="text" id="manualUrl" placeholder="https://www.roblox.com/...identifier=USERNAME أو اسم الحساب" oninput="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white" />
+            <label class="block font-bold text-slate-300 mb-1">اسم الحساب أو رابط الاسترداد:</label>
+            <input type="text" id="manualUrl" placeholder="اسم الحساب (Username)" oninput="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white" />
           </div>
           <div>
-            <label class="block font-bold text-emerald-300 mb-1">صفتك بالنسبة للحساب (المالك vs المشتري):</label>
+            <label class="block font-bold text-emerald-300 mb-1">إنت مين بالنسبة للحساب؟</label>
             <select id="manualRole" onchange="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white font-bold">
-              <option value="master">👑 المالك الأصلي للحساب (أنشأته بنفسي)</option>
-              <option value="buyer_pre">🔍 مشتري يفحص الحساب قبل الشراء</option>
-              <option value="buyer_stolen">🚨 مشتري اتسرق أو اتسحب منه الحساب بعد الشراء</option>
-              <option value="buyer_own">🛡️ مشتري يملك الحساب حالياً ويريد تأمينه/حل مشكلة</option>
+              <option value="master">👑 صاحب الحساب الأصلي (أنا اللي عامله)</option>
+              <option value="buyer_pre">🔍 شاري وبفحص الحساب قبل ما أشتريه</option>
+              <option value="buyer_stolen">🚨 شاري واتسرق/اتسحب مني الحساب بعد الشراء</option>
+              <option value="buyer_own">🛡️ شاري ومعايا الحساب حالياً (تأمين / حل مشكلة)</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-cyan-300 mb-1">المشكلة أو الهدف المطلوب:</label>
+            <label class="block font-bold text-cyan-300 mb-1">إيه المشكلة؟</label>
             <select id="manualReason" onchange="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white font-bold">
-              <option value="portal_codes">البوابة ترفض البريد (Try a different email) أو لا تصل الأكواد</option>
-              <option value="lost_2fa">فقدان تطبيق 2FA وضياع أكواد النسخ الاحتياطي</option>
-              <option value="hijacked">الحساب مسروق وتم تغيير البريد الإلكتروني</option>
-              <option value="pulled_back">البائع سحب الحساب بعد الشراء (Pullback)</option>
-              <option value="pre_buy_check">استشارة فحص أمان قبل شراء حساب</option>
-              <option value="banned">الحساب متبند أو محظور (Banned / Linked Account)</option>
-              <option value="billing_refund">مشكلة شحن أو طلب استرداد مالي (Refund)</option>
+              <option value="portal_codes">البوابة رافضة الإيميل (Try a different email) أو الكود مش بيوصل</option>
+              <option value="lost_2fa">قفل التحقق بخطوتين (2FA / Backup Code)</option>
+              <option value="hijacked">الحساب مسروق والإيميل اتغير</option>
+              <option value="pulled_back">البائع سحب الحساب بعد ما اشتريته (Pullback)</option>
+              <option value="pre_buy_check">عايز أعرف أشتري الحساب ولا لأ</option>
+              <option value="banned">الحساب واخد بان (Banned)</option>
+              <option value="billing_refund">مشكلة شحن أو استرجاع فلوس (Refund)</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-300 mb-1">المدة منذ المشكلة:</label>
+            <label class="block font-bold text-slate-300 mb-1">المشكلة حصلت امتى؟</label>
             <select id="manualTime" onchange="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white">
-              <option value="recent">أقل من 30 يوماً (حديث)</option>
-              <option value="old">أكثر من 30 يوماً (قديم - مسار الفوترة والأدلة التأسيسية)</option>
+              <option value="recent">أقل من 30 يوم (قريب)</option>
+              <option value="old">أكتر من 30 يوم (قديم)</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold text-slate-300 mb-1">البريد المتاح معك حالياً:</label>
+            <label class="block font-bold text-slate-300 mb-1">الإيميل اللي معاك:</label>
             <input type="text" id="manualEmail" placeholder="example@gmail.com" oninput="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white" />
           </div>
           <div>
-            <label class="block font-bold text-slate-300 mb-1">رقم إيصال الشحن إن وجد (GPA / Apple / Stripe):</label>
-            <input type="text" id="manualReceipt" placeholder="GPA.xxxx... أو رقم الطلب" oninput="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white" />
+            <label class="block font-bold text-slate-300 mb-1">رقم فاتورة الشحن لو معاك (GPA / Apple / Stripe):</label>
+            <input type="text" id="manualReceipt" placeholder="GPA.xxxx..." oninput="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white" />
           </div>
           <div>
-            <label class="block font-bold text-slate-300 mb-1">تفاصيل إضافية أو نص رد الدعم الأخير:</label>
-            <input type="text" id="manualExtraNote" placeholder="اكتب ما حدث معك أو الصق رد الدعم..." oninput="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white" />
+            <label class="block font-bold text-slate-300 mb-1">تفاصيل إضافية أو آخر رد من الدعم:</label>
+            <input type="text" id="manualExtraNote" placeholder="احكي اللي حصل باختصار..." oninput="runManualCheck()" class="w-full bg-[#060a12] border border-slate-800 rounded-lg p-2.5 text-white" />
           </div>
         </div>
         <div class="space-y-3">
-          <label class="block font-bold text-xs text-slate-300">التقرير اليدوي المحقون بتعليمات RSI v0.4.0:</label>
-          <textarea id="manualOut" readonly class="w-full h-80 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-emerald-200" dir="ltr"></textarea>
+          <label class="block font-bold text-xs text-slate-300">التقرير اليدوي الجاهز:</label>
+          <textarea id="manualOut" class="w-full h-80 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-emerald-200" dir="ltr"></textarea>
           <div class="flex flex-wrap gap-2">
-            <button onclick="copyManualText()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-xs transition">📋 نسخ التقرير المحقون</button>
-            <button onclick="openBuiltInAssistant(false, true)" class="flex-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black py-2.5 rounded-xl text-xs transition">🤖 أرسل للمساعد الذكي</button>
+            <button onclick="copyManualText()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-xs transition">📋 نسخ التقرير</button>
+            <button onclick="openBuiltInAssistant(false, true)" class="flex-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black py-2.5 rounded-xl text-xs transition">🤖 ابعته للمساعد الذكي</button>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="p-aichat" class="pane-box hidden bg-[#0c1322] border border-cyan-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
+    <section id="p-aichat" class="pane-box hidden bg-[#0c1322] border-2 border-cyan-500/40 rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
-          <h3 class="text-sm font-black text-cyan-300">🤖 المساعد الجنائي الذكي المباشر — Alber Opbr × RSI v0.4.0</h3>
-          <p class="text-xs text-slate-400 mt-0.5">يعمل بمنظومة RSI v0.4.0 الموحدة مجاناً وبلا حدود • يرد بصراحة تامة ويعرف الفرق بين المالك والمشتري</p>
+          <h3 data-i18n="chatTitle" class="text-sm sm:text-base font-black text-cyan-300">🤖 المساعد الذكي المباشر (بيتكلم مصري عادي ويفهمك خطوة بخطوة)</h3>
+          <p data-i18n="chatSub" class="text-xs text-slate-400 mt-0.5">اسأله أي سؤال أو دوس على زرار من الأزرار الجاهزة تحت وهيرد عليك بصراحة ومن غير كلام معقد</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="aiWorkerBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">متصل بالخادم (RSI v0.4.0)</span>
+          <span id="aiWorkerBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">متصل وجاهز</span>
           <button type="button" onclick="attachZipSummaryToChat()" class="bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold px-3 py-1.5 rounded-xl text-xs transition">
-            📎 إرفاق بيانات الفحص الحالية
+            📎 اربط داتا الحساب بالشات
           </button>
           <button type="button" onclick="clearAlberChat()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-1.5 rounded-xl text-xs transition">
-            🗑️ مسح المحادثة
+            🗑️ مسح الشات
           </button>
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-1.5 text-[11px]">
-        <button type="button" onclick="setQuickChatPrompt('أنا أفكر في شراء هذا الحساب، افحص لي بصراحة تامة هل هو آمن للشراء أم خطر سحبه (Pullback) مرتفع؟ وما الثغرات الموجودة فيه؟')" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 px-2.5 py-1.5 rounded-xl font-bold transition">🔍 فحص صريح قبل شراء حساب</button>
-        <button type="button" onclick="setQuickChatPrompt('أنا اشتريت هذا الحساب واتسحب/اتسرق مني! حلل سجل البريدات وقل لي بصراحة من سحبه وما خطة الإنقاذ الآمنة أو استرداد أموالي؟')" class="bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 px-2.5 py-1.5 rounded-xl font-bold transition">🚨 مشتري اتسرق منه الحساب</button>
-        <button type="button" onclick="setQuickChatPrompt('أنا المالك الأصلي للحساب، حلل البريدات النشطة والتأسيسية والفواتير واكتب لي خطة الاسترداد ومسودة الدعم الجاهزة.')" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl font-bold transition">👑 استرداد للمالك الأصلي</button>
-        <button type="button" onclick="setQuickChatPrompt('الحساب عليه حظر (Banned / Moderated)، حلل سجل العقوبات واكتب لي رسالة استئناف قوية ومطابقة لقواعد CATA/RSI.')" class="bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 px-2.5 py-1.5 rounded-xl font-bold transition">⚖️ استئناف حظر (Ban Appeal)</button>
-        <button type="button" onclick="setQuickChatPrompt('بوابة الاسترداد ترفض البريد (Try a different email) أو تطلب كود 2FA / Backup Code غير متوفر معي، ما التشخيص والحل؟')" class="bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 px-2.5 py-1.5 rounded-xl font-bold transition">🔐 حل مشكلة البوابة و2FA</button>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+        <button type="button" data-i18n="qBtn1" onclick="setQuickChatPrompt(this.textContent)" class="bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 p-2.5 rounded-xl font-bold text-right transition">🔍 ناوي أشتري الحساب ده.. أشتريه ولا هيتسحب مني؟</button>
+        <button type="button" data-i18n="qBtn2" onclick="setQuickChatPrompt(this.textContent)" class="bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 p-2.5 rounded-xl font-bold text-right transition">🚨 أنا شاري الحساب واتسحب مني.. مين سحبه وأعمل إيه؟</button>
+        <button type="button" data-i18n="qBtn3" onclick="setQuickChatPrompt(this.textContent)" class="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 p-2.5 rounded-xl font-bold text-right transition">👑 ده حسابي الأصلي واتسرق.. أرجعه إزاي خطوة بخطوة؟</button>
+        <button type="button" data-i18n="qBtn4" onclick="setQuickChatPrompt(this.textContent)" class="bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 p-2.5 rounded-xl font-bold text-right transition">⛔ الحساب واخد بان (Banned).. أفتح التماس إزاي؟</button>
+        <button type="button" data-i18n="qBtn5" onclick="setQuickChatPrompt(this.textContent)" class="bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 p-2.5 rounded-xl font-bold text-right transition sm:col-span-2">🔐 البوابة رافضة الإيميل أو طالبة كود 2FA.. إيه الحل؟</button>
       </div>
 
-      <div id="aiChatMessages" class="bg-[#060a12] border border-slate-800 rounded-2xl p-4 min-h-[320px] max-h-[55vh] overflow-y-auto space-y-3 text-xs leading-relaxed">
+      <div id="aiChatMessages" class="bg-[#060a12] border border-slate-800 rounded-2xl p-4 min-h-[320px] max-h-[58vh] overflow-y-auto space-y-3 text-xs leading-relaxed">
         <div class="bg-[#0c1322] border border-slate-800 rounded-xl p-3.5 text-slate-200">
-          <div class="text-[11px] font-bold text-cyan-400 mb-1">Alber Opbr × RSI v0.4.0 AI</div>
-          أهلاً بك في منظومة الفحص الجنائي الموحدة (RSI v0.4.0)!
-          • سواء كنت <b>المالك الأصلي</b>، أو <b>مشترياً يفحص حساباً قبل شرائه</b>، أو <b>مشترياً سُحب منه الحساب</b>، اكتب سؤالك أو اضغط أحد الأزرار السريعة أعلاه وسأرد عليك بصراحة تامة وبخطة عملية مفصلة.
+          <div class="text-[11px] font-bold text-cyan-400 mb-1">Alber Opbr AI</div>
+          منور يا غالي!  👋
+          أنا معاك هنا عشان أفهمك كل حاجة في حسابك بالراحة وبالمصري البسيط:
+          • لو رفعت ملف <b>access-results.zip</b>، دوس على أي زرار من اللي فوقي دول وهقولك الخلاصة بصراحة (سواء إنت صاحب الحساب الأصلي أو شاري الحساب).
+          • وتقدر تنسخ أي كلام من الموقع أو من ردودي بسهولة.
         </div>
       </div>
 
       <div class="space-y-2">
         <div class="flex flex-col sm:flex-row gap-2">
-          <textarea id="aiChatInput" rows="2" placeholder="اكتب سؤالك أو الصق رد دعم روبلوكس هنا... (Enter للإرسال، Shift+Enter لسطر جديد)" class="flex-1 bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl p-3 text-xs text-white outline-none resize-y"></textarea>
+          <textarea id="aiChatInput" rows="2" placeholder="اكتب سؤالك هنا براحتك أو انسخ رد دعم روبلوكس... (دوس Enter للإرسال)" class="flex-1 bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl p-3 text-xs text-white outline-none resize-y"></textarea>
           <button id="aiChatSendBtn" type="button" onclick="sendBuiltInChat()" class="bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 font-black px-6 py-3 rounded-xl text-xs transition shrink-0">
             إرسال 🚀
           </button>
-        </div>
-        <div class="text-[11px] text-slate-400">
-          تنبيه أمني (RSI Section 15): لا تشارك كلمات المرور أو أكواد التحقق (2SV / Backup Codes) أو كوكيز `.ROBLOSECURITY` أو بيانات البطاقات البنكية الكاملة.
         </div>
       </div>
     </section>
@@ -509,6 +541,8 @@
         const kpiScore = (document.getElementById("kpiScore")?.textContent || "").trim();
         const kpiOwnership = (document.getElementById("kpiOwnership")?.textContent || "").trim();
         const kpiRisk = (document.getElementById("kpiRisk")?.textContent || "").trim();
+        const wifiBadge = (document.getElementById("liveWifiMatchBadge")?.textContent || "").trim();
+        const macBadge = (document.getElementById("liveMacMatchBadge")?.textContent || "").trim();
         const role = document.getElementById("fRole")?.value || "master";
         const issue = document.getElementById("fIssue")?.value || "hijacked";
         const win = document.getElementById("fWindow")?.value || "recent";
@@ -517,14 +551,16 @@
         const manual = (document.getElementById("manualOut")?.value || "").trim();
 
         parts.push(`ClaimantRole=${role} | Issue=${issue} | TimeWindow=${win}`);
-        if (kpiUser && kpiUser !== "-") parts.push(`Account=${kpiUser} | EvidenceScore=${kpiScore} | OwnershipStatus=${kpiOwnership} | Risk=${kpiRisk}`);
+        if (kpiUser && kpiUser !== "-") parts.push(`Account=${kpiUser} | Score=${kpiScore} | Ownership=${kpiOwnership} | Risk=${kpiRisk}`);
+        if (wifiBadge) parts.push(`WiFiMatch=${wifiBadge}`);
+        if (macBadge) parts.push(`MacMatch=${macBadge}`);
         if (userNote) parts.push(`UserNote=${userNote}`);
         if (codec) {
           parts.push(`ForensicCodec:\n${codec.slice(0, 2600)}`);
         } else if (manual) {
           parts.push(`ManualReport:\n${manual.slice(0, 1800)}`);
         }
-        return parts.join("\n").slice(0, 3200);
+        return parts.join("\n").slice(0, 3300);
       }
 
       function appendChatBubble(role, text, isError = false) {
@@ -532,23 +568,40 @@
         if (!box) return;
         const wrap = document.createElement("div");
         if (role === "user") {
-          wrap.className = "bg-cyan-500/15 border border-cyan-500/35 rounded-xl p-3.5 text-slate-100 mr-auto max-w-[90%] whitespace-pre-wrap";
+          wrap.className = "bg-cyan-500/15 border border-cyan-500/35 rounded-xl p-3.5 text-slate-100 mr-auto max-w-[92%] whitespace-pre-wrap";
         } else if (isError) {
           wrap.className = "bg-rose-950/40 border border-rose-500/40 rounded-xl p-3.5 text-rose-200 whitespace-pre-wrap";
         } else {
           wrap.className = "bg-[#0c1322] border border-slate-800 rounded-xl p-3.5 text-slate-200 whitespace-pre-wrap";
         }
 
+        const topBar = document.createElement("div");
+        topBar.className = "flex items-center justify-between gap-2 mb-1.5";
+
         const header = document.createElement("div");
         header.className = role === "user"
-          ? "text-[11px] font-bold text-cyan-300 mb-1"
-          : (isError ? "text-[11px] font-bold text-rose-400 mb-1" : "text-[11px] font-bold text-emerald-400 mb-1");
-        header.textContent = role === "user" ? "أنت" : (isError ? "تنبيه النظام" : "Alber Opbr × RSI v0.4.0 AI");
+          ? "text-[11px] font-bold text-cyan-300"
+          : (isError ? "text-[11px] font-bold text-rose-400" : "text-[11px] font-bold text-emerald-400");
+        header.textContent = role === "user" ? "أنت" : (isError ? "تنبيه" : "Alber Opbr AI");
+        topBar.appendChild(header);
+
+        if (role !== "user" && !isError) {
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "bg-slate-800 hover:bg-slate-700 text-emerald-300 px-2.5 py-0.5 rounded-lg text-[10px] font-bold transition";
+          copyBtn.textContent = "📋 نسخ الرد";
+          copyBtn.addEventListener("click", () => {
+            navigator.clipboard.writeText(text).catch(() => {});
+            copyBtn.textContent = "✓ اتنسخ!";
+            setTimeout(() => { copyBtn.textContent = "📋 نسخ الرد"; }, 1500);
+          });
+          topBar.appendChild(copyBtn);
+        }
 
         const body = document.createElement("div");
         body.textContent = text;
 
-        wrap.appendChild(header);
+        wrap.appendChild(topBar);
         wrap.appendChild(body);
         box.appendChild(wrap);
         box.scrollTop = box.scrollHeight;
@@ -569,13 +622,13 @@
           const input = document.getElementById("aiChatInput");
           if (codec && input) {
             if (role === "buyer_pre") {
-              input.value = "أنا أفكر في شراء هذا الحساب، حلل حزمة الفحص المرفقة بصراحة تامة: هل الحساب آمن للشراء أم خطر سحبه (Pullback) مرتفع؟ وما وضع البريدات والفواتير؟";
+              input.value = "ناوي أشتري الحساب ده.. بص على الداتا وقولي بصراحة أشتريه ولا البائع ممكن يسحبه مني؟";
             } else if (role === "buyer_stolen") {
-              input.value = "أنا اشتريت هذا الحساب ثم سُحب/سُرق مني! حلل حزمة الفحص المرفقة بصراحة: من الذي سحبه؟ وما هي خطة الإنقاذ الآمنة أو طريقة استرداد أموالي دون الوقوع في فخ حذف الحساب؟";
+              input.value = "أنا شاري الحساب ده واتسحب مني! قولي من الداتا مين اللي سحبه وأعمل إيه دلوقتي خطوة بخطوة؟";
             } else if (role === "buyer_own") {
-              input.value = "أنا مشتري وأملك هذا الحساب حالياً، حلل حزمة الفحص المرفقة ووضح لي الثغرات التي قد يستغلها البائع وكيف أؤمن الحساب بالكامل أو أحل مشكلته.";
+              input.value = "أنا شاري الحساب ده ومعايا دلوقتي.. إيه الثغرات اللي فيه وإزاي أأمنه عشان ميتسحبش مني؟";
             } else {
-              input.value = "أنا المالك الأصلي للحساب، حلل حزمة الفحص الجنائي المرفقة ووضح وضع البريدات النشطة والتأسيسية وسجل السحب والخطة والرسالة الأنسب للدعم.";
+              input.value = "ده حسابي الأصلي.. حلل الإيميلات والفواتير والواي فاي وقولي أرجعه إزاي خطوة بخطوة واكتبلي رسالة الدعم.";
             }
             window.sendBuiltInChat();
           }
@@ -583,7 +636,7 @@
           const manual = (document.getElementById("manualOut")?.value || "").trim();
           const input = document.getElementById("aiChatInput");
           if (manual && input) {
-            input.value = "راجع التقرير اليدوي المرفق لحالتي وفق قواعد RSI v0.4.0 وحدد التشخيص الصريح والمسار الصحيح وصيغة الرسالة المناسبة.";
+            input.value = "شوف بيانات مشكلتي اليدوية دي وقولي أعمل إيه بالظبط خطوة بخطوة واكتبلي الرسالة الجاهزة.";
             window.sendBuiltInChat();
           }
         }
@@ -593,13 +646,13 @@
         const ctx = buildCurrentContextSummary();
         const input = document.getElementById("aiChatInput");
         if (!ctx) {
-          appendChatBubble("bot", "لا توجد بيانات فحص محلية مرفوعة بعد. يمكنك كتابة سؤالك مباشرة أو رفع ملف access-results.zip أولاً.", true);
+          appendChatBubble("bot", "ارفع ملف access-results.zip الأول أو اكتب سؤالك على طول وهرد عليك.", true);
           return;
         }
         if (input && !input.value.trim()) {
-          input.value = "حلل بيانات الفحص المرفقة لحسابي بصراحة وفق صفتي وهدفي المحددين وأعطني الخطوة التالية.";
+          input.value = "بص على داتا حسابي المرفقة وقولي الخلاصة وأعمل إيه خطوة بخطوة.";
         }
-        appendChatBubble("bot", "✅ تم ربط بيانات الفحص الجنائي وصفتك الحالية بالمحادثة وجاهزة للإرسال مع رسالتك.");
+        appendChatBubble("bot", "✅ ربطت داتا الحساب والواي فاي والـ MAC بالشات! دوس إرسال وهحللهالك.");
       };
 
       window.clearAlberChat = function () {
@@ -608,7 +661,7 @@
         const box = document.getElementById("aiChatMessages");
         if (box) {
           box.innerHTML = "";
-          appendChatBubble("bot", "تم مسح المحادثة. اكتب استفسارك الجديد وسأساعدك فوراً بصراحة ودقة.");
+          appendChatBubble("bot", "مسحت الشات خلاص. اسألني أي حاجة جديدة وهرد عليك على طول.");
         }
       };
 
@@ -621,6 +674,7 @@
         const userText = input.value.trim();
         if (!userText) return;
 
+        const activeLang = typeof window.getCurrentPortalLang === "function" ? window.getCurrentPortalLang() : "ar";
         const role = document.getElementById("fRole")?.value || "master";
         const issueType = `${role}:${document.getElementById("fIssue")?.value || "general"}`;
         const recentHistory = chatHistory.slice(-6).map((m) => `${m.role}: ${m.text}`).join("\n");
@@ -635,13 +689,14 @@
         saveChatHistoryToLocal();
         input.value = "";
         sendBtn.disabled = true;
-        sendBtn.textContent = "جاري التحليل...";
+        sendBtn.textContent = "ثواني بيحلل...";
 
         try {
           const res = await fetch(ALBER_WORKER_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
+              lang: activeLang,
               message: userText,
               issueType,
               contextSummary: combinedContext,
@@ -651,14 +706,14 @@
           const data = await res.json().catch(() => ({}));
           if (!res.ok) {
             if (badge) {
-              badge.textContent = data.maintenance ? "صيانة مؤقتة" : "تعذر الاتصال";
+              badge.textContent = data.maintenance ? "صيانة مؤقتة" : "ضغط لحظي";
               badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
             }
-            appendChatBubble("bot", data.error || data.message || "تعذر الحصول على رد من الخادم حالياً.", true);
+            appendChatBubble("bot", data.error || data.message || "حصل ضغط لحظي على السيرفر، جرب تبعت تاني.", true);
           } else {
-            const reply = String(data.reply || "").trim() || "لم يصل رد نصي من النموذج.";
+            const reply = String(data.reply || "").trim() || "مفيش رد وصل، جرب تاني.";
             if (badge) {
-              badge.textContent = data.cached ? "متصل (استجابة فورية)" : "متصل بالخادم (RSI v0.4.0)";
+              badge.textContent = data.cached ? "متصل (رد فوري)" : "متصل وجاهز";
               badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
             }
             appendChatBubble("bot", reply);
@@ -666,7 +721,7 @@
             saveChatHistoryToLocal();
           }
         } catch (err) {
-          appendChatBubble("bot", "حدث خطأ في الشبكة أثناء الاتصال بخادم المساعد الذكي.", true);
+          appendChatBubble("bot", "تأكد من اتصالك بالنت وجرب تدوس إرسال تاني.", true);
         } finally {
           sendBtn.disabled = false;
           sendBtn.textContent = "إرسال 🚀";
