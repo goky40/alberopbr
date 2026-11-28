@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-28T21:00:50.715Z",
+        "reason": "user confirmed: brand commitment in PRODUCT.md specifies modular dark card panels for forensic data segmentation"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "private/**"
+        ],
+        "createdAt": "2026-11-28T21:00:55.638Z",
+        "reason": "user confirmed: brand commitment in PRODUCT.md specifies modular dark card panels for forensic data segmentation"
+      }
+    ]
+  }
+}

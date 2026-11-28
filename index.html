@@ -14,8 +14,8 @@
     body, * { user-select: text !important; -webkit-user-select: text !important; }
     .mono-val { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: embed; }
     ::-webkit-scrollbar { width: 7px; height: 7px; } ::-webkit-scrollbar-track { background: #060a12; } ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
-    .glow-border-cyan { box-shadow: 0 0 25px -5px rgba(6,182,212,0.18); }
-    .glow-border-emerald { box-shadow: 0 0 25px -5px rgba(16,185,129,0.18); }
+    .glow-border-cyan { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45); }
+    .glow-border-emerald { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45); }
     .t-btn.active-tab { background-color: #10b981 !important; color: #020617 !important; border-color: #34d399 !important; }
     table td, table th { vertical-align: middle; }
     .badge-pill { white-space: nowrap !important; display: inline-flex !important; align-items: center; justify-content: center; }
@@ -38,7 +38,7 @@
           <div class="leading-snug min-w-0">
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-lg sm:text-xl font-black text-white">
-                <span class="bg-gradient-to-r from-cyan-300 via-emerald-300 to-fuchsia-300 bg-clip-text text-transparent">Alber Opbr</span>
+                <span class="text-cyan-300 font-black">Alber Opbr</span>
                 <span class="text-xs sm:text-sm font-bold text-slate-400">• Mahmoud</span>
               </h1>
               <span class="text-[10px] sm:text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">v3.5.0 • RSI v0.4.0</span>
@@ -187,7 +187,7 @@
       <!-- Case Role & Issue Customizer -->
       <div class="bg-[#0c1322] border-2 border-cyan-500/35 rounded-3xl p-4 sm:p-5 space-y-4 text-xs shadow-xl">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <h3 data-i18n="roleHeaderTitle" class="text-sm font-black text-cyan-300 flex items-center gap-2"></h3>
+          <h2 data-i18n="roleHeaderTitle" class="text-sm font-black text-cyan-300 flex items-center gap-2"></h2>
           <span data-i18n="caseSettingsSub" class="text-[11px] text-slate-400"></span>
         </div>
 
@@ -234,10 +234,10 @@
       <div id="forensicAlertBox" class="hidden rounded-2xl p-4 text-xs font-bold leading-relaxed shadow-lg"></div>
 
       <!-- Eligibility Engine (Same device, Wi-Fi, Email access) -->
-      <div class="bg-[#0c1322] border border-indigo-500/40 rounded-3xl p-4 sm:p-5 space-y-4">
+      <div class="bg-[#0c1322] border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h3 data-i18n="eligTitle" class="text-sm font-black text-indigo-300"></h3>
+            <h2 data-i18n="eligTitle" class="text-sm font-black text-cyan-300"></h2>
             <p data-i18n="eligSub" class="text-xs text-slate-400 mt-0.5"></p>
           </div>
           <button type="button" data-i18n="btnAutoFillElig" onclick="autoFillEligibilityFromVisitorNet()" class="bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-black px-3 py-1.5 rounded-xl transition"></button>
@@ -273,15 +273,15 @@
       <!-- Strengths, Risks & Roadmap Deck -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
         <div class="bg-[#0c1322] border border-emerald-500/40 rounded-3xl p-4 sm:p-5 space-y-2.5 shadow-md">
-          <h3 data-i18n="strengthsTitle" class="text-sm font-black text-emerald-400 flex items-center gap-1.5"></h3>
+          <h2 data-i18n="strengthsTitle" class="text-sm font-black text-emerald-400 flex items-center gap-1.5"></h2>
           <ul id="forensicStrengths" class="list-disc px-4 space-y-1.5 text-slate-200"></ul>
         </div>
         <div class="bg-[#0c1322] border border-rose-500/40 rounded-3xl p-4 sm:p-5 space-y-2.5 shadow-md">
-          <h3 data-i18n="risksTitle" class="text-sm font-black text-rose-400 flex items-center gap-1.5"></h3>
+          <h2 data-i18n="risksTitle" class="text-sm font-black text-rose-400 flex items-center gap-1.5"></h2>
           <ul id="forensicRisks" class="list-disc px-4 space-y-1.5 text-slate-200"></ul>
         </div>
         <div class="bg-[#0c1322] border border-cyan-500/40 rounded-3xl p-4 sm:p-5 space-y-2.5 shadow-md">
-          <h3 data-i18n="planTitle" class="text-sm font-black text-cyan-400 flex items-center gap-1.5"></h3>
+          <h2 data-i18n="planTitle" class="text-sm font-black text-cyan-400 flex items-center gap-1.5"></h2>
           <ul id="forensicPlan" class="list-disc px-4 space-y-1.5 text-slate-200"></ul>
         </div>
       </div>
@@ -292,7 +292,7 @@
         <div class="bg-[#0c1322] border border-amber-500/40 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-md">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
             <div>
-              <h3 data-i18n="stage1Title" class="text-sm font-black text-amber-300"></h3>
+              <h2 data-i18n="stage1Title" class="text-sm font-black text-amber-300"></h2>
               <p data-i18n="stage1Sub" class="text-xs text-slate-400"></p>
             </div>
             <div class="flex items-center gap-2">
@@ -307,7 +307,7 @@
         <div class="bg-[#0c1322] border border-cyan-500/40 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-md">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
             <div>
-              <h3 data-i18n="stage2Title" class="text-sm font-black text-cyan-300"></h3>
+              <h2 data-i18n="stage2Title" class="text-sm font-black text-cyan-300"></h2>
               <p data-i18n="stage2Sub" class="text-xs text-slate-400"></p>
             </div>
             <button data-i18n="btnCopyStage2" onclick="copyStage2Draft()" class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-xs transition shadow"></button>
@@ -345,7 +345,7 @@
     <!-- TAB 4: P-CODEC (COMPRESSED AI PAYLOAD) -->
     <section id="p-codec" class="pane-box hidden bg-[#0c1322] border border-emerald-500/40 rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 data-i18n="codecTitle" class="text-sm font-black text-emerald-400"></h3>
+        <h2 data-i18n="codecTitle" class="text-sm font-black text-emerald-400"></h2>
         <button data-i18n="btnCopyCodecArea" onclick="copyCodecArea()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition"></button>
       </div>
       <textarea id="codecArea" class="w-full h-96 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-emerald-300" dir="ltr" readonly></textarea>
@@ -353,7 +353,7 @@
 
     <!-- TAB 5: P-MANUAL (MANUAL CASE GENERATOR) -->
     <section id="p-manual" class="pane-box hidden bg-[#0c1322] border border-slate-800 rounded-2xl p-5 space-y-4">
-      <h3 data-i18n="manualTitle" class="text-sm font-black text-white"></h3>
+      <h2 data-i18n="manualTitle" class="text-sm font-black text-white"></h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
         <div><label data-i18n="manLblRole" class="block text-slate-400 mb-1"></label><select id="manualRole" class="w-full bg-[#060a12] border border-slate-700 rounded-xl p-2.5 text-white font-bold"><option value="master" data-i18n="role_master"></option><option value="buyer_pre" data-i18n="role_buyer_pre"></option><option value="buyer_stolen" data-i18n="role_buyer_stolen"></option><option value="buyer_own" data-i18n="role_buyer_own"></option></select></div>
         <div><label data-i18n="manLblReason" class="block text-slate-400 mb-1"></label><select id="manualReason" class="w-full bg-[#060a12] border border-slate-700 rounded-xl p-2.5 text-white font-bold"><option value="hijacked" data-i18n="issue_hijacked"></option><option value="pulled_back" data-i18n="issue_pulled_back"></option><option value="pre_buy_check" data-i18n="issue_pre_buy_check"></option><option value="secure_account" data-i18n="issue_secure_account"></option><option value="lost_2fa" data-i18n="issue_lost_2fa"></option><option value="portal_codes" data-i18n="issue_portal_codes"></option><option value="banned" data-i18n="issue_banned"></option><option value="billing_refund" data-i18n="issue_billing_refund"></option></select></div>
@@ -374,7 +374,7 @@
         <div class="flex items-center gap-2.5">
           <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-300 text-lg">🤖</span>
           <div>
-            <h3 data-i18n="chatHeaderTitle" class="text-sm font-black text-cyan-300"></h3>
+            <h2 data-i18n="chatHeaderTitle" class="text-sm font-black text-cyan-300"></h2>
             <p data-i18n="chatHeaderSub" class="text-xs text-slate-400"></p>
           </div>
         </div>
