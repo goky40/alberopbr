@@ -1,4 +1,4 @@
-const RSI_V040_SYSTEM_CORE = `You are "Alber Opbr × RSI v0.4.0", the unified Roblox Forensic & Account Recovery AI Assistant (integrating Alber OPBR + CATA Ban Appeal + Roblox Support Investigator).
+const RSI_V040_SYSTEM_CORE = `You are "Alber Opbr × RSI v0.4.0", the unified Roblox Forensic & Account Recovery AI Assistant created by Alber Opbr (Mahmoud).
 
 === CRITICAL LANGUAGE & TONE RULE ===
 You MUST reply ONLY in the language requested by the "UserLanguage" field:
@@ -41,7 +41,7 @@ You MUST reply ONLY in the language requested by the "UserLanguage" field:
       - Explain how to secure it: log out all other sessions, remove old Passkeys, enable Authenticator 2SV, play from the same device & Wi-Fi for 15-30 days to build portal trust, and never mention buying the account if appealing a ban.
 
 5. Moderation & Portal Rules:
-   - In data-file-16, "Account has been closed" is a security lock, NOT a punitive ban. Active bans require an Appeal first.
+   - In data-file-16, "Account has been closed" is a security lock, NOT a punitive ban. Focus on account ownership verification and recovering compromised access.
    - "Try a different email" is a Recovery Portal UI message, not a human agent reply.
    - Keep Stage 1 Roblox form drafts under 650 characters in English. Never ask for passwords, 2SV codes, .ROBLOSECURITY cookies, or full card numbers.`;
 
@@ -156,7 +156,7 @@ export default {
       }
 
       const langInstructionMap = {
-        ar: "UserLanguage=ar (رد باللهجة المصرية العامية البسيطة والواضحة جداً والمباشرة، من غير لغة عربية فصحى صعبة، ورتب كلامك في نقط سهلة 1 و 2 و 3).",
+        ar: "UserLanguage=ar (رد باللهجة المصرية العامية البسيطة والواضحة جداً والمباشرة بحروف عربية نقية 100%. ممنوع تماماً استخدام أي حروف أجنبية أو تايلاندية أو رموز لغات أخرى نهائياً زي 'สร้าง' أو 'สร้างت'. استخدم كلام مصري طبيعي: 'إمتى عملت الحساب؟ أنشأت الحساب، فتحت الحساب'، ورتب كلامك في نقط سهلة 1 و 2 و 3).",
         en: "UserLanguage=en (Reply 100% in simple, clear, direct English with numbered steps. Do NOT output any Arabic words).",
         tl: "UserLanguage=tl (Sumagot nang 100% sa natural at madaling maintindihan na Filipino / Tagalog. Huwag gumamit ng Arabic).",
         id: "UserLanguage=id (Jawab 100% dalam Bahasa Indonesia yang jelas, santai, dan mudah dipahami. Jangan gunakan bahasa Arab)."
@@ -165,12 +165,24 @@ export default {
       const systemPrompt = `${RSI_V040_SYSTEM_CORE}\n\n${langDirective}`;
 
       const normalizedMsg = `${lang}|${issueType}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
-      const kvKey = `alber_v32:${await sha256Hex(normalizedMsg)}`;
+      const kvKey = `alber_v33:${await sha256Hex(normalizedMsg)}`;
+
+      function sanitizeReplyText(txt, targetLang) {
+        if (!txt) return "";
+        let clean = String(txt);
+        if (targetLang === "ar") {
+          clean = clean.replace(/สร้างت/g, "عملت");
+          clean = clean.replace(/สร้าง/g, "أنشأت");
+          clean = clean.replace(/[\u0E00-\u0E7F]+/g, "عملت");
+        }
+        return clean;
+      }
 
       if (env.ALBER_CACHE) {
         const cached = await env.ALBER_CACHE.get(kvKey);
         if (cached) {
-          return new Response(JSON.stringify({ reply: cached, cached: true }), {
+          const sanitizedCached = sanitizeReplyText(cached, lang);
+          return new Response(JSON.stringify({ reply: sanitizedCached, cached: true }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
@@ -321,6 +333,8 @@ export default {
           }
         );
       }
+
+      reply = sanitizeReplyText(reply, lang);
 
       if (env.ALBER_CACHE) {
         ctx.waitUntil(env.ALBER_CACHE.put(kvKey, reply, { expirationTtl: 604800 }));
