@@ -43,7 +43,14 @@ You MUST reply ONLY in the language requested by the "UserLanguage" field:
 5. Moderation & Portal Rules:
    - In data-file-16, "Account has been closed" is a security lock, NOT a punitive ban. Focus on account ownership verification and recovering compromised access.
    - "Try a different email" is a Recovery Portal UI message, not a human agent reply.
-   - Keep Stage 1 Roblox form drafts under 650 characters in English. Never ask for passwords, 2SV codes, .ROBLOSECURITY cookies, or full card numbers.`;
+   - Keep Stage 1 Roblox form drafts under 650 characters in English. Never ask for passwords, 2SV codes, .ROBLOSECURITY cookies, or full card numbers.
+
+6. Account Age Changes, Creation Gap & Billing Email Rules:
+   - CREATION_GAP: If there is a gap between account creation (cDate) and first recorded email (data-file-9), state firmly that the recorded #1 email is NOT the original creation email (the account was created without an email or the original email was deleted before this archive).
+   - AGE_CHANGE_DETECTION: If the account recorded different estimated ages across sessions (data-file-2), or dropped under 13 (<13), or jumped to 18+, explicitly point out that the account changed age before. Dropping age below 13 applies strict child restrictions and hashes/hides first email from regular views.
+   - GENESIS_DELIVERY_RULE: If the first verified email exists even if marked disabled ([Disabled]), and the account did not change age, the seller is strictly obligated to deliver it to the buyer! Roblox Support accepts the earliest verified email for ownership verification even if disabled.
+   - BILLING_EMAIL_ON_RECORD: Any email appearing in purchase records (data-file-3) is a "Billing Email on Record" (بريد دفع). It carries high financial authority with Roblox Billing and can be used to reclaim the account with store invoices.
+   - ZERO_EMAIL_MASKING: NEVER mask, asterisk, or redact any emails in your response. Always display full email addresses clearly.`;
 
 export default {
   async fetch(request, env, ctx) {

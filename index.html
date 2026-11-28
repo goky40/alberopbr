@@ -39,7 +39,7 @@
                 <span class="bg-gradient-to-r from-cyan-300 via-emerald-300 to-fuchsia-300 bg-clip-text text-transparent">Alber Opbr</span>
                 <span class="text-xs sm:text-sm font-bold text-slate-400">• Mahmoud</span>
               </h1>
-              <span class="text-[10px] sm:text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">v3.3.2 • RSI v0.4.0</span>
+              <span class="text-[10px] sm:text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">v3.4.1 • RSI v0.4.0</span>
             </div>
             <div data-i18n="creditRole" class="text-xs font-bold text-emerald-300">صاحب الفكرة والمطور الرئيسي لمنظومة الفحص الجنائي</div>
             <p data-i18n="portalSub" class="text-[11px] text-slate-400 truncate max-w-xl"></p>
@@ -312,27 +312,28 @@
       </div>
     </section>
 
-    <!-- TAB 2: P-DEEP (RAW FORENSIC TABLES) -->
+    <!-- TAB 2: P-DEEP (DEVICES, WI-FI, AGE & TIMELINE) -->
     <section id="p-deep" class="pane-box hidden space-y-4 text-xs">
-      <div id="identityBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="firstEmailBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="activeTrueFalseBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="activeFalseFalseBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="massRevertBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+      <div id="ageStatusBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
       <div id="gapBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="countersBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+      <div id="firstEmailBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+      <div id="deviceNetworkBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 text-xs"></div>
+      <div id="identityBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
       <div id="timelineBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="allEmailsTableBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="chainTableBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
     </section>
 
-    <!-- TAB 3: P-M52 (BILLING & SESSIONS) -->
-    <section id="p-m52" class="pane-box hidden space-y-4">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
-        <div id="billingDeepBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 space-y-2"></div>
-        <div id="moderationDeepBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 space-y-2"></div>
+    <!-- TAB 3: P-M52 (BILLING, MODERATION & EMAIL PULLBACKS) -->
+    <section id="p-m52" class="pane-box hidden space-y-4 text-xs">
+      <div id="billingDeepBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 space-y-2"></div>
+      <div id="moderationDeepBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 space-y-2"></div>
+      <div id="countersBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+      <div id="chainTableBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+      <div id="massRevertBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div id="activeTrueFalseBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+        <div id="activeFalseFalseBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
       </div>
-      <div id="deviceNetworkBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 text-xs"></div>
+      <div id="allEmailsTableBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
       <div id="autoDeviceMatchBadge" class="hidden"></div>
     </section>
 
@@ -408,7 +409,7 @@
 
   </div>
 
-  <script src="core.min.js?v=3.3.3"></script>
+  <script src="core.min.js?v=3.4.1"></script>
   <script>
     (function () {
       const URL_W = "https://alberopbr.goky40.workers.dev";
