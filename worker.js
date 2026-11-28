@@ -63,6 +63,13 @@ export default {
     }
 
     const url = new URL(request.url);
+    // If a visitor opens the worker in a browser directly (not fetch API/JSON netinfo), redirect to the official app
+    const secFetchDest = request.headers.get("Sec-Fetch-Dest") || "";
+    const acceptHeader = request.headers.get("Accept") || "";
+    if (request.method === "GET" && !url.searchParams.has("action") && (secFetchDest === "document" || acceptHeader.includes("text/html"))) {
+      return Response.redirect("https://goky40.github.io/alberopbr/", 302);
+    }
+
     if (request.method === "GET" || url.searchParams.get("action") === "netinfo") {
       const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "";
       const cf = request.cf || {};

@@ -10,5 +10,7 @@
       "binding": "ALBER_CACHE",
       "id": "77c4d88e3ebf42909a38ebfd1180722c"
     }
-  ]
+  ],
+  "preview_urls": false,
+  "workers_dev": true
 }
