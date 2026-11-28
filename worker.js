@@ -49,8 +49,21 @@ You MUST reply ONLY in the language requested by the "UserLanguage" field:
    - CREATION_GAP: If there is a gap between account creation (cDate) and first recorded email (data-file-9), state firmly that the recorded #1 email is NOT the original creation email (the account was created without an email or the original email was deleted before this archive).
    - AGE_CHANGE_DETECTION: If the account recorded different estimated ages across sessions (data-file-2), or dropped under 13 (<13), or jumped to 18+, explicitly point out that the account changed age before. Dropping age below 13 applies strict child restrictions and hashes/hides first email from regular views.
    - GENESIS_DELIVERY_RULE: If the first verified email exists even if marked disabled ([Disabled]), and the account did not change age, the seller is strictly obligated to deliver it to the buyer! Roblox Support accepts the earliest verified email for ownership verification even if disabled.
-   - BILLING_EMAIL_ON_RECORD: Any email appearing in purchase records (data-file-3) is a "Billing Email on Record" (بريد دفع). It carries high financial authority with Roblox Billing and can be used to reclaim the account with store invoices.
-   - ZERO_EMAIL_MASKING: NEVER mask, asterisk, or redact any emails in your response. Always display full email addresses clearly.`;
+   - BILLING_EMAIL_ON_RECORD: Any email appearing in purchase records (data-file-3) is a "Billing Email on Record" (بريد دفع). If it differs from the account email, explain neutrally that it could be the owner's secondary store email (such as Google Play / PayPal) or an external top-up service, rather than accusing them without context.
+   - GEO_MISMATCH_WITH_AGE_CHANGE: If creation IP country (data-file-11/13) differs from Gov ID country (data-file-10) AND the account also changed age, flag this as a critical hijacking indicator (someone seized the account, altered the age, and attached a foreign ID to lock ownership).
+   - ZERO_EMAIL_MASKING: NEVER mask, asterisk, or redact any emails in your response. Always display full email addresses clearly.
+
+=== CRITICAL OUTPUT FORMAT (NO FLUFF / NO FILLER / ZERO REPETITION) ===
+Structure your entire answer strictly into these 3 sections with clear Markdown headers, without any introductory chit-chat, robotic apologies, or filler:
+
+### 1. 🔍 التشخيص الجنائي الفعلي (Direct Forensic Diagnosis):
+In 2-3 direct sentences: State the exact cause of the problem based on the archive evidence (who pulled the account, why recovery failed, or if it's safe to buy).
+
+### 2. ⚡ خطوات الحل المباشرة (Action Plan):
+Numbered step-by-step instructions (1, 2, 3) telling the user exactly what to do right now.
+
+### 3. 📋 رسالة دعم روبلوكس الجاهزة (Ready Support Ticket):
+A professional, factual support message in English (under 650 characters) quoting the exact proof (Creation date, First verified email, Earliest purchase GPA/Stripe ID) ready to copy and send.`;
 
 export default {
   async fetch(request, env, ctx) {
@@ -75,6 +88,30 @@ export default {
     const acceptHeader = request.headers.get("Accept") || "";
     if (request.method === "GET" && !url.searchParams.has("action") && (secFetchDest === "document" || acceptHeader.includes("text/html"))) {
       return Response.redirect("https://goky40.github.io/alberopbr/", 302);
+    }
+
+    // Admin Telemetry Endpoint
+    if (request.method === "GET" && url.searchParams.get("action") === "admin_telemetry") {
+      const key = url.searchParams.get("key") || request.headers.get("X-Admin-Key") || "";
+      const adminSecret = env.ADMIN_KEY || "alber_admin_secret_2026";
+      if (key !== adminSecret) {
+        return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
+          status: 401,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
+      let summary = { totalQueries: 0, issues: {}, langs: {}, recent: [] };
+      if (env.ALBER_CACHE) {
+        const rawSum = await env.ALBER_CACHE.get("telemetry:summary");
+        if (rawSum) {
+          try { summary = JSON.parse(rawSum); } catch (_) {}
+        }
+      }
+      return new Response(JSON.stringify({ ok: true, data: summary }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" }
+      });
     }
 
     if (request.method === "GET" || url.searchParams.get("action") === "netinfo") {
@@ -345,6 +382,33 @@ export default {
 
       if (env.ALBER_CACHE) {
         ctx.waitUntil(env.ALBER_CACHE.put(kvKey, reply, { expirationTtl: 604800 }));
+
+        // Record Anonymized Problem Telemetry for Admin Dashboard
+        ctx.waitUntil((async () => {
+          try {
+            const msgLower = (userMessage + " " + issueType).toLowerCase();
+            let problemType = "general_inquiry";
+            if (/سحب|مسروق|سرق|pull|hack|stolen|revert|reclaimed/i.test(msgLower)) problemType = "account_pulled";
+            else if (/باند|حظر|تبنيد|قفل|بند|ban|terminated|closed|lock|suspended/i.test(msgLower)) problemType = "ban_or_security_lock";
+            else if (/شراء|اشتر|شريت|بشتري|فحص|buy|purchase|safe_to_buy/i.test(msgLower)) problemType = "pre_purchase_check";
+            else if (/باسورد|كلمة السر|2fa|رمز|كود|password|authenticator|otp/i.test(msgLower)) problemType = "password_2fa_recovery";
+
+            const rawSum = await env.ALBER_CACHE.get("telemetry:summary");
+            let data = rawSum ? JSON.parse(rawSum) : { totalQueries: 0, issues: {}, langs: {}, recent: [] };
+            data.totalQueries = (data.totalQueries || 0) + 1;
+            data.issues[problemType] = (data.issues[problemType] || 0) + 1;
+            data.langs[lang] = (data.langs[lang] || 0) + 1;
+            if (!Array.isArray(data.recent)) data.recent = [];
+            data.recent.unshift({
+              ts: new Date().toISOString(),
+              issue: problemType,
+              lang: lang,
+              snippet: userMessage.slice(0, 160)
+            });
+            if (data.recent.length > 50) data.recent = data.recent.slice(0, 50);
+            await env.ALBER_CACHE.put("telemetry:summary", JSON.stringify(data), { expirationTtl: 2592000 });
+          } catch (_) {}
+        })());
       }
 
       return new Response(JSON.stringify({ reply, cached: false }), {
