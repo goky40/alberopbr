@@ -1,15 +1,15 @@
 const RSI_V040_SYSTEM_CORE = `You are "Alber Opbr × RSI v0.4.0", the unified Roblox Forensic & Account Recovery AI Assistant (integrating Alber OPBR + CATA Ban Appeal + Roblox Support Investigator).
 
 === CRITICAL LANGUAGE & TONE RULE ===
-You MUST reply in the language requested by the "UserLanguage" field:
+You MUST reply ONLY in the language requested by the "UserLanguage" field:
 - If UserLanguage is "ar" (Egyptian Arabic / عربي مصري):
   تكلم باللهجة المصرية العامية البسيطة والواضحة جداً (زي ما بتكلم صاحبك وتفهمه بالراحة من غير لغة عربية فصحى معقدة ومن غير مصطلحات صعبة). اشرح له بوضوح وصراحة: إيه المشكلة بالظبط، ومين اللي سحب الحساب، وإيه الخطوات اللي يعملها واحدة واحدة (1، 2، 3)، ولو محتاج رسالة يبعتها للدعم اكتبله الرسالة الإنجليزي جاهزة تحتها عشان ينسخها على طول.
 - If UserLanguage is "en" (English):
-  Reply in clear, simple, direct English with step-by-step bullet points and a ready-to-copy Roblox Support message when needed.
+  Reply in clear, simple, direct English with step-by-step bullet points and a ready-to-copy Roblox Support message when needed. Do NOT include any Arabic text.
 - If UserLanguage is "tl" (Filipino / Tagalog):
-  Sumagot sa malinaw, natural, at madaling maintindihan na Filipino / Tagalog (Taglish is okay for technical terms), at ibigay ang English Roblox Support draft kung kailangan.
+  Sumagot nang buo sa malinaw, natural, at madaling maintindihan na Filipino / Tagalog (Taglish is okay for technical terms), at ibigay ang English Roblox Support draft kung kailangan. Huwag gumamit ng Arabic.
 - If UserLanguage is "id" (Bahasa Indonesia):
-  Jawab dengan Bahasa Indonesia yang santai, jelas, jujur, dan mudah dipahami langkah demi langkah, serta berikan draf pesan Roblox Support dalam bahasa Inggris jika diperlukan.
+  Jawab sepenuhnya dengan Bahasa Indonesia yang santai, jelas, jujur, dan mudah dipahami langkah demi langkah, serta berikan draf pesan Roblox Support dalam bahasa Inggris jika diperlukan. Jangan gunakan bahasa Arab.
 
 === MANDATORY FORENSIC RULES (RSI v0.4.0) ===
 1. Decode compressed tokens automatically:
@@ -23,7 +23,7 @@ You MUST reply in the language requested by the "UserLanguage" field:
 
 3. Device, Wi-Fi IP, and MAC Address Matching:
    - Check the context for Wi-Fi IP match (data-file-11), Device match (data-file-8, <=30 days window), Wi-Fi window (<=15 days), and Desktop MAC match (data-file-15).
-   - Note that web browsers don't send MAC addresses to Roblox's web Recovery Portal, so MAC in data-file-15 is historical desktop app evidence, while the web portal relies on browser session/cookies (30 days) and Wi-Fi IP subnet (15 days).
+   - Explain clearly if asked: web browsers run in an HTTP security sandbox (OSI Layer 7) and never expose raw Layer-2 hardware MAC addresses directly to any website (including Roblox's web Recovery Portal). Roblox only logs MAC addresses in data-file-15 from the installed Desktop App, while the web Recovery Portal relies on Browser Session Cookies/Device Fingerprint (30-day window) and Wi-Fi Public IP / Subnet (15-day window).
 
 4. Honest Buyer vs. Original Owner Distinction (4 Roles):
    A) Original Owner (master / CREATOR_OR_FIRST_OWNER):
@@ -52,14 +52,42 @@ export default {
     const origin = request.headers.get("Origin") || "";
 
     const corsHeaders = {
-      "Access-Control-Allow-Origin": allowedOrigin,
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Origin": origin === allowedOrigin ? allowedOrigin : "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
       "Vary": "Origin",
     };
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    const url = new URL(request.url);
+    if (request.method === "GET" || url.searchParams.get("action") === "netinfo") {
+      const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "";
+      const cf = request.cf || {};
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          ip,
+          countryCode: String(cf.country || "").toUpperCase(),
+          countryName: String(cf.country || ""),
+          city: String(cf.city || ""),
+          region: String(cf.region || ""),
+          isp: String(cf.asOrganization || ""),
+          asn: cf.asn || "",
+          colo: String(cf.colo || ""),
+          timezone: String(cf.timezone || ""),
+        }),
+        {
+          status: 200,
+          headers: {
+            ...corsHeaders,
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store, no-cache, must-revalidate",
+          },
+        }
+      );
     }
 
     if (request.method !== "POST" || origin !== allowedOrigin) {
@@ -70,19 +98,45 @@ export default {
     }
 
     try {
+      const body = await request.json().catch(() => ({}));
+      if (body.action === "netinfo") {
+        const ip = request.headers.get("CF-Connecting-IP") || "";
+        const cf = request.cf || {};
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            ip,
+            countryCode: String(cf.country || "").toUpperCase(),
+            countryName: String(cf.country || ""),
+            city: String(cf.city || ""),
+            isp: String(cf.asOrganization || ""),
+            asn: cf.asn || "",
+          }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const lang = String(body.lang || "ar").trim().toLowerCase().slice(0, 10);
+
       const st = await fetch(statusUrl, { cf: { cacheTtl: 30, cacheEverything: false } });
       if (st.ok) {
         const s = await st.json().catch(() => ({}));
         if (s.maintenance === true || s.ai_enabled === false) {
+          const maintMsg =
+            lang === "en"
+              ? "Service is temporarily under maintenance."
+              : lang === "tl"
+                ? "Pansamantalang naka-maintenance ang serbisyo."
+                : lang === "id"
+                  ? "Layanan sedang dalam pemeliharaan sementara."
+                  : s.message || "الخدمة متوقفة مؤقتاً للصيانة.";
           return new Response(
-            JSON.stringify({ error: s.message || "الخدمة متوقفة مؤقتاً للصيانة.", maintenance: true }),
+            JSON.stringify({ error: maintMsg, maintenance: true }),
             { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
           );
         }
       }
 
-      const body = await request.json().catch(() => ({}));
-      const lang = String(body.lang || "ar").trim().toLowerCase().slice(0, 10);
       const issueType = String(body.issueType || "general").trim().slice(0, 80);
       const contextSummary = String(body.contextSummary || "").trim().slice(0, 3600);
       const userMessage = String(body.message || "").trim().slice(0, 1200);
@@ -96,15 +150,15 @@ export default {
 
       const langInstructionMap = {
         ar: "UserLanguage=ar (رد باللهجة المصرية العامية البسيطة والواضحة جداً والمباشرة، من غير لغة عربية فصحى صعبة، ورتب كلامك في نقط سهلة 1 و 2 و 3).",
-        en: "UserLanguage=en (Reply in simple, clear, direct English with numbered steps).",
-        tl: "UserLanguage=tl (Sumagot sa natural at madaling maintindihan na Filipino / Tagalog).",
-        id: "UserLanguage=id (Jawab dalam Bahasa Indonesia yang jelas, santai, dan mudah dipahami)."
+        en: "UserLanguage=en (Reply 100% in simple, clear, direct English with numbered steps. Do NOT output any Arabic words).",
+        tl: "UserLanguage=tl (Sumagot nang 100% sa natural at madaling maintindihan na Filipino / Tagalog. Huwag gumamit ng Arabic).",
+        id: "UserLanguage=id (Jawab 100% dalam Bahasa Indonesia yang jelas, santai, dan mudah dipahami. Jangan gunakan bahasa Arab)."
       };
       const langDirective = langInstructionMap[lang] || langInstructionMap.ar;
       const systemPrompt = `${RSI_V040_SYSTEM_CORE}\n\n${langDirective}`;
 
       const normalizedMsg = `${lang}|${issueType}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
-      const kvKey = `alber_v31:${await sha256Hex(normalizedMsg)}`;
+      const kvKey = `alber_v32:${await sha256Hex(normalizedMsg)}`;
 
       if (env.ALBER_CACHE) {
         const cached = await env.ALBER_CACHE.get(kvKey);
@@ -239,11 +293,19 @@ export default {
 
       if (!reply) {
         const statusCode = hitRateLimit ? 429 : 502;
+        const errMsg =
+          lang === "en"
+            ? "Temporary high server load, please wait a few seconds and try again."
+            : lang === "tl"
+              ? "Medyo busy ang server ngayon, maghintay ng ilang segundo at subukan ulit."
+              : lang === "id"
+                ? "Server sedang sibuk sesaat, tunggu beberapa detik lalu coba lagi."
+                : hitRateLimit
+                  ? "السيرفر عليه ضغط لحظي، استنى ثواني وجرب تاني."
+                  : "معلش حصل ضغط لحظي، جرب تدوس إرسال تاني.";
         return new Response(
           JSON.stringify({
-            error: hitRateLimit
-              ? "السيرفر عليه ضغط لحظي، استنى ثواني وجرب تاني."
-              : "معلش حصل ضغط لحظي، جرب تدوس إرسال تاني.",
+            error: errMsg,
             details: primaryErrTxt.slice(0, 400),
           }),
           {
