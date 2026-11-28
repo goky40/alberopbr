@@ -77,19 +77,19 @@
         </div>
       </div>
       <div id="savedAccountPillsBox" class="flex flex-wrap gap-2"></div>
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
-        <div class="bg-[#060a12] border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-          <span id="visitorLiveNetBadge" class="text-[11px] font-bold text-cyan-300">🌐 ...</span>
-          <span id="liveWifiMatchBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">...</span>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-3 border-t border-slate-800/80">
+        <div class="rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-[#0a1626] to-[#060a12] p-3.5 space-y-2.5">
+          <div class="flex items-center gap-2"><span class="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/15 text-sm">📶</span><span id="visitorLiveNetBadge" class="text-xs font-black text-cyan-300 leading-snug">...</span></div>
+          <div id="liveWifiMatchBadge" class="text-[11px] font-bold px-3 py-2 rounded-xl bg-slate-800 text-slate-300">...</div>
         </div>
-        <div class="bg-[#060a12] border border-slate-800 rounded-xl p-2.5 space-y-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span data-i18n="macLblTitle" class="text-[11px] font-bold text-amber-300 shrink-0"></span>
-            <input type="text" id="userMacInput" data-i18n-placeholder="macInputPlaceholder" oninput="onUserMacInputChanged()" class="flex-1 min-w-[160px] bg-[#0c1322] border border-slate-700 focus:border-amber-400 rounded-lg px-2.5 py-1 text-xs mono-val text-white outline-none" />
-            <button type="button" data-i18n="btnAutoMacPaste" onclick="autoDetectOrPasteMac()" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-bold px-2.5 py-1 rounded-lg text-[11px]"></button>
-            <button type="button" data-i18n="btnWhyMacInfo" onclick="showWhyMacExplanation()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-2.5 py-1 rounded-lg text-[11px]"></button>
+        <div class="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-[#1a1409] to-[#060a12] p-3.5 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-sm">💻</span>
+            <span data-i18n="macLblTitle" class="shrink-0 text-xs font-black text-amber-300"></span>
+            <input type="text" id="userMacInput" data-i18n-placeholder="macInputPlaceholder" oninput="onUserMacInputChanged()" class="min-w-0 flex-1 rounded-xl border border-slate-700 bg-[#0c1322] px-3 py-1.5 text-xs mono-val text-white outline-none focus:border-amber-400" />
           </div>
-          <span id="liveMacMatchBadge" class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">...</span>
+          <div id="liveMacMatchBadge" class="text-[11px] font-bold px-3 py-2 rounded-xl bg-slate-800 text-slate-300">...</div>
+          <div id="macArchiveChips" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
       </div>
     </section>
