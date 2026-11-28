@@ -8,200 +8,200 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #050811; background-image: radial-gradient(circle at 15% 10%, rgba(16,185,129,.07), transparent 40%), radial-gradient(circle at 85% 15%, rgba(6,182,212,.07), transparent 40%), radial-gradient(circle at 50% 80%, rgba(99,102,241,.05), transparent 45%); color: #f1f5f9; }
+    body { font-family: 'Cairo', sans-serif; background-color: #080c15; color: #f1f5f9; }
     body, * { user-select: text !important; -webkit-user-select: text !important; }
     .mono-val { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: embed; }
-    ::-webkit-scrollbar { width: 7px; height: 7px; } ::-webkit-scrollbar-track { background: #060a12; } ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
-    .glow-border-cyan { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45); }
-    .glow-border-emerald { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45); }
-    .t-btn.active-tab { background-color: #10b981 !important; color: #020617 !important; border-color: #34d399 !important; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #080c15; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    .t-btn.active-tab { background-color: #06b6d4 !important; color: #020617 !important; border-color: transparent !important; }
     table td, table th { vertical-align: middle; }
     .badge-pill { white-space: nowrap !important; display: inline-flex !important; align-items: center; justify-content: center; }
   </style>
 </head>
-<body class="min-h-screen bg-[#050811] text-slate-100 p-3 sm:p-5 pb-20">
-  <div id="killScreen" class="hidden max-w-xl mx-auto mt-20 bg-rose-950/40 border border-rose-500/50 rounded-3xl p-8 text-center text-rose-300 font-bold text-base"></div>
+<body class="min-h-screen bg-[#080c15] text-slate-100 p-3 sm:p-5 pb-20">
+  <div id="killScreen" class="hidden max-w-xl mx-auto mt-20 bg-rose-950/40 border border-rose-500/50 rounded-2xl p-8 text-center text-rose-300 font-bold text-base"></div>
 
-  <div id="appContent" class="max-w-7xl mx-auto space-y-4 sm:space-y-5">
+  <div id="appContent" class="max-w-7xl mx-auto space-y-4">
 
-    <!-- 1. UNIFIED BRANDED NAVBAR & HEADER -->
-    <header class="relative overflow-hidden rounded-3xl border border-slate-800/90 bg-gradient-to-r from-[#0b172a] via-[#0c1322] to-[#13112b] p-4 sm:p-5 shadow-2xl">
-      <div class="absolute -top-12 -left-12 h-36 w-36 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-12 -right-12 h-36 w-36 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
-      
-      <div class="relative flex flex-col md:flex-row items-center justify-between gap-4">
+    <!-- 1. EXECUTIVE BRANDED NAVBAR & HEADER -->
+    <header class="rounded-2xl border border-slate-800 bg-[#0e1424] p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
         <!-- Logo & Developer Brand -->
         <div class="flex items-center gap-3.5 w-full md:w-auto">
-          <div class="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 via-emerald-400 to-indigo-500 text-xl font-black text-slate-950 shadow-lg shadow-cyan-500/20">A</div>
+          <div class="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-lg font-bold text-cyan-400 font-mono">
+            A
+          </div>
           <div class="leading-snug min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-lg sm:text-xl font-black text-white">
-                <span class="text-cyan-300 font-black">Alber Opbr</span>
-                <span class="text-xs sm:text-sm font-bold text-slate-400">• Mahmoud</span>
+              <h1 class="text-base sm:text-lg font-bold text-white flex items-center gap-1.5">
+                <span>Alber Opbr</span>
+                <span class="text-xs text-slate-400 font-normal">• Mahmoud</span>
               </h1>
-              <span class="text-[10px] sm:text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-bold">v3.5.0 • RSI v0.4.0</span>
+              <span class="text-[10px] sm:text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-md font-semibold">v3.5.0 • RSI v0.4.0</span>
             </div>
-            <div data-i18n="creditRole" class="text-xs font-bold text-emerald-300">صاحب الفكرة والمطور الرئيسي لمنظومة الفحص الجنائي</div>
-            <p data-i18n="portalSub" class="text-[11px] text-slate-400 truncate max-w-xl"></p>
+            <div data-i18n="creditRole" class="text-xs font-medium text-slate-400 mt-0.5">صاحب الفكرة والمطور الرئيسي لمنظومة الفحص الجنائي</div>
+            <p data-i18n="portalSub" class="text-[11px] text-slate-500 truncate max-w-xl"></p>
           </div>
         </div>
 
         <!-- Language Picker & Social Links -->
         <div class="flex flex-wrap items-center justify-end gap-2.5 w-full md:w-auto">
           <!-- Language Selector -->
-          <div class="flex items-center gap-1.5 bg-[#060a12] border border-cyan-500/40 rounded-2xl px-3 py-2 shadow-inner">
-            <span class="text-xs">🌐</span>
-            <select id="portalLangSelect" onchange="setPortalLanguage(this.value, true)" class="bg-transparent text-xs font-black text-cyan-300 outline-none cursor-pointer">
-              <option value="ar" class="bg-[#0c1322] text-white">🇪🇬 عربي مصري (AR)</option>
-              <option value="en" class="bg-[#0c1322] text-white">🇺🇸 English (EN)</option>
-              <option value="tl" class="bg-[#0c1322] text-white">🇵🇭 Filipino (PH)</option>
-              <option value="id" class="bg-[#0c1322] text-white">🇮🇩 Indonesia (ID)</option>
+          <div class="flex items-center gap-1.5 bg-[#070a13] border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-sm">
+            <span class="text-xs text-slate-400">🌐</span>
+            <select id="portalLangSelect" onchange="setPortalLanguage(this.value, true)" class="bg-transparent text-xs font-bold text-slate-200 outline-none cursor-pointer">
+              <option value="ar" class="bg-[#0e1424] text-white">🇪🇬 عربي مصري (AR)</option>
+              <option value="en" class="bg-[#0e1424] text-white">🇺🇸 English (EN)</option>
+              <option value="tl" class="bg-[#0e1424] text-white">🇵🇭 Filipino (PH)</option>
+              <option value="id" class="bg-[#0e1424] text-white">🇮🇩 Indonesia (ID)</option>
             </select>
           </div>
 
           <!-- Social Buttons -->
-          <a href="https://linktr.ee/Alberopbr" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3.5 py-2 text-xs font-black shadow-lg shadow-emerald-500/10 transition hover:-translate-y-0.5">
-            <span>🔗</span> <span>Linktree</span>
+          <a href="https://linktr.ee/Alberopbr" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 px-3 py-1.5 text-xs font-semibold transition">
+            <span>Linktree</span>
           </a>
-          <a href="https://www.facebook.com/mahmoud.elgnral?mibextid=JRoKGi" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-2xl bg-[#1877f2] hover:bg-[#3b8cff] text-white px-3.5 py-2 text-xs font-black shadow-lg shadow-blue-500/10 transition hover:-translate-y-0.5">
-            <span>📘</span> <span>Facebook</span>
+          <a href="https://www.facebook.com/mahmoud.elgnral?mibextid=JRoKGi" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 px-3 py-1.5 text-xs font-semibold transition">
+            <span>Facebook</span>
           </a>
         </div>
       </div>
     </header>
 
-    <!-- 2. PRIMARY ACTION: HIGH-TECH DRAG & DROP VAULT (STEP 1) -->
-    <section class="bg-[#0c1322] border-2 border-emerald-500/40 glow-border-emerald rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5">
-      <div onclick="document.getElementById('zipInput').click()" ondragover="event.preventDefault(); this.classList.add('border-emerald-300')" ondragleave="this.classList.remove('border-emerald-300')" ondrop="handleDrop(event)" class="border-2 border-dashed border-emerald-500/60 hover:border-emerald-400 bg-gradient-to-b from-emerald-950/25 to-[#060a12]/80 rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition group">
+    <!-- 2. PRIMARY ACTION: FORENSIC ARCHIVE DROPZONE (STEP 1) -->
+    <section class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+      <div onclick="document.getElementById('zipInput').click()" ondragover="event.preventDefault(); this.classList.add('border-cyan-500')" ondragleave="this.classList.remove('border-cyan-500')" ondrop="handleDrop(event)" class="border-2 border-dashed border-slate-700/80 hover:border-cyan-500/80 bg-[#070a13]/70 rounded-xl p-6 sm:p-8 text-center cursor-pointer transition duration-150 group">
         <input type="file" id="zipInput" class="hidden" accept=".zip,application/zip,.csv,.txt" multiple onchange="handleZipSelect(event)" />
         
         <div class="flex flex-col items-center justify-center space-y-3">
-          <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-2xl group-hover:scale-110 transition">
-            ⚡
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xl group-hover:scale-105 transition">
+            📂
           </div>
-          <div data-i18n="dropTitle" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base px-6 py-2.5 rounded-xl shadow-lg transition"></div>
-          <p data-i18n="dropSub" class="text-xs text-slate-300 max-w-lg mx-auto"></p>
+          <div data-i18n="dropTitle" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm px-6 py-2.5 rounded-xl transition shadow-sm"></div>
+          <p data-i18n="dropSub" class="text-xs text-slate-400 max-w-lg mx-auto leading-relaxed"></p>
         </div>
       </div>
 
       <!-- Status Bar -->
-      <div id="statusBar" data-i18n="statusWaiting" class="bg-[#060a12] border border-slate-800 rounded-xl px-4 py-2 text-xs font-bold text-amber-300 text-center sm:text-start flex items-center justify-between"></div>
+      <div id="statusBar" data-i18n="statusWaiting" class="bg-[#070a13] border border-slate-800 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-300 text-center sm:text-start flex items-center justify-between"></div>
     </section>
 
-    <!-- 3. STEP 2: HARDWARE, NETWORK & SAVED SESSIONS BOARD (3-COLUMN INTEL GRID) -->
-    <section id="savedCasesBar" class="bg-[#0c1322] border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl">
+    <!-- 3. STEP 2: HARDWARE, NETWORK & SAVED SESSIONS BOARD -->
+    <section id="savedCasesBar" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
       <!-- Session Switcher Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300 text-sm">👤</span>
-          <span data-i18n="cookieBarTitle" class="bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-xl text-xs font-black"></span>
-          <select id="savedCasesSelect" onchange="switchSavedCase(this.value)" class="flex-1 bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl px-3 py-1.5 text-white text-xs font-bold min-w-[200px]"><option value=""></option></select>
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-slate-300 text-xs">👤</span>
+          <span data-i18n="cookieBarTitle" class="text-xs font-bold text-slate-300"></span>
+          <select id="savedCasesSelect" onchange="switchSavedCase(this.value)" class="flex-1 bg-[#070a13] border border-slate-700/80 focus:border-cyan-500 rounded-xl px-3 py-1.5 text-slate-100 text-xs font-medium min-w-[200px] outline-none"><option value=""></option></select>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span id="cookieRestoreBadge" class="text-[11px] font-bold text-emerald-300 hidden"></span>
-          <button type="button" data-i18n="btnFollowUp" onclick="followUpSavedCase()" class="bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-500/40 text-xs font-bold px-3 py-1.5 rounded-xl transition"></button>
-          <button type="button" data-i18n="btnClearCookies" onclick="clearAllSavedCases()" class="bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 border border-rose-500/40 text-xs font-bold px-3 py-1.5 rounded-xl transition"></button>
+          <span id="cookieRestoreBadge" class="text-[11px] font-bold text-emerald-400 hidden"></span>
+          <button type="button" data-i18n="btnFollowUp" onclick="followUpSavedCase()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 text-xs font-semibold px-3 py-1.5 rounded-xl transition"></button>
+          <button type="button" data-i18n="btnClearCookies" onclick="clearAllSavedCases()" class="bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/50 text-xs font-semibold px-3 py-1.5 rounded-xl transition"></button>
         </div>
       </div>
 
       <div id="savedAccountPillsBox" class="flex flex-wrap gap-2"></div>
 
       <!-- 2 Cards for Network & MAC Verification -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <!-- Wi-Fi Card -->
-        <div class="rounded-2xl border border-cyan-500/25 bg-gradient-to-br from-[#091524] to-[#060a12] p-4 space-y-2.5 shadow-md">
+        <div class="rounded-xl border border-slate-800 bg-[#070a13] p-4 space-y-2.5">
           <div class="flex items-center gap-2">
-            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/15 text-sm">📶</span>
-            <span id="visitorLiveNetBadge" class="text-xs font-black text-cyan-300 leading-snug">...</span>
+            <span class="flex h-6 w-6 items-center justify-center rounded-md bg-cyan-500/10 text-cyan-400 text-xs font-bold">📶</span>
+            <span id="visitorLiveNetBadge" class="text-xs font-semibold text-slate-200 leading-snug">...</span>
           </div>
-          <div id="liveWifiMatchBadge" class="text-[11px] font-medium px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">...</div>
+          <div id="liveWifiMatchBadge" class="text-[11px] font-medium px-3 py-2 rounded-lg bg-[#0e1424] border border-slate-800 text-slate-300">...</div>
         </div>
 
         <!-- MAC Address Card with Predictive Dropdown -->
-        <div class="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-[#1a1308] to-[#060a12] p-4 space-y-2.5 shadow-md">
+        <div class="rounded-xl border border-slate-800 bg-[#070a13] p-4 space-y-2.5">
           <div class="flex items-center gap-2 relative">
-            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-sm">💻</span>
-            <span data-i18n="macLblTitle" class="shrink-0 text-xs font-black text-amber-300"></span>
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-amber-500/10 text-amber-400 text-xs font-bold">💻</span>
+            <span data-i18n="macLblTitle" class="shrink-0 text-xs font-semibold text-slate-300"></span>
             <div class="relative min-w-0 flex-1">
-              <input type="text" id="userMacInput" list="macArchiveDatalist" autocomplete="off" data-i18n-placeholder="macInputPlaceholder" oninput="onUserMacInputChanged()" onfocus="onUserMacInputChanged()" onblur="setTimeout(hideMacPredictiveBox, 250)" class="w-full rounded-xl border border-slate-700 bg-[#0c1322] px-3 py-1.5 text-xs mono-val text-white outline-none focus:border-amber-400 transition" />
+              <input type="text" id="userMacInput" list="macArchiveDatalist" autocomplete="off" data-i18n-placeholder="macInputPlaceholder" oninput="onUserMacInputChanged()" onfocus="onUserMacInputChanged()" onblur="setTimeout(hideMacPredictiveBox, 250)" class="w-full rounded-lg border border-slate-700/80 bg-[#0e1424] px-3 py-1.5 text-xs mono-val text-white outline-none focus:border-cyan-500 transition" />
               <datalist id="macArchiveDatalist"></datalist>
-              <div id="macPredictiveDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 max-h-48 overflow-y-auto rounded-xl border border-amber-500/50 bg-[#0c1322]/98 backdrop-blur-md shadow-2xl p-1.5 space-y-1"></div>
+              <div id="macPredictiveDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 z-40 max-h-48 overflow-y-auto rounded-xl border border-slate-700 bg-[#0e1424] shadow-xl p-1.5 space-y-1"></div>
             </div>
           </div>
-          <div id="liveMacMatchBadge" class="text-[11px] font-medium px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">...</div>
+          <div id="liveMacMatchBadge" class="text-[11px] font-medium px-3 py-2 rounded-lg bg-[#0e1424] border border-slate-800 text-slate-300">...</div>
         </div>
       </div>
     </section>
 
-    <!-- 4. STEP 4: AI ACTION HUB (FAST EXPORT & CHAT ACTIONS) -->
-    <div class="flex flex-wrap items-center justify-between gap-2.5 bg-gradient-to-r from-[#0c1322] via-[#091524] to-[#0c1322] border border-cyan-500/30 rounded-2xl p-3 shadow-xl">
+    <!-- 4. STEP 3: AI QUICK TOOLS & EXPORT -->
+    <div class="flex flex-wrap items-center justify-between gap-2.5 bg-[#0e1424] border border-slate-800 rounded-2xl p-3 shadow-sm">
       <div class="flex items-center gap-2">
-        <span class="text-sm">🤖</span>
-        <span data-i18n="aiQuickToolsTitle" class="text-xs font-black text-cyan-300"></span>
+        <span class="flex h-6 w-6 items-center justify-center rounded-md bg-cyan-500/10 text-cyan-400 text-xs font-bold">⚡</span>
+        <span data-i18n="aiQuickToolsTitle" class="text-xs font-bold text-slate-200"></span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button id="topCopyBtn" data-i18n="btnCopyTop" onclick="copyCodecNow()" disabled class="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition shadow-lg shadow-emerald-500/10"></button>
-        <button data-i18n="btnOpenAiTop" onclick="openBuiltInAssistant()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition shadow-lg shadow-cyan-500/10"></button>
-        <button onclick="openAIEngine('chatgpt')" class="bg-[#10a37f] hover:bg-[#0e8c6d] text-white font-bold px-3 py-2 rounded-xl text-xs transition shadow">🚀 ChatGPT</button>
-        <button onclick="openAIEngine('gemini')" class="bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold px-3 py-2 rounded-xl text-xs transition shadow">💎 Gemini</button>
+        <button id="topCopyBtn" data-i18n="btnCopyTop" onclick="copyCodecNow()" disabled class="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-bold px-3.5 py-1.5 rounded-xl text-xs transition shadow-sm"></button>
+        <button data-i18n="btnOpenAiTop" onclick="openBuiltInAssistant()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-3.5 py-1.5 rounded-xl text-xs transition shadow-sm"></button>
+        <button onclick="openAIEngine('chatgpt')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-semibold px-3 py-1.5 rounded-xl text-xs transition">ChatGPT</button>
+        <button onclick="openAIEngine('gemini')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-semibold px-3 py-1.5 rounded-xl text-xs transition">Gemini</button>
       </div>
     </div>
 
     <!-- 5. TAB NAVIGATION BAR -->
-    <nav class="bg-[#0c1322] border border-slate-800 rounded-2xl p-1.5 flex flex-wrap gap-1.5 shadow-xl">
-      <button id="btnTabForensic" data-i18n="tab1" onclick="showPane('p-forensic', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition"></button>
-      <button id="btnTabDeep" data-i18n="tab2" onclick="showPane('p-deep', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition"></button>
-      <button id="btnTabM52" data-i18n="tab3" onclick="showPane('p-m52', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition"></button>
-      <button id="btnTabCodec" data-i18n="tab4" onclick="showPane('p-codec', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition"></button>
-      <button id="btnTabManual" data-i18n="tab5" onclick="showPane('p-manual', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-slate-300 hover:bg-slate-800 transition"></button>
-      <button id="btnTabAiChat" data-i18n="tab6" onclick="showPane('p-aichat', this)" class="t-btn flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-cyan-300 hover:bg-slate-800 border border-cyan-500/30 transition"></button>
+    <nav class="bg-[#0e1424] border border-slate-800 rounded-2xl p-1.5 flex flex-wrap gap-1.5 shadow-sm">
+      <button id="btnTabForensic" data-i18n="tab1" onclick="showPane('p-forensic', this)" class="t-btn flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 transition"></button>
+      <button id="btnTabDeep" data-i18n="tab2" onclick="showPane('p-deep', this)" class="t-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition"></button>
+      <button id="btnTabM52" data-i18n="tab3" onclick="showPane('p-m52', this)" class="t-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition"></button>
+      <button id="btnTabCodec" data-i18n="tab4" onclick="showPane('p-codec', this)" class="t-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition"></button>
+      <button id="btnTabManual" data-i18n="tab5" onclick="showPane('p-manual', this)" class="t-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition"></button>
+      <button id="btnTabAiChat" data-i18n="tab6" onclick="showPane('p-aichat', this)" class="t-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition"></button>
     </nav>
 
     <!-- TAB 1: P-FORENSIC (REPORT & RECOVERY ROADMAP) -->
     <section id="p-forensic" class="pane-box space-y-4">
       <!-- 4 KPI Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div class="bg-[#0c1322] border border-slate-800 hover:border-slate-700 rounded-2xl p-4 shadow-sm transition">
-          <div data-i18n="kpiUserLbl" class="text-slate-400 font-bold"></div>
-          <div id="kpiUser" class="font-black text-white text-sm sm:text-base mt-1 truncate">-</div>
+        <div class="bg-[#0e1424] border border-slate-800 rounded-xl p-4 shadow-sm">
+          <div data-i18n="kpiUserLbl" class="text-slate-400 font-medium text-[11px]"></div>
+          <div id="kpiUser" class="font-bold text-white text-sm sm:text-base mt-1 truncate">-</div>
         </div>
-        <div class="bg-[#0c1322] border border-slate-800 hover:border-emerald-500/40 rounded-2xl p-4 shadow-sm transition">
-          <div data-i18n="kpiScoreLbl" class="text-slate-400 font-bold"></div>
-          <div id="kpiScore" class="font-black text-emerald-400 text-sm sm:text-base mt-1">-</div>
+        <div class="bg-[#0e1424] border border-slate-800 rounded-xl p-4 shadow-sm">
+          <div data-i18n="kpiScoreLbl" class="text-slate-400 font-medium text-[11px]"></div>
+          <div id="kpiScore" class="font-bold text-slate-100 text-sm sm:text-base mt-1">-</div>
         </div>
-        <div class="bg-[#0c1322] border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-4 shadow-sm transition">
-          <div data-i18n="kpiOwnerLbl" class="text-slate-400 font-bold"></div>
-          <div id="kpiOwnership" class="font-black text-cyan-300 text-sm sm:text-base mt-1 truncate">-</div>
+        <div class="bg-[#0e1424] border border-slate-800 rounded-xl p-4 shadow-sm">
+          <div data-i18n="kpiOwnerLbl" class="text-slate-400 font-medium text-[11px]"></div>
+          <div id="kpiOwnership" class="font-bold text-slate-100 text-sm sm:text-base mt-1 truncate">-</div>
         </div>
-        <div class="bg-[#0c1322] border border-slate-800 hover:border-amber-500/40 rounded-2xl p-4 shadow-sm transition">
-          <div data-i18n="kpiRiskLbl" class="text-slate-400 font-bold"></div>
-          <div id="kpiRisk" class="font-black text-amber-300 text-sm sm:text-base mt-1 truncate">-</div>
+        <div class="bg-[#0e1424] border border-slate-800 rounded-xl p-4 shadow-sm">
+          <div data-i18n="kpiRiskLbl" class="text-slate-400 font-medium text-[11px]"></div>
+          <div id="kpiRisk" class="font-bold text-slate-100 text-sm sm:text-base mt-1 truncate">-</div>
         </div>
       </div>
 
       <!-- TRUSTED SCORE FORENSIC AUDIT CARD -->
-      <div id="trustedScoreCard" class="hidden bg-[#0c1322] border-2 border-emerald-500/40 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4 transition"></div>
+      <div id="trustedScoreCard" class="hidden bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 transition"></div>
 
       <!-- Case Role & Issue Customizer -->
-      <div class="bg-[#0c1322] border-2 border-cyan-500/35 rounded-3xl p-4 sm:p-5 space-y-4 text-xs shadow-xl">
+      <div class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 text-xs shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <h2 data-i18n="roleHeaderTitle" class="text-sm font-black text-cyan-300 flex items-center gap-2"></h2>
+          <h2 data-i18n="roleHeaderTitle" class="text-xs font-bold text-white flex items-center gap-2"></h2>
           <span data-i18n="caseSettingsSub" class="text-[11px] text-slate-400"></span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label data-i18n="roleLbl" class="block font-bold text-emerald-300 mb-1.5"></label>
-            <select id="fRole" onchange="runForensicEngine()" class="w-full bg-[#060a12] border border-slate-700 rounded-xl px-3 py-2 text-white font-bold outline-none focus:border-cyan-400 transition">
+            <label data-i18n="roleLbl" class="block font-medium text-slate-300 mb-1.5"></label>
+            <select id="fRole" onchange="runForensicEngine()" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl px-3 py-2 text-white font-medium outline-none focus:border-cyan-500 transition">
               <option value="master" data-i18n="role_master"></option><option value="buyer_pre" data-i18n="role_buyer_pre"></option>
               <option value="buyer_stolen" data-i18n="role_buyer_stolen"></option><option value="buyer_own" data-i18n="role_buyer_own"></option>
             </select>
           </div>
           <div>
-            <label data-i18n="issueLbl" class="block font-bold text-cyan-300 mb-1.5"></label>
-            <select id="fIssue" onchange="runForensicEngine()" class="w-full bg-[#060a12] border border-slate-700 rounded-xl px-3 py-2 text-white font-bold outline-none focus:border-cyan-400 transition">
+            <label data-i18n="issueLbl" class="block font-medium text-slate-300 mb-1.5"></label>
+            <select id="fIssue" onchange="runForensicEngine()" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl px-3 py-2 text-white font-medium outline-none focus:border-cyan-500 transition">
               <option value="hijacked" data-i18n="issue_hijacked"></option><option value="pulled_back" data-i18n="issue_pulled_back"></option>
               <option value="pre_buy_check" data-i18n="issue_pre_buy_check"></option><option value="secure_account" data-i18n="issue_secure_account"></option>
               <option value="lost_2fa" data-i18n="issue_lost_2fa"></option><option value="portal_codes" data-i18n="issue_portal_codes"></option>
@@ -209,208 +209,211 @@
             </select>
           </div>
           <div>
-            <label data-i18n="winLbl" class="block font-bold text-amber-300 mb-1.5"></label>
-            <select id="fWindow" onchange="runForensicEngine()" class="w-full bg-[#060a12] border border-slate-700 rounded-xl px-3 py-2 text-white font-bold outline-none focus:border-cyan-400 transition">
+            <label data-i18n="winLbl" class="block font-medium text-slate-300 mb-1.5"></label>
+            <select id="fWindow" onchange="runForensicEngine()" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl px-3 py-2 text-white font-medium outline-none focus:border-cyan-500 transition">
               <option value="recent" data-i18n="win_recent"></option><option value="old" data-i18n="win_old"></option>
             </select>
           </div>
         </div>
 
         <div>
-          <label data-i18n="noteLbl" class="block font-bold text-slate-300 mb-1.5"></label>
-          <input type="text" id="fUserContextNote" oninput="rebuildCodecPayload()" data-i18n-placeholder="notePlaceholder" class="w-full bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-white outline-none transition" />
+          <label data-i18n="noteLbl" class="block font-medium text-slate-300 mb-1.5"></label>
+          <input type="text" id="fUserContextNote" oninput="rebuildCodecPayload()" data-i18n-placeholder="notePlaceholder" class="w-full bg-[#070a13] border border-slate-700/80 focus:border-cyan-500 rounded-xl px-3.5 py-2 text-white outline-none transition" />
         </div>
       </div>
 
       <!-- Action Buttons -->
       <div class="flex flex-wrap items-center justify-end gap-2.5">
-        <button data-i18n="btnAskAiResult" onclick="openBuiltInAssistant(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-4 py-2.5 rounded-xl text-xs transition shadow-lg"></button>
-        <button data-i18n="btnCopyInjected" onclick="copyCodecNow()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition shadow-lg"></button>
-        <button data-i18n="btnRefreshEval" onclick="runForensicEngine(); runEligibilityCheck();" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-black px-4 py-2.5 rounded-xl text-xs transition shadow"></button>
-        <button id="exportMdBtn" data-i18n="btnExportMd" onclick="exportForensicMarkdown()" disabled class="bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition shadow-lg"></button>
+        <button data-i18n="btnAskAiResult" onclick="openBuiltInAssistant(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm"></button>
+        <button data-i18n="btnCopyInjected" onclick="copyCodecNow()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm"></button>
+        <button data-i18n="btnRefreshEval" onclick="runForensicEngine(); runEligibilityCheck();" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-semibold px-4 py-2 rounded-xl text-xs transition"></button>
+        <button id="exportMdBtn" data-i18n="btnExportMd" onclick="exportForensicMarkdown()" disabled class="bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm"></button>
       </div>
 
       <!-- Dynamic Alert Box -->
-      <div id="forensicAlertBox" class="hidden rounded-2xl p-4 text-xs font-bold leading-relaxed shadow-lg"></div>
+      <div id="forensicAlertBox" class="hidden rounded-xl p-3.5 text-xs font-semibold leading-relaxed"></div>
 
       <!-- Eligibility Engine (Same device, Wi-Fi, Email access) -->
-      <div class="bg-[#0c1322] border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-4">
+      <div class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div>
-            <h2 data-i18n="eligTitle" class="text-sm font-black text-cyan-300"></h2>
+            <h2 data-i18n="eligTitle" class="text-xs font-bold text-white"></h2>
             <p data-i18n="eligSub" class="text-xs text-slate-400 mt-0.5"></p>
           </div>
-          <button type="button" data-i18n="btnAutoFillElig" onclick="autoFillEligibilityFromVisitorNet()" class="bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-black px-3 py-1.5 rounded-xl transition"></button>
+          <button type="button" data-i18n="btnAutoFillElig" onclick="autoFillEligibilityFromVisitorNet()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 text-xs font-semibold px-3 py-1.5 rounded-xl transition"></button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
-          <div class="bg-[#060a12] border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div data-i18n="elBox1Title" class="font-bold text-cyan-300"></div>
-            <select id="elSameDevice" onchange="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-xl px-2.5 py-1.5 text-white"><option value="yes" data-i18n="elDevOptYes"></option><option value="no" data-i18n="elDevOptNo"></option></select>
-            <input type="number" id="elDeviceDays" min="0" data-i18n-placeholder="elDevDaysPlaceholder" oninput="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-xl px-2.5 py-1.5 text-white" />
-            <div id="elDeviceBadge" class="text-[11px] font-bold text-slate-400"></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="bg-[#070a13] border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div data-i18n="elBox1Title" class="font-semibold text-slate-200"></div>
+            <select id="elSameDevice" onchange="runEligibilityCheck()" class="w-full bg-[#0e1424] border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-white outline-none"><option value="yes" data-i18n="elDevOptYes"></option><option value="no" data-i18n="elDevOptNo"></option></select>
+            <input type="number" id="elDeviceDays" min="0" data-i18n-placeholder="elDevDaysPlaceholder" oninput="runEligibilityCheck()" class="w-full bg-[#0e1424] border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-white outline-none" />
+            <div id="elDeviceBadge" class="text-[11px] font-semibold text-slate-400"></div>
           </div>
-          <div class="bg-[#060a12] border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div data-i18n="elBox2Title" class="font-bold text-amber-300"></div>
-            <select id="elSameWifi" onchange="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-xl px-2.5 py-1.5 text-white"><option value="yes" data-i18n="elWifiOptYes"></option><option value="no" data-i18n="elWifiOptNo"></option></select>
-            <input type="number" id="elWifiDays" min="0" data-i18n-placeholder="elWifiDaysPlaceholder" oninput="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-xl px-2.5 py-1.5 text-white" />
-            <div id="elWifiBadge" class="text-[11px] font-bold text-slate-400"></div>
+          <div class="bg-[#070a13] border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div data-i18n="elBox2Title" class="font-semibold text-slate-200"></div>
+            <select id="elSameWifi" onchange="runEligibilityCheck()" class="w-full bg-[#0e1424] border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-white outline-none"><option value="yes" data-i18n="elWifiOptYes"></option><option value="no" data-i18n="elWifiOptNo"></option></select>
+            <input type="number" id="elWifiDays" min="0" data-i18n-placeholder="elWifiDaysPlaceholder" oninput="runEligibilityCheck()" class="w-full bg-[#0e1424] border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-white outline-none" />
+            <div id="elWifiBadge" class="text-[11px] font-semibold text-slate-400"></div>
           </div>
-          <div class="bg-[#060a12] border border-slate-800 rounded-2xl p-3.5 space-y-2">
-            <div data-i18n="elBox3Title" class="font-bold text-emerald-300"></div>
-            <select id="elEmailAccess" onchange="runEligibilityCheck()" class="w-full bg-[#0c1322] border border-slate-700 rounded-xl px-2.5 py-1.5 text-white">
+          <div class="bg-[#070a13] border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div data-i18n="elBox3Title" class="font-semibold text-slate-200"></div>
+            <select id="elEmailAccess" onchange="runEligibilityCheck()" class="w-full bg-[#0e1424] border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-white outline-none">
               <option value="active_verified" data-i18n="elEmOptActive"></option><option value="old_verified" data-i18n="elEmOptOld"></option>
               <option value="billing_only" data-i18n="elEmOptBilling"></option><option value="none" data-i18n="elEmOptNone"></option>
             </select>
             <div id="elZipHardwareNote" class="text-[11px] text-slate-400"></div>
-            <div id="elEmailBadge" class="text-[11px] font-bold text-slate-400"></div>
+            <div id="elEmailBadge" class="text-[11px] font-semibold text-slate-400"></div>
           </div>
         </div>
 
-        <div id="elVerdictBox" class="bg-[#060a12] border border-slate-800 rounded-2xl p-3.5 text-xs leading-relaxed text-slate-300"></div>
+        <div id="elVerdictBox" class="bg-[#070a13] border border-slate-800 rounded-xl p-3.5 text-xs leading-relaxed text-slate-300"></div>
       </div>
 
       <!-- Strengths, Risks & Roadmap Deck -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
-        <div class="bg-[#0c1322] border border-emerald-500/40 rounded-3xl p-4 sm:p-5 space-y-2.5 shadow-md">
-          <h2 data-i18n="strengthsTitle" class="text-sm font-black text-emerald-400 flex items-center gap-1.5"></h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+        <div class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <h2 data-i18n="strengthsTitle" class="text-xs font-bold text-emerald-400 flex items-center gap-1.5"></h2>
           <ul id="forensicStrengths" class="list-disc px-4 space-y-1.5 text-slate-200"></ul>
         </div>
-        <div class="bg-[#0c1322] border border-rose-500/40 rounded-3xl p-4 sm:p-5 space-y-2.5 shadow-md">
-          <h2 data-i18n="risksTitle" class="text-sm font-black text-rose-400 flex items-center gap-1.5"></h2>
+        <div class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <h2 data-i18n="risksTitle" class="text-xs font-bold text-rose-400 flex items-center gap-1.5"></h2>
           <ul id="forensicRisks" class="list-disc px-4 space-y-1.5 text-slate-200"></ul>
         </div>
-        <div class="bg-[#0c1322] border border-cyan-500/40 rounded-3xl p-4 sm:p-5 space-y-2.5 shadow-md">
-          <h2 data-i18n="planTitle" class="text-sm font-black text-cyan-400 flex items-center gap-1.5"></h2>
+        <div class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <h2 data-i18n="planTitle" class="text-xs font-bold text-cyan-400 flex items-center gap-1.5"></h2>
           <ul id="forensicPlan" class="list-disc px-4 space-y-1.5 text-slate-200"></ul>
         </div>
       </div>
 
       <!-- Support Ticket Drafts (Stage 1 & Stage 2) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <!-- Stage 1 Ticket -->
-        <div class="bg-[#0c1322] border border-amber-500/40 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-md">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+        <div class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
             <div>
-              <h2 data-i18n="stage1Title" class="text-sm font-black text-amber-300"></h2>
+              <h2 data-i18n="stage1Title" class="text-xs font-bold text-amber-300"></h2>
               <p data-i18n="stage1Sub" class="text-xs text-slate-400"></p>
             </div>
             <div class="flex items-center gap-2">
-              <span id="ticketCharCount" class="mono-val text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300">0 / 650</span>
-              <button data-i18n="btnCopyStage1" onclick="copyTicketDraft()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-xs transition shadow"></button>
+              <span id="ticketCharCount" class="mono-val text-xs font-bold px-2 py-0.5 rounded-md bg-[#070a13] border border-slate-700/80 text-emerald-400">0 / 650</span>
+              <button data-i18n="btnCopyStage1" onclick="copyTicketDraft()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-semibold px-3 py-1.5 rounded-xl text-xs transition"></button>
             </div>
           </div>
-          <textarea id="ticketDraftArea" data-i18n-placeholder="stage1Placeholder" class="w-full h-44 bg-[#060a12] border border-slate-800 rounded-2xl p-3.5 text-xs mono-val text-slate-100 outline-none focus:border-amber-400 transition" dir="ltr"></textarea>
+          <textarea id="ticketDraftArea" data-i18n-placeholder="stage1Placeholder" class="w-full h-44 bg-[#070a13] border border-slate-800 rounded-xl p-3.5 text-xs mono-val text-slate-200 outline-none focus:border-cyan-500 transition" dir="ltr"></textarea>
         </div>
 
         <!-- Stage 2 Ticket -->
-        <div class="bg-[#0c1322] border border-cyan-500/40 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-md">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2.5">
+        <div class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
             <div>
-              <h2 data-i18n="stage2Title" class="text-sm font-black text-cyan-300"></h2>
+              <h2 data-i18n="stage2Title" class="text-xs font-bold text-cyan-300"></h2>
               <p data-i18n="stage2Sub" class="text-xs text-slate-400"></p>
             </div>
-            <button data-i18n="btnCopyStage2" onclick="copyStage2Draft()" class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-xs transition shadow"></button>
+            <button data-i18n="btnCopyStage2" onclick="copyStage2Draft()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-semibold px-3 py-1.5 rounded-xl text-xs transition"></button>
           </div>
-          <textarea id="ticketStage2Area" data-i18n-placeholder="stage2Placeholder" class="w-full h-44 bg-[#060a12] border border-slate-800 rounded-2xl p-3.5 text-xs mono-val text-cyan-100 outline-none focus:border-cyan-400 transition" dir="ltr"></textarea>
+          <textarea id="ticketStage2Area" data-i18n-placeholder="stage2Placeholder" class="w-full h-44 bg-[#070a13] border border-slate-800 rounded-xl p-3.5 text-xs mono-val text-slate-200 outline-none focus:border-cyan-500 transition" dir="ltr"></textarea>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: P-DEEP (DEVICES, WI-FI, AGE & TIMELINE) -->
-    <section id="p-deep" class="pane-box hidden space-y-4 text-xs">
-      <div id="ageStatusBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="gapBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="firstEmailBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="deviceNetworkBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 text-xs"></div>
-      <div id="identityBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="timelineBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+    <section id="p-deep" class="pane-box hidden space-y-3 text-xs">
+      <div id="ageStatusBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
+      <div id="gapBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
+      <div id="firstEmailBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
+      <div id="deviceNetworkBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 text-xs"></div>
+      <div id="identityBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
+      <div id="timelineBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
     </section>
 
     <!-- TAB 3: P-M52 (BILLING, MODERATION & EMAIL PULLBACKS) -->
-    <section id="p-m52" class="pane-box hidden space-y-4 text-xs">
-      <div id="billingDeepBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 space-y-2"></div>
-      <div id="moderationDeepBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4 space-y-2"></div>
-      <div id="countersBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="chainTableBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-      <div id="massRevertBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+    <section id="p-m52" class="pane-box hidden space-y-3 text-xs">
+      <div id="billingDeepBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2"></div>
+      <div id="moderationDeepBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2"></div>
+      <div id="countersBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
+      <div id="chainTableBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
+      <div id="massRevertBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div id="activeTrueFalseBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
-        <div id="activeFalseFalseBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+        <div id="activeTrueFalseBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
+        <div id="activeFalseFalseBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
       </div>
-      <div id="allEmailsTableBox" class="bg-[#0c1322] border border-slate-800 rounded-2xl p-4"></div>
+      <div id="allEmailsTableBox" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5"></div>
       <div id="autoDeviceMatchBadge" class="hidden"></div>
     </section>
 
     <!-- TAB 4: P-CODEC (COMPRESSED AI PAYLOAD) -->
-    <section id="p-codec" class="pane-box hidden bg-[#0c1322] border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+    <section id="p-codec" class="pane-box hidden bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 data-i18n="codecTitle" class="text-sm font-black text-emerald-400"></h2>
-        <button data-i18n="btnCopyCodecArea" onclick="copyCodecArea()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2 rounded-xl text-xs transition"></button>
+        <h2 data-i18n="codecTitle" class="text-xs font-bold text-white"></h2>
+        <button data-i18n="btnCopyCodecArea" onclick="copyCodecArea()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition"></button>
       </div>
-      <textarea id="codecArea" class="w-full h-96 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-emerald-300" dir="ltr" readonly></textarea>
+      <textarea id="codecArea" class="w-full h-96 bg-[#070a13] border border-slate-800 rounded-xl p-3 text-xs mono-val text-emerald-300 outline-none" dir="ltr" readonly></textarea>
     </section>
 
     <!-- TAB 5: P-MANUAL (MANUAL CASE GENERATOR) -->
-    <section id="p-manual" class="pane-box hidden bg-[#0c1322] border border-slate-800 rounded-2xl p-5 space-y-4">
-      <h2 data-i18n="manualTitle" class="text-sm font-black text-white"></h2>
+    <section id="p-manual" class="pane-box hidden bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+      <h2 data-i18n="manualTitle" class="text-xs font-bold text-white"></h2>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-        <div><label data-i18n="manLblRole" class="block text-slate-400 mb-1"></label><select id="manualRole" class="w-full bg-[#060a12] border border-slate-700 rounded-xl p-2.5 text-white font-bold"><option value="master" data-i18n="role_master"></option><option value="buyer_pre" data-i18n="role_buyer_pre"></option><option value="buyer_stolen" data-i18n="role_buyer_stolen"></option><option value="buyer_own" data-i18n="role_buyer_own"></option></select></div>
-        <div><label data-i18n="manLblReason" class="block text-slate-400 mb-1"></label><select id="manualReason" class="w-full bg-[#060a12] border border-slate-700 rounded-xl p-2.5 text-white font-bold"><option value="hijacked" data-i18n="issue_hijacked"></option><option value="pulled_back" data-i18n="issue_pulled_back"></option><option value="pre_buy_check" data-i18n="issue_pre_buy_check"></option><option value="secure_account" data-i18n="issue_secure_account"></option><option value="lost_2fa" data-i18n="issue_lost_2fa"></option><option value="portal_codes" data-i18n="issue_portal_codes"></option><option value="banned" data-i18n="issue_banned"></option><option value="billing_refund" data-i18n="issue_billing_refund"></option></select></div>
-        <div><label data-i18n="manLblTime" class="block text-slate-400 mb-1"></label><select id="manualTime" class="w-full bg-[#060a12] border border-slate-700 rounded-xl p-2.5 text-white font-bold"><option value="recent" data-i18n="win_recent"></option><option value="old" data-i18n="win_old"></option></select></div>
-        <div><label data-i18n="manLblEmail" class="block text-slate-400 mb-1"></label><input type="text" id="manualEmail" class="w-full bg-[#060a12] border border-slate-700 rounded-xl p-2 text-white" /></div>
-        <div><label data-i18n="manLblReceipt" class="block text-slate-400 mb-1"></label><input type="text" id="manualReceipt" class="w-full bg-[#060a12] border border-slate-700 rounded-xl p-2 text-white" /></div>
-        <div><label data-i18n="manLblUrl" class="block text-slate-400 mb-1"></label><input type="text" id="manualUrl" class="w-full bg-[#060a12] border border-slate-700 rounded-xl p-2 text-white" /></div>
+        <div><label data-i18n="manLblRole" class="block text-slate-400 font-medium mb-1"></label><select id="manualRole" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl p-2.5 text-white font-medium outline-none"><option value="master" data-i18n="role_master"></option><option value="buyer_pre" data-i18n="role_buyer_pre"></option><option value="buyer_stolen" data-i18n="role_buyer_stolen"></option><option value="buyer_own" data-i18n="role_buyer_own"></option></select></div>
+        <div><label data-i18n="manLblReason" class="block text-slate-400 font-medium mb-1"></label><select id="manualReason" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl p-2.5 text-white font-medium outline-none"><option value="hijacked" data-i18n="issue_hijacked"></option><option value="pulled_back" data-i18n="issue_pulled_back"></option><option value="pre_buy_check" data-i18n="issue_pre_buy_check"></option><option value="secure_account" data-i18n="issue_secure_account"></option><option value="lost_2fa" data-i18n="issue_lost_2fa"></option><option value="portal_codes" data-i18n="issue_portal_codes"></option><option value="banned" data-i18n="issue_banned"></option><option value="billing_refund" data-i18n="issue_billing_refund"></option></select></div>
+        <div><label data-i18n="manLblTime" class="block text-slate-400 font-medium mb-1"></label><select id="manualTime" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl p-2.5 text-white font-medium outline-none"><option value="recent" data-i18n="win_recent"></option><option value="old" data-i18n="win_old"></option></select></div>
+        <div><label data-i18n="manLblEmail" class="block text-slate-400 font-medium mb-1"></label><input type="text" id="manualEmail" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl p-2 text-white outline-none" /></div>
+        <div><label data-i18n="manLblReceipt" class="block text-slate-400 font-medium mb-1"></label><input type="text" id="manualReceipt" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl p-2 text-white outline-none" /></div>
+        <div><label data-i18n="manLblUrl" class="block text-slate-400 font-medium mb-1"></label><input type="text" id="manualUrl" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl p-2 text-white outline-none" /></div>
       </div>
-      <div><label data-i18n="manLblNote" class="block text-slate-400 text-xs mb-1"></label><input type="text" id="manualExtraNote" class="w-full bg-[#060a12] border border-slate-700 rounded-xl p-2 text-white text-xs" /></div>
-      <div class="flex gap-2"><button type="button" data-i18n="btnGenManual" onclick="generateManualPayload()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition"></button><button type="button" data-i18n="btnCopyManual" onclick="copyManualPayload()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition"></button></div>
-      <textarea id="manualOut" class="w-full h-48 bg-[#060a12] border border-slate-800 rounded-xl p-3 text-xs mono-val text-cyan-200" dir="ltr" readonly></textarea>
+      <div><label data-i18n="manLblNote" class="block text-slate-400 font-medium text-xs mb-1"></label><input type="text" id="manualExtraNote" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl p-2 text-white text-xs outline-none" /></div>
+      <div class="flex gap-2">
+        <button type="button" data-i18n="btnGenManual" onclick="generateManualPayload()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition"></button>
+        <button type="button" data-i18n="btnCopyManual" onclick="copyManualPayload()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-semibold px-4 py-2 rounded-xl text-xs transition"></button>
+      </div>
+      <textarea id="manualOut" class="w-full h-48 bg-[#070a13] border border-slate-800 rounded-xl p-3 text-xs mono-val text-cyan-200 outline-none" dir="ltr" readonly></textarea>
       <div id="inventoryBox" class="mt-4"></div>
     </section>
 
     <!-- TAB 6: P-AICHAT (AI CHATBOT) -->
-    <section id="p-aichat" class="pane-box hidden bg-[#0c1322] border-2 border-cyan-500/40 rounded-3xl p-4 sm:p-5 space-y-4 shadow-2xl">
+    <section id="p-aichat" class="pane-box hidden bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-300 text-lg">🤖</span>
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-sm">🤖</span>
           <div>
-            <h2 data-i18n="chatHeaderTitle" class="text-sm font-black text-cyan-300"></h2>
+            <h2 data-i18n="chatHeaderTitle" class="text-xs font-bold text-white"></h2>
             <p data-i18n="chatHeaderSub" class="text-xs text-slate-400"></p>
           </div>
         </div>
-        <span id="aiWorkerBadge" data-i18n="badgeAiOnline" class="text-[11px] font-bold px-3 py-1 rounded-xl bg-emerald-950 text-emerald-300 border border-emerald-500/40"></span>
+        <span id="aiWorkerBadge" data-i18n="badgeAiOnline" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"></span>
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-        <button type="button" data-i18n="qBtn1" onclick="setQuickChatPrompt(this.textContent)" class="bg-slate-800/80 hover:bg-slate-700 text-slate-200 p-2.5 rounded-xl font-bold transition"></button>
-        <button type="button" data-i18n="qBtn2" onclick="setQuickChatPrompt(this.textContent)" class="bg-slate-800/80 hover:bg-slate-700 text-slate-200 p-2.5 rounded-xl font-bold transition"></button>
-        <button type="button" data-i18n="qBtn3" onclick="setQuickChatPrompt(this.textContent)" class="bg-slate-800/80 hover:bg-slate-700 text-slate-200 p-2.5 rounded-xl font-bold transition"></button>
-        <button type="button" data-i18n="qBtn4" onclick="setQuickChatPrompt(this.textContent)" class="bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 p-2.5 rounded-xl font-bold transition"></button>
+        <button type="button" data-i18n="qBtn1" onclick="setQuickChatPrompt(this.textContent)" class="bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
+        <button type="button" data-i18n="qBtn2" onclick="setQuickChatPrompt(this.textContent)" class="bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
+        <button type="button" data-i18n="qBtn3" onclick="setQuickChatPrompt(this.textContent)" class="bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
+        <button type="button" data-i18n="qBtn4" onclick="setQuickChatPrompt(this.textContent)" class="bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
       </div>
 
-      <div id="aiChatMessages" class="h-96 overflow-y-auto bg-[#060a12] border border-slate-800 rounded-2xl p-4 space-y-3 text-xs leading-relaxed"></div>
+      <div id="aiChatMessages" class="h-96 overflow-y-auto bg-[#070a13] border border-slate-800 rounded-xl p-4 space-y-3 text-xs leading-relaxed"></div>
 
       <div class="flex gap-2">
-        <textarea id="aiChatInput" data-i18n-placeholder="chatInputPlaceholder" class="flex-1 bg-[#060a12] border border-slate-700 focus:border-cyan-400 rounded-2xl p-3 text-xs text-white outline-none resize-none h-14" rows="2"></textarea>
-        <button type="button" id="aiChatSendBtn" data-i18n="btnSendChat" onclick="sendAiChatMessage()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-6 rounded-2xl text-xs transition shadow-lg shrink-0"></button>
+        <textarea id="aiChatInput" data-i18n-placeholder="chatInputPlaceholder" class="flex-1 bg-[#070a13] border border-slate-700/80 focus:border-cyan-500 rounded-xl p-3 text-xs text-white outline-none resize-none h-14" rows="2"></textarea>
+        <button type="button" id="aiChatSendBtn" data-i18n="btnSendChat" onclick="sendAiChatMessage()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 rounded-xl text-xs transition shadow-sm shrink-0"></button>
       </div>
     </section>
 
-    <!-- 6. BRANDED FOOTER -->
-    <div class="credit-bar relative overflow-hidden rounded-2xl border border-slate-800/80 bg-gradient-to-r from-[#070d18] via-[#091524] to-[#070d18] p-4 text-center text-xs text-slate-400 shadow-md">
+    <!-- 6. EXECUTIVE BRANDED FOOTER -->
+    <footer class="rounded-xl border border-slate-800 bg-[#0e1424] p-4 text-center text-xs text-slate-400 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <span class="text-emerald-400 font-bold">Alber Opbr Forensic Suite</span>
+          <span class="text-slate-200 font-semibold">Alber Opbr Forensic Suite</span>
           <span>•</span>
           <span>Developed by Mahmoud (Alber Opbr)</span>
         </div>
         <div class="flex items-center gap-3">
-          <a href="https://linktr.ee/Alberopbr" target="_blank" rel="noopener" class="text-cyan-400 hover:text-cyan-300 font-bold transition">Linktree</a>
+          <a href="https://linktr.ee/Alberopbr" target="_blank" rel="noopener" class="text-slate-400 hover:text-white transition">Linktree</a>
           <span>•</span>
-          <a href="https://www.facebook.com/mahmoud.elgnral?mibextid=JRoKGi" target="_blank" rel="noopener" class="text-blue-400 hover:text-blue-300 font-bold transition">Facebook</a>
+          <a href="https://www.facebook.com/mahmoud.elgnral?mibextid=JRoKGi" target="_blank" rel="noopener" class="text-slate-400 hover:text-white transition">Facebook</a>
         </div>
       </div>
-    </div>
+    </footer>
 
   </div>
 
@@ -429,9 +432,9 @@
         function addM(role, text) {
           const d = document.createElement("div");
           d.className = role === "user"
-            ? "bg-cyan-950/70 border border-cyan-500/40 text-cyan-100 p-3 rounded-2xl max-w-[85%] ms-auto space-y-1 font-sans"
-            : "bg-[#0d1829] border border-slate-800 text-slate-100 p-3.5 rounded-2xl max-w-[95%] me-auto space-y-1.5 font-sans";
-          d.innerHTML = `<b class="text-[11px] block ${role === "user" ? "text-cyan-300" : "text-emerald-400"}">${role === "user" ? "أنت" : "المساعد الجنائي (Alber AI)"}:</b><div class="whitespace-pre-wrap text-xs leading-relaxed">${text}</div>`;
+            ? "bg-cyan-500/10 border border-cyan-500/20 text-cyan-100 p-3 rounded-xl max-w-[85%] ms-auto space-y-1 font-sans"
+            : "bg-[#070a13] border border-slate-800 text-slate-200 p-3.5 rounded-xl max-w-[95%] me-auto space-y-1.5 font-sans leading-relaxed";
+          d.innerHTML = `<b class="text-[11px] block ${role === "user" ? "text-cyan-400" : "text-emerald-400"}">${role === "user" ? "أنت" : "المساعد الجنائي (Alber AI)"}:</b><div class="whitespace-pre-wrap text-xs leading-relaxed">${text}</div>`;
           box.appendChild(d);
           box.scrollTop = box.scrollHeight;
         }
@@ -442,7 +445,7 @@
         btn.classList.add("opacity-50");
 
         const loadingDiv = document.createElement("div");
-        loadingDiv.className = "text-[11px] text-cyan-300 italic p-2";
+        loadingDiv.className = "text-[11px] text-slate-400 italic p-2";
         loadingDiv.textContent = "⏳ جاري تحليل بيانات الداتا ومطابقة السجلات...";
         box.appendChild(loadingDiv);
         box.scrollTop = box.scrollHeight;
