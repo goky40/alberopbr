@@ -19,6 +19,25 @@
 <body class="min-h-screen bg-[#050811] text-slate-100 p-3 sm:p-6 pb-24">
   <div id="killScreen" class="hidden max-w-xl mx-auto mt-20 bg-rose-950/40 border border-rose-500/50 rounded-3xl p-8 text-center text-rose-300 font-bold text-base"></div>
   <div id="appContent" class="max-w-7xl mx-auto space-y-5">
+    <div class="credit-bar relative overflow-hidden rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-[#0b1a2e] via-[#0c1322] to-[#1a1233] p-4 shadow-2xl">
+      <div class="absolute -top-10 -left-10 h-32 w-32 rounded-full bg-cyan-500/10 blur-2xl"></div>
+      <div class="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-fuchsia-500/10 blur-2xl"></div>
+      <div class="relative flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-emerald-400 text-xl font-black text-slate-950 shadow-lg">A</div>
+          <div class="leading-tight">
+            <div data-i18n="creditBy" class="text-[11px] font-bold tracking-wide text-slate-400"></div>
+            <div class="text-base font-black text-white sm:text-lg"><span class="bg-gradient-to-r from-cyan-300 via-emerald-300 to-fuchsia-300 bg-clip-text text-transparent">Alber Opbr</span> <span class="text-xs font-bold text-slate-400">• Mahmoud</span></div>
+            <div data-i18n="creditRole" class="text-[11px] font-bold text-emerald-300"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-i18n="creditContact" class="hidden text-[11px] font-bold text-slate-400 md:inline"></span>
+          <a href="https://linktr.ee/Alberopbr" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 shadow-lg transition hover:bg-emerald-400 hover:-translate-y-0.5">🔗 Linktree</a>
+          <a href="https://www.facebook.com/mahmoud.elgnral?mibextid=JRoKGi" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-[#1877f2] px-4 py-2 text-xs font-black text-white shadow-lg transition hover:bg-[#3b8cff] hover:-translate-y-0.5">📘 Facebook</a>
+        </div>
+      </div>
+    </div>
     <header class="bg-[#0c1322]/95 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-2xl">
       <div>
         <div class="flex flex-wrap items-center gap-2">
@@ -301,10 +320,26 @@
       </div>
     </section>
 
-    <footer class="text-center text-[11px] text-slate-500 pt-2">
-      <a href="https://linktr.ee/Alberopbr" target="_blank" rel="noopener" class="text-cyan-400 hover:underline">Linktree</a> •
-      <a href="https://www.facebook.com/mahmoud.elgnral" target="_blank" rel="noopener" class="text-cyan-400 hover:underline">Facebook</a>
-    </footer>
+    <div class="credit-bar relative overflow-hidden rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-[#0b1a2e] via-[#0c1322] to-[#1a1233] p-4 shadow-2xl">
+      <div class="absolute -top-10 -left-10 h-32 w-32 rounded-full bg-cyan-500/10 blur-2xl"></div>
+      <div class="absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-fuchsia-500/10 blur-2xl"></div>
+      <div class="relative flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-emerald-400 text-xl font-black text-slate-950 shadow-lg">A</div>
+          <div class="leading-tight">
+            <div data-i18n="creditBy" class="text-[11px] font-bold tracking-wide text-slate-400"></div>
+            <div class="text-base font-black text-white sm:text-lg"><span class="bg-gradient-to-r from-cyan-300 via-emerald-300 to-fuchsia-300 bg-clip-text text-transparent">Alber Opbr</span> <span class="text-xs font-bold text-slate-400">• Mahmoud</span></div>
+            <div data-i18n="creditRole" class="text-[11px] font-bold text-emerald-300"></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span data-i18n="creditContact" class="hidden text-[11px] font-bold text-slate-400 md:inline"></span>
+          <a href="https://linktr.ee/Alberopbr" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-black text-slate-950 shadow-lg transition hover:bg-emerald-400 hover:-translate-y-0.5">🔗 Linktree</a>
+          <a href="https://www.facebook.com/mahmoud.elgnral?mibextid=JRoKGi" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 rounded-xl bg-[#1877f2] px-4 py-2 text-xs font-black text-white shadow-lg transition hover:bg-[#3b8cff] hover:-translate-y-0.5">📘 Facebook</a>
+        </div>
+      </div>
+    </div>
+    <div class="text-center text-[10px] text-slate-600 pt-1">© Alber Opbr × RSI v0.4.0</div>
   </div>
 
   <script src="core.min.js"></script>
