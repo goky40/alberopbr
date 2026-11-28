@@ -184,6 +184,55 @@
       <!-- TRUSTED SCORE FORENSIC AUDIT CARD -->
       <div id="trustedScoreCard" class="hidden bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 transition"></div>
 
+      <!-- INTERACTIVE SCENARIO ROUTER & GUIDANCE HUB -->
+      <div id="scenarioRouterBox" class="hidden bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 transition">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+              <span class="text-base">🎯</span>
+              <span data-i18n="scenarioRouterHeading"></span>
+            </h2>
+            <p data-i18n="scenarioRouterSub" class="text-[11px] text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- 3 Interactive Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <!-- Card 1: Pre-purchase buyer -->
+          <button type="button" id="btnScenarioBuyerPre" onclick="selectScenario('buyer_pre')" class="scenario-card text-right p-4 rounded-xl border border-slate-800 hover:border-amber-500/60 bg-[#070a13] transition text-xs space-y-2 relative group cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-lg">🔍</span>
+              <span id="badgeScenarioBuyerPre" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40" data-i18n="badgeScenarioSelected"></span>
+            </div>
+            <div class="font-bold text-slate-100 text-xs sm:text-sm group-hover:text-amber-300 transition" data-i18n="cardBuyerPreTitle"></div>
+            <p class="text-slate-400 leading-relaxed text-[11px]" data-i18n="cardBuyerPreDesc"></p>
+          </button>
+
+          <!-- Card 2: Account Owner Recovery -->
+          <button type="button" id="btnScenarioOwner" onclick="selectScenario('master')" class="scenario-card text-right p-4 rounded-xl border border-slate-800 hover:border-emerald-500/60 bg-[#070a13] transition text-xs space-y-2 relative group cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-lg">🚨</span>
+              <span id="badgeScenarioOwner" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" data-i18n="badgeScenarioSelected"></span>
+            </div>
+            <div class="font-bold text-slate-100 text-xs sm:text-sm group-hover:text-emerald-300 transition" data-i18n="cardOwnerTitle"></div>
+            <p class="text-slate-400 leading-relaxed text-[11px]" data-i18n="cardOwnerDesc"></p>
+          </button>
+
+          <!-- Card 3: Post-purchase securing -->
+          <button type="button" id="btnScenarioBuyerOwn" onclick="selectScenario('buyer_own')" class="scenario-card text-right p-4 rounded-xl border border-slate-800 hover:border-cyan-500/60 bg-[#070a13] transition text-xs space-y-2 relative group cursor-pointer">
+            <div class="flex items-center justify-between">
+              <span class="text-lg">🛡️</span>
+              <span id="badgeScenarioBuyerOwn" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40" data-i18n="badgeScenarioSelected"></span>
+            </div>
+            <div class="font-bold text-slate-100 text-xs sm:text-sm group-hover:text-cyan-300 transition" data-i18n="cardBuyerOwnTitle"></div>
+            <p class="text-slate-400 leading-relaxed text-[11px]" data-i18n="cardBuyerOwnDesc"></p>
+          </button>
+        </div>
+
+        <!-- Dynamic Guidance Content for Selected Scenario -->
+        <div id="scenarioGuidanceContent" class="space-y-3 pt-2"></div>
+      </div>
+
       <!-- Case Role & Issue Customizer -->
       <div class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 text-xs shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
