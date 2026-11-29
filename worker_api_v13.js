@@ -657,8 +657,10 @@ export async function handleV13Api(request, env, cors) {
       ).bind(acc.normalized_username).all()).results || [];
 
       for (const lc of linkedCases) {
-        lc.emails = (await env.RSI_DB.prepare("SELECT email_address, roles_json, verification_status, disabled_status, control_status, source_refs_json FROM case_emails WHERE case_id = ?").bind(lc.case_id).all()).results || [];
-        lc.billing = (await env.RSI_DB.prepare("SELECT provider, transaction_reference, transaction_timestamp, payer_email, billing_sequence, payer_email_status FROM billing_records WHERE case_id = ?").bind(lc.case_id).all()).results || [];
+        // Keep each linked case's evidence scoped to its owning customer.
+        // A shared Roblox username is an aggregate recurrence key, never a data-sharing boundary.
+        lc.emails = (await env.RSI_DB.prepare("SELECT email_address, roles_json, verification_status, disabled_status, control_status, source_refs_json FROM case_emails WHERE case_id = ? AND user_id = ?").bind(lc.case_id, lc.user_id).all()).results || [];
+        lc.billing = (await env.RSI_DB.prepare("SELECT provider, transaction_reference, transaction_timestamp, payer_email, billing_sequence, payer_email_status FROM billing_records WHERE case_id = ? AND user_id = ?").bind(lc.case_id, lc.user_id).all()).results || [];
       }
       enriched.push({ ...acc, cases: linkedCases });
     }
@@ -703,9 +705,9 @@ export async function handleV13Api(request, env, cors) {
       "SELECT c.*, u.verified_email AS customer_email, u.visit_count AS customer_visit_count FROM rsi_cases c JOIN rsi_users u ON c.user_id = u.user_id WHERE c.case_id = ?"
     ).bind(caseId).first();
     if (!rec) return jsonResp({ ok: false, error: "Case not found" }, 404, cors);
-    const emails = (await env.RSI_DB.prepare("SELECT * FROM case_emails WHERE case_id = ?").bind(caseId).all()).results || [];
-    const billing = (await env.RSI_DB.prepare("SELECT * FROM billing_records WHERE case_id = ?").bind(caseId).all()).results || [];
-    const evidence = (await env.RSI_DB.prepare("SELECT * FROM case_evidence WHERE case_id = ?").bind(caseId).all()).results || [];
+    const emails = (await env.RSI_DB.prepare("SELECT * FROM case_emails WHERE case_id = ? AND user_id = ?").bind(caseId, rec.user_id).all()).results || [];
+    const billing = (await env.RSI_DB.prepare("SELECT * FROM billing_records WHERE case_id = ? AND user_id = ?").bind(caseId, rec.user_id).all()).results || [];
+    const evidence = (await env.RSI_DB.prepare("SELECT * FROM case_evidence WHERE case_id = ? AND user_id = ?").bind(caseId, rec.user_id).all()).results || [];
     await recordAdminAudit(env, { adminActor, action: "VIEW_CASE_DETAIL", targetRecordId: caseId, targetType: "rsi_cases", result: "OK" });
     return jsonResp({ ok: true, case_record: rec, emails, billing, evidence }, 200, cors);
   }
