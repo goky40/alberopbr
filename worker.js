@@ -46,6 +46,8 @@ You MUST reply ONLY in the language requested by the "UserLanguage" field:
    Even when device/network matches, still request original/verified billing email separately when required by recovery. Preserve exact source files, timestamps, and explicit missing states without fabricating fields.
 
 6. RECOVERY PORTAL STAGES & SUPPORT ROUTING (4.8 & 4.9):
+   When directing the user to the Roblox account recovery portal, ALWAYS use the exact URL template replacing {username} with the user's actual Roblox username:
+   https://www.roblox.com/login/forgot-password-or-username?identifier={username}
    Model the self-service Recovery Portal in its exact order:
    - Stage 1: OTP contact channel (registered email or phone capable of receiving codes).
    - Stage 2: Billing email challenge (associated with original owner/first billing).
