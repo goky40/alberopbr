@@ -21,4 +21,6 @@
   direction: ltr;
   unicode-bidi: isolate;
   text-align: start;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
 }

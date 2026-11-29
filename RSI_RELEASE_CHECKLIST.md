@@ -1,14 +1,13 @@
-# RSI Release Checklist (Feature Branch → Candidate)
+# RSI Release Checklist (v1.3.0 Staging Ready Candidate)
 
-- [x] **Branch Guard:** Executed strictly on `feat/rsi-case-dashboard-ui` (rollback tag `baseline-v1.1-start` created at `007f8ec`). NOT merged into `main`.
-- [x] **Modular CSS Build:** `styles/*.css` (11 files) validated & minified into `assets/css/rsi.min.css` (`13,756` bytes, SHA-256 `33726a19acb5`, zero source maps).
-- [x] **HTML Links Updated:** `index.html` references `assets/css/rsi.min.css?v=1.1.0` and `core.min.js?v=4.0.0`.
-- [x] **JavaScript Obfuscation:** `private/ai/home/core.js` obfuscated via `javascript-obfuscator` (`--compact true --string-array true --string-array-encoding base64`) into `core.min.js` (`807,352` bytes).
-- [x] **Post-Obfuscation Tests Passed:** All 8 automated test suites (`audit_site.js`, `smoke.js`, `test_scenario_router.js`, `test_minified.js`, `test_full_spec.js`, `test_tos_guardrails.js`, `test_phase1b_restructure.js`, `test_master_plan_v11.js`) + `npx impeccable detect index.html` exited cleanly with `0` failures.
-- [x] **Cloudflare Live Verification:** Inspected `alberopbr` (`f378fd55-7cbb-45b2-850a-0aa2e263aaa7`) via `wrangler` and HTTP `GET /?action=netinfo` (`200 OK`); preserved unchanged.
-- [x] **Zero Secrets Check:** Verified no API keys, `.env`, or `private/` files are tracked by Git (`.gitignore` intact).
-- [ ] **Final Promotion:** User visual review & manual approval required before merging `feat/rsi-case-dashboard-ui` into `main` (GitHub Pages).
-
-### Rollback Procedure
-- Git frontend rollback: `git reset --hard baseline-v1.1-start` (or `git revert HEAD` on branch).
-- Cloudflare Worker rollback (if ever needed later): `npx wrangler rollback` to prior version `a5a41e5b-7b20-4e53-ab30-5244d0dc5d04`.
+- [x] **Branch Guard & Rollback:** Executed strictly on `feat/rsi-case-dashboard-ui` (rollback tag `baseline-v1.1-start`). NOT merged into `main`.
+- [x] **Pinned Toolchain:** `package.json` & `package-lock.json` pin `javascript-obfuscator@5.11.0` & `jsdom@28.1.0` (removed floating `npx --yes` from `integrate_full.js`).
+- [x] **Modular CSS Production Bundle:** `styles/*.css` (11 files) built via `npm run build:css` -> `assets/css/rsi.min.css` (`13,798` bytes, `sha256:32f42af2aae4`).
+- [x] **Full Unmasked Emails Enforced:** Zero `***` masking across Email Register, Billing Forensics, AI Pre-Send Preview, D1 schema, and Operator Dashboard.
+- [x] **Staging D1 & Migrations:** Provisioned `alberopbr-rsi-staging` (`46baee53-941a-4be0-ac35-c313dc3d5483`), applied `migrations/0001_rsi_v13_relational_schema.sql` (`17` tables verified).
+- [x] **Final JavaScript Obfuscation:** Generated `core.min.js` (`828,917` bytes) via pinned `javascript-obfuscator@5.11.0`, linked from `index.html` (`86,129` bytes).
+- [x] **All 9 Test Suites Passing Post-Final-Edit:** `audit_site.js`, `smoke.js`, `test_scenario_router.js`, `test_minified.js`, `test_full_spec.js`, `test_tos_guardrails.js`, `test_phase1b_restructure.js` (`10/10`), `test_master_plan_v11.js` (`5/5`), `test_master_plan_v13.js` (`5/5`) + `impeccable detect index.html` (`EXIT=0`).
+- [ ] **Production Promotion Prerequisites (Owner Action Before Merging/Deploying Production):**
+  1. Provision Worker production secrets (`RSI_SESSION_SECRET`, `RSI_ADMIN_KEY`) and configure desired OIDC / Cloudflare Access identity provider on production Worker `alberopbr`.
+  2. Provision production D1 database (`alberopbr-rsi-prod`), apply `migrations/0001_rsi_v13_relational_schema.sql`, and add its binding (`RSI_DB`) to `wrangler.jsonc`.
+  3. Approve merging `feat/rsi-case-dashboard-ui` into `main` for GitHub Pages release.

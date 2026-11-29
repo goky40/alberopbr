@@ -226,6 +226,7 @@
           </div>
         </div>
 
+        <div id="rsiAuthSyncSlot"></div>
         <div id="rsiSidebarCaseList" class="rsi-case-list space-y-2 max-h-[52vh] overflow-y-auto pe-0.5"></div>
 
         <div class="pt-2.5 border-t border-slate-800 grid grid-cols-2 gap-1.5">
@@ -904,6 +905,7 @@
   </div>
 
   <!-- Evidence Provenance Inspector Modal -->
+  <div id="rsiOperatorModal" class="hidden rsi-modal-backdrop fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"><div class="rsi-modal bg-[#0e1424] border border-cyan-500/40 rounded-2xl max-w-4xl w-full p-5 space-y-3 shadow-2xl"><div class="flex items-center justify-between border-b border-slate-800 pb-2.5"><h3 data-i18n="opModalTitle" class="text-sm font-bold text-white">لوحة الإدارة وسجل الحسابات</h3><button type="button" onclick="uiCloseOperatorDashboard()" data-i18n="btnCloseModal" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">إغلاق ✕</button></div><div id="rsiOperatorBody" class="space-y-3 text-xs text-slate-200"></div></div></div>
   <div id="rsiProvenanceModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="bg-[#0e1424] border border-cyan-500/40 rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
