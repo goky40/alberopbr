@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Alber Opbr × RSI v0.4.0 | فحص واسترجاع حسابات روبلوكس - Roblox Forensics</title>
-  <meta name="description" content="أداة Alber Opbr × RSI v0.4.0 للفحص الجنائي واسترجاع حسابات روبلوكس: تحليل ملفات Right of Access (access-results.zip)، كشف تغيير العمر وتشفير الإيميل، عزل فواتير الشحن، وصياغة تذاكر الدعم بالذكاء الاصطناعي." />
-  <meta name="keywords" content="استرجاع حساب روبلوكس, فحص حساب روبلوكس, Alber Opbr, Roblox Support Intelligence, access-results.zip, Right of Access Roblox, فحص امان حساب روبلوكس, حماية حساب روبلوكس" />
+  <title>Alber Opbr v1.3.0 | تحليل واسترجاع حسابات روبلوكس - Roblox Account Analysis & Support Intelligence</title>
+  <meta name="description" content="منصة Alber Opbr لتحليل بيانات حسابات Roblox، وفحص سجلات البريد والأجهزة والدفع، ومتابعة مشكلات استرداد الحسابات وتجهيز أدلة الدعم." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <meta name="author" content="Mahmoud (Alber Opbr)" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
   <link rel="canonical" href="https://goky40.github.io/alberopbr/" />
@@ -17,12 +17,12 @@
   <meta property="og:site_name" content="Alber Opbr × RSI" />
   <meta property="og:locale" content="ar_EG" />
   <meta property="og:locale:alternate" content="en_US" />
-  <meta property="og:title" content="Alber Opbr × RSI v0.4.0 | فحص واسترجاع حسابات روبلوكس" />
+  <meta property="og:title" content="Alber Opbr v1.3.0 | تحليل واسترجاع حسابات روبلوكس" />
   <meta property="og:description" content="منظومة متكاملة لتحليل سجلات بيانات روبلوكس، تقييم مخاطر السحب، كشف البريد الأول وأول فاتورة، وتوجيه استرجاع الحساب بالذكاء الاصطناعي." />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Alber Opbr × RSI v0.4.0 | Roblox Account Forensics & Recovery" />
+  <meta name="twitter:title" content="Alber Opbr v1.3.0 | Roblox Account Analysis & Support Intelligence" />
   <meta name="twitter:description" content="Analyze Roblox data exports, verify email/billing ownership anchors, detect age transitions, and get AI-guided recovery steps." />
 
   <!-- Structured Data (JSON-LD) for Google Rich Indexing -->
@@ -30,7 +30,8 @@
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Alber Opbr × RSI v0.4.0",
+    "name": "Alber Opbr v1.3.0",
+    "softwareVersion": "1.3.0",
     "alternateName": "Roblox Support Intelligence Forensic Suite",
     "url": "https://goky40.github.io/alberopbr/",
     "applicationCategory": "SecurityApplication",
@@ -55,86 +56,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/rsi.min.css?v=1.1.0" />
-  <style>
-    h1 { font-size: 1.5rem; line-height: 2rem; font-weight: 800; }
-    h2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 700; }
-    h3 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
-    body {
-      font-size: 0.875rem;
-      font-family: 'Cairo', sans-serif;
-      background-color: #060911;
-      background-image: linear-gradient(180deg, #0b1120 0%, #060911 55%, #050810 100%);
-      background-attachment: fixed;
-      color: #f1f5f9;
-    }
-    body, * { user-select: text !important; -webkit-user-select: text !important; }
-    .mono-val { font-family: 'JetBrains Mono', monospace; direction: ltr; unicode-bidi: embed; }
-    ::-webkit-scrollbar { width: 7px; height: 7px; }
-    ::-webkit-scrollbar-track { background: #070b14; }
-    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; border: 1px solid #0f172a; }
-    ::-webkit-scrollbar-thumb:hover { background: #334155; }
-    /* Elevated Surfaces & Crisp Inset Fallbacks */
-    header.rounded-2xl, section.rounded-2xl {
-      background-color: rgba(14, 20, 36, 0.92);
-      padding: 1.25rem;
-      border-radius: 1rem;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 28px -10px rgba(0, 0, 0, 0.65);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    nav.rounded-2xl, footer.rounded-xl {
-      background-color: rgba(14, 20, 36, 0.92);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 20px -8px rgba(0, 0, 0, 0.55);
-    }
-    /* Interactive Journey & Scenario Option Cards */
-    .q1-btn, .q2-btn {
-      padding: 0.875rem;
-      border-radius: 0.75rem;
-      transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-    }
-    .q1-btn:hover, .q2-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.75);
-    }
-    .q1-btn:active, .q2-btn:active, button:active { transform: scale(0.985); }
-    /* Tab Pill Highlight */
-    .t-btn { transition: all 0.2s ease; }
-    .t-btn.active-tab {
-      background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 100%) !important;
-      color: #020617 !important;
-      border-color: transparent !important;
-      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.45);
-    }
-    /* Crisp Form Inputs */
-    input[type="text"], input[type="email"], select, textarea {
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
-    }
-    input[type="text"]:focus, input[type="email"]:focus, select:focus, textarea:focus {
-      border-color: #22d3ee !important;
-      box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.5);
-    }
-    /* Forensic Tables & Badges */
-    table td, table th { vertical-align: middle; }
-    tbody tr { transition: background-color 0.15s ease; }
-    tbody tr:hover { background-color: rgba(30, 41, 59, 0.42); }
-    .badge-pill { white-space: nowrap !important; display: inline-flex !important; align-items: center; justify-content: center; }
-    /* AI Chat Rich Markdown Typography */
-    .ai-md-body h3, .ai-md-body h2 {
-      color: #22d3ee;
-      font-weight: 800;
-      font-size: 0.9rem;
-      margin-top: 0.75rem;
-      margin-bottom: 0.35rem;
-      padding-bottom: 0.25rem;
-      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
-    }
-    .ai-md-body h3:first-child, .ai-md-body h2:first-child { margin-top: 0; }
-    .ai-md-body strong { color: #f8fafc; font-weight: 800; }
-    .ai-md-body code { background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; padding: 0.1rem 0.35rem; border-radius: 0.35rem; font-family: 'JetBrains Mono', monospace; color: #67e8f9; direction: ltr; unicode-bidi: embed; }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
-  </style>
+  <link rel="stylesheet" href="assets/css/rsi.min.css?v=1.3.0" />
 
 </head>
 <body class="min-h-screen bg-[#060911] text-slate-100 p-3 sm:p-5 pb-16 overflow-x-hidden">
@@ -152,11 +74,11 @@
           </div>
           <div class="leading-snug min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+              <h1 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-2">
                 <span>Alber Opbr</span>
                 <span class="text-xs text-slate-400 font-normal">• Mahmoud</span>
               </h1>
-              <span class="text-[10px] sm:text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-md font-semibold">v3.5.0 • RSI v0.4.0</span>
+              <span id="appVersionBadge" class="text-[10px] sm:text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700 px-2 py-0.5 rounded-md font-semibold">v1.3.0 • RSI</span>
             </div>
             <div data-i18n="creditRole" class="text-xs font-medium text-slate-400 mt-0.5">صاحب الفكرة والمطور الرئيسي لمنظومة الفحص الجنائي</div>
             <p data-i18n="portalSub" class="text-[11px] text-slate-500 truncate max-w-xl"></p>
@@ -916,213 +838,6 @@
     </div>
   </div>
 
-  <script src="core.min.js?v=4.0.0"></script>
-  <script>
-    (function () {
-      const URL_W = "https://alberopbr.goky40.workers.dev";
-      let cloudSyncTimer = null;
-      let lastTrackedSignature = "";
-
-      function curLang() {
-        return document.getElementById("portalLangSelect")?.value || "ar";
-      }
-
-      function tLoc(ar, en, tl, id) {
-        const l = curLang();
-        if (l === "en") return en;
-        if (l === "tl") return tl;
-        if (l === "id") return id;
-        return ar;
-      }
-
-      function activeCase() {
-        return typeof window.getActiveRsiCase === "function" ? window.getActiveRsiCase() : null;
-      }
-
-      function extractTargetUsernameClient() {
-        const c = activeCase();
-        const cUser = String(c?.account?.username || "").replace(/^@+/, "").trim();
-        if (/^[A-Za-z0-9_]{3,32}$/.test(cUser)) return cUser;
-        const inp = (document.getElementById("gwUsernameInput")?.value || document.getElementById("rsiTargetUsername")?.value || "").replace(/^@+/, "").trim();
-        if (/^[A-Za-z0-9_]{3,32}$/.test(inp)) return inp;
-        return "";
-      }
-
-      window.getAiGateStatus = function () {
-        const c = activeCase();
-        const hasQ1 = !!(c && c.data_file_status && c.data_file_status !== "NOT_PROVIDED");
-        const hasQ2 = !!(c && c.user_objective);
-        const username = extractTargetUsernameClient();
-        const hasValidUsername = /^[A-Za-z0-9_]{3,32}$/.test(username);
-        return { unlocked: hasQ1 && hasQ2 && hasValidUsername, hasQ1, hasQ2, hasValidUsername, username };
-      };
-
-      window.goToJourneySteps = function () {
-        if (window.RsiWorkspaceUI) {
-          const st = window.RsiWorkspaceUI.getState();
-          st.viewMode = "GATEWAY";
-          const g = window.getAiGateStatus();
-          st.gatewayStep = !g.hasQ1 ? 1 : (!g.hasQ2 ? 2 : 3);
-          window.RsiWorkspaceUI.renderAll();
-        }
-      };
-
-      window.refreshAiChatGateUI = function () {
-        const gate = window.getAiGateStatus();
-        const lockEl = document.getElementById("aiChatGateLock");
-        const listEl = document.getElementById("aiChatGateChecklist");
-        const input = document.getElementById("aiChatInput");
-        const btn = document.getElementById("aiChatSendBtn");
-        const qBtns = document.querySelectorAll(".ai-q-btn");
-
-        if (lockEl) {
-          if (gate.unlocked) lockEl.classList.add("hidden");
-          else lockEl.classList.remove("hidden");
-        }
-        if (listEl) {
-          const ok = "✅";
-          const no = "❌";
-          listEl.innerHTML = [
-            `<li>${gate.hasQ1 ? ok : no} ${tLoc("1. اختيار حالة ملف الداتا", "1. Data file availability", "1. File status", "1. Status file")}</li>`,
-            `<li>${gate.hasQ2 ? ok : no} ${tLoc("2. اختيار هدف القضية", "2. Case objective", "2. Layunin", "2. Tujuan")}</li>`,
-            `<li>${gate.hasValidUsername ? ok : no} ${tLoc("3. كتابة اسم الحساب (@username)", "3. Valid Roblox @username", "3. Roblox @username", "3. Username Roblox")}</li>`
-          ].join("");
-        }
-        if (input) { input.disabled = !gate.unlocked; input.classList.toggle("opacity-50", !gate.unlocked); }
-        if (btn) { btn.disabled = !gate.unlocked; btn.classList.toggle("opacity-40", !gate.unlocked); }
-        qBtns.forEach((b) => { b.disabled = !gate.unlocked; b.classList.toggle("opacity-40", !gate.unlocked); });
-      };
-
-      window.syncCloudAccountIntel = async function (usernameOverride, extraPayload) {
-        const username = String(usernameOverride || extractTargetUsernameClient() || "").replace(/^@+/, "").trim();
-        if (!/^[A-Za-z0-9_]{3,32}$/.test(username)) return null;
-        const c = activeCase();
-        const objVal = c?.user_objective || 0;
-        const roleVal = c?.account?.claimant_role || "";
-        const sig = `${username.toLowerCase()}|${roleVal}|${objVal}|${extraPayload ? "zip" : "ui"}`;
-        if (sig === lastTrackedSignature && !extraPayload) return window.lastCloudIntel || null;
-        lastTrackedSignature = sig;
-        let wsId = "";
-        try { const m = document.cookie.match(/(?:^|; )rsi_workspace_id=([^;]+)/); if (m) wsId = decodeURIComponent(m[1]); } catch (_) {}
-        try {
-          const res = await fetch(URL_W, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "track_account", username, role: roleVal, objective: objVal, issueType: "general", workspaceId: wsId, archiveMetrics: extraPayload?.archiveMetrics || null })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data?.intel) { window.lastCloudIntel = data.intel; return data.intel; }
-          }
-        } catch (_) {}
-        return null;
-      };
-
-      window.scheduleCloudAccountSync = function (username) {
-        clearTimeout(cloudSyncTimer);
-        cloudSyncTimer = setTimeout(() => window.syncCloudAccountIntel(username), 800);
-      };
-
-      window.sendAiChatMessage = async function () {
-        const gate = window.getAiGateStatus();
-        window.refreshAiChatGateUI();
-        if (!gate.unlocked) { window.goToJourneySteps(); return; }
-
-        const input = document.getElementById("aiChatInput");
-        const box = document.getElementById("aiChatMessages");
-        const btn = document.getElementById("aiChatSendBtn");
-        if (!input || !box || !btn) return;
-        const msg = (input.value || "").trim();
-        if (!msg) return;
-
-        function formatSafeAiHtml(raw) {
-          const esc = String(raw || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          return esc.replace(/^#{2,3}\s+(.+)$/gm, "<h3>$1</h3>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
-        }
-
-        function addM(role, text) {
-          const d = document.createElement("div");
-          d.className = role === "user"
-            ? "bg-cyan-500/10 border border-cyan-500/25 text-cyan-100 p-3.5 rounded-2xl max-w-[85%] ms-auto space-y-1 shadow-sm"
-            : "bg-[#070a13]/95 border border-slate-700/80 text-slate-200 p-4 rounded-2xl max-w-[95%] me-auto space-y-1.5 leading-relaxed shadow-md";
-          const bodyHtml = role === "ai" ? formatSafeAiHtml(text) : String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          d.innerHTML = `<b class="text-[11px] block ${role === "user" ? "text-cyan-400" : "text-emerald-400"}">${role === "user" ? tLoc("أنت", "You", "Ikaw", "Kamu") : "Alber AI"}:</b><div class="${role === "ai" ? "ai-md-body " : ""}whitespace-pre-wrap text-xs leading-relaxed">${bodyHtml}</div>`;
-          box.appendChild(d);
-          box.scrollTop = box.scrollHeight;
-        }
-
-        addM("user", msg);
-        const c = activeCase();
-        if (c) {
-          c.ai_chat_history = Array.isArray(c.ai_chat_history) ? c.ai_chat_history : [];
-          c.ai_chat_history.push({ role: "user", text: msg, ts: new Date().toISOString() });
-        }
-
-        input.value = "";
-        btn.disabled = true;
-        const loadingDiv = document.createElement("div");
-        loadingDiv.className = "text-[11px] text-slate-400 italic p-2";
-        loadingDiv.textContent = tLoc("⏳ جاري التحليل...", "⏳ Analyzing...", "⏳ Sinusuri...", "⏳ Menganalisis...");
-        box.appendChild(loadingDiv);
-
-        try {
-          let ctxText = "";
-          if (window.RsiAiContextEngine && c) {
-            const ctxObj = window.RsiAiContextEngine.buildAiContext(c);
-            ctxText = window.RsiAiContextEngine.formatPromptForChat(ctxObj);
-          }
-          const lang = curLang();
-          let wsId = "";
-          try { const m = document.cookie.match(/(?:^|; )rsi_workspace_id=([^;]+)/); if (m) wsId = decodeURIComponent(m[1]); } catch (_) {}
-          const roleMap = { 2: "buyer_pre", 4: "buyer_own", 5: "buyer_stolen" };
-          const roleVal = roleMap[c?.user_objective] || (c?.account?.claimant_role === "PURCHASER_OR_ACQUIRER" ? "buyer_pre" : "master");
-
-          const res = await fetch(URL_W, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message: msg, username: gate.username, workspaceId: wsId, objective: c?.user_objective || 0, contextSummary: ctxText.slice(0, 3600), role: roleVal, issueType: "general", lang })
-          });
-          if (!res.ok) {
-            const errJson = await res.json().catch(() => ({}));
-            throw new Error(errJson.error || "Server status " + res.status);
-          }
-          const data = await res.json();
-          loadingDiv.remove();
-          const aiReply = data.reply || tLoc("لم يتم استلام رد.", "No reply.", "Walang sagot.", "Tidak ada balasan.");
-          addM("ai", aiReply);
-          if (c) {
-            c.ai_chat_history.push({ role: "ai", text: aiReply, ts: new Date().toISOString() });
-            if (window.RsiLocalStorage) await window.RsiLocalStorage.saveCase(c);
-          }
-        } catch (e) {
-          loadingDiv.remove();
-          addM("ai", "⚠️ " + (e.message || e));
-        } finally {
-          window.refreshAiChatGateUI();
-        }
-      };
-
-      window.setQuickChatPrompt = function (text, autoSend = false) {
-        const gate = window.getAiGateStatus();
-        if (!gate.unlocked) { window.refreshAiChatGateUI(); window.goToJourneySteps(); return; }
-        const input = document.getElementById("aiChatInput");
-        if (input) {
-          input.value = text;
-          input.focus();
-          if (autoSend && typeof window.sendAiChatMessage === "function") window.sendAiChatMessage();
-        }
-      };
-
-      window.openBuiltInAssistant = function () {
-        if (window.RsiWorkspaceUI) {
-          const st = window.RsiWorkspaceUI.getState();
-          st.viewMode = "DASHBOARD";
-          st.activeObjTab = "ai_chat";
-          window.RsiWorkspaceUI.renderAll();
-        }
-        window.refreshAiChatGateUI();
-      };
-    })();
-  </script>
+  <script src="core.min.js?v=1.3.0"></script>
 </body>
 </html>

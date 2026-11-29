@@ -1,4 +1,7 @@
 {
   "active": true,
-  "message": "البوابة متوقفة حالياً بأمر المطور للصيانة والتحديث."
+  "maintenance": false,
+  "ai_enabled": true,
+  "message": "البوابة تعمل بشكل طبيعي.",
+  "version": "1.3.0"
 }

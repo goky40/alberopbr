@@ -101,6 +101,140 @@ async function shaHex(input) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+export function redactSensitiveEmailText(raw) {
+  let s = String(raw || "");
+  s = s.replace(/_\|WARNING:-DO-NOT-SHARE-THIS[^\s"'`<>]*/gi, "[REDACTED_ROBLOSECURITY]");
+  s = s.replace(/(?:password|passcode|otp|verification\s*code|backup\s*code|authenticator\s*secret)\s*[:=]\s*[^\s,;]+/gi, "[REDACTED_CREDENTIAL]");
+  s = s.replace(/\b(?:\d[ -]*?){13,19}\b/g, "[REDACTED_CARD]");
+  return s;
+}
+
+export function classifyInboundRobloxEmail(text) {
+  const s = String(text || "");
+  if (/not enough information|unable to verify ownership|cannot assist further|final decision/i.test(s)) {
+    return { code: "DENIAL_FINAL", explanation_ar: "رد رفض نهائي أو تعذّر التحقق من الملكية من دعم روبلوكس." };
+  }
+  if (/human|agent|specialist|escalated|reviewing your account/i.test(s)) {
+    return { code: "HUMAN_SPECIALIST_REPLY", explanation_ar: "رد من موظف دعم بشري أو تصعيد للمراجعة المتخصصة." };
+  }
+  if (/beginning of the email|first few letters|email prefix|hint/i.test(s)) {
+    return { code: "EMAIL_PREFIX_REQUEST", explanation_ar: "طلب تأكيد بادئة/أول أحرف البريد الإلكتروني المسجل." };
+  }
+  if (/receipt|billing|earliest purchase|proof of ownership|verify ownership/i.test(s)) {
+    return { code: "OWNERSHIP_EVIDENCE_REQUEST", explanation_ar: "طلب إثبات ملكية أو أقدم فاتورة شراء لتأكيد الحساب." };
+  }
+  if (/reset.*password|recovery form|forgot password|self-service/i.test(s)) {
+    return { code: "PORTAL_REFERRAL", explanation_ar: "تحويل تلقائي إلى بوابة الاسترداد الذاتية (Recovery Portal)." };
+  }
+  if (/appeal|community standards|moderation|terminated/i.test(s)) {
+    return { code: "MODERATION_APPEAL_ROUTING", explanation_ar: "توجيه خاص بالالتماسات وإجراءات الإشراف." };
+  }
+  if (/ticket.*closed|automatically closed|no longer monitored/i.test(s)) {
+    return { code: "AUTO_CLOSE_DEFLECTION", explanation_ar: "إغلاق تلقائي للتذكرة بدون حل مباشر." };
+  }
+  return { code: "AUTOMATED_ACK", explanation_ar: "إشعار استلام آلي من دعم روبلوكس." };
+}
+
+async function deriveAesKey(secretStr) {
+  const hashBuf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(secretStr || "")));
+  return crypto.subtle.importKey("raw", hashBuf, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+}
+
+async function encryptSecret(plainText, keySecret) {
+  if (!keySecret) throw new Error("TOKEN_ENCRYPTION_KEY is not configured.");
+  const key = await deriveAesKey(keySecret);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(String(plainText || "")));
+  return `v1:${b64urlEncode(iv)}.${b64urlEncode(new Uint8Array(ct))}`;
+}
+
+async function decryptSecret(cipherText, keySecret) {
+  if (!cipherText || !keySecret || !String(cipherText).startsWith("v1:")) return null;
+  const [ivB64, ctB64] = String(cipherText).slice(3).split(".");
+  if (!ivB64 || !ctB64) return null;
+  const key = await deriveAesKey(keySecret);
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64urlDecode(ivB64) }, key, b64urlDecode(ctB64));
+  return new TextDecoder().decode(pt);
+}
+
+const JWKS_MEM_CACHE = new Map();
+
+async function resolveJwksKeys(jwksUrl, jwksJsonStr) {
+  if (jwksJsonStr) {
+    try {
+      const parsed = typeof jwksJsonStr === "string" ? JSON.parse(jwksJsonStr) : jwksJsonStr;
+      return Array.isArray(parsed?.keys) ? parsed.keys : [];
+    } catch (_) { return []; }
+  }
+  if (!jwksUrl) return [];
+  const cached = JWKS_MEM_CACHE.get(jwksUrl);
+  if (cached && Date.now() < cached.expiresAt) return cached.keys;
+  try {
+    const res = await fetch(jwksUrl);
+    if (!res.ok) return [];
+    const json = await res.json();
+    const keys = Array.isArray(json?.keys) ? json.keys : [];
+    JWKS_MEM_CACHE.set(jwksUrl, { keys, expiresAt: Date.now() + 10 * 60 * 1000 });
+    return keys;
+  } catch (_) {
+    return [];
+  }
+}
+
+async function verifyRs256Jwt(jwt, { expectedIssuers, expectedAud, jwksUrl, jwksJson }) {
+  if (!jwt || typeof jwt !== "string") return { ok: false, code: "MISSING_JWT" };
+  const parts = jwt.split(".");
+  if (parts.length !== 3) return { ok: false, code: "MALFORMED_JWT" };
+  const [hdrB64, payloadB64, sigB64] = parts;
+  let hdr, claims;
+  try {
+    hdr = JSON.parse(new TextDecoder().decode(b64urlDecode(hdrB64)));
+    claims = JSON.parse(new TextDecoder().decode(b64urlDecode(payloadB64)));
+  } catch (_) {
+    return { ok: false, code: "INVALID_JWT_ENCODING" };
+  }
+  if (!hdr || hdr.alg !== "RS256") return { ok: false, code: "UNSUPPORTED_JWT_ALG" };
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!claims || typeof claims.exp !== "number" || nowSec >= claims.exp) {
+    return { ok: false, code: "JWT_EXPIRED" };
+  }
+  if (typeof claims.nbf === "number" && nowSec + 30 < claims.nbf) {
+    return { ok: false, code: "JWT_NOT_YET_VALID" };
+  }
+  if (expectedIssuers && expectedIssuers.length) {
+    const iss = String(claims.iss || "");
+    if (!expectedIssuers.includes(iss)) return { ok: false, code: "INVALID_JWT_ISSUER" };
+  }
+  if (expectedAud) {
+    const audList = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (!audList.includes(expectedAud)) return { ok: false, code: "INVALID_JWT_AUDIENCE" };
+  }
+
+  const keys = await resolveJwksKeys(jwksUrl, jwksJson);
+  const candidate = keys.find(k => !hdr.kid || k.kid === hdr.kid);
+  if (!candidate) return { ok: false, code: "JWT_SIGNING_KEY_NOT_FOUND" };
+
+  try {
+    const pubKey = await crypto.subtle.importKey("jwk", candidate, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const sigBytes = b64urlDecode(sigB64);
+    const dataBytes = new TextEncoder().encode(`${hdrB64}.${payloadB64}`);
+    const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", pubKey, sigBytes, dataBytes);
+    if (!valid) return { ok: false, code: "INVALID_JWT_SIGNATURE" };
+    return { ok: true, claims };
+  } catch (_) {
+    return { ok: false, code: "JWT_VERIFY_ERROR" };
+  }
+}
+
+async function resolveSessionRole(env, verifiedEmail) {
+  const cleanEmail = String(verifiedEmail || "").trim().toLowerCase();
+  if (!cleanEmail || !env.OWNER_EMAIL_HASH) return "CUSTOMER";
+  const salted = env.OWNER_HASH_SALT ? `${env.OWNER_HASH_SALT}:${cleanEmail}` : cleanEmail;
+  const computed = await shaHex(salted);
+  return timingSafeEqualStr(computed, String(env.OWNER_EMAIL_HASH).trim().toLowerCase()) ? "SUPER_ADMIN" : "CUSTOMER";
+}
+
 async function requireCustomerAuth(request, env, cors) {
   if (!env.RSI_DB) return { errorResp: jsonResp({ ok: false, error: "RSI_DB D1 binding not configured." }, 503, cors) };
   if (!env.RSI_SESSION_SECRET) return { errorResp: jsonResp({ ok: false, error: "Server auth secret not configured." }, 503, cors) };
@@ -110,24 +244,50 @@ async function requireCustomerAuth(request, env, cors) {
   if (!verified) return { errorResp: jsonResp({ ok: false, error: "Authentication required.", code: "UNAUTHORIZED" }, 401, cors) };
 
   const user = await env.RSI_DB.prepare("SELECT * FROM rsi_users WHERE user_id = ?").bind(verified.user_id).first();
-  if (!user || user.account_status !== "ACTIVE") {
-    return { errorResp: jsonResp({ ok: false, error: "Customer profile inactive or not found." }, 401, cors) };
+  if (!user) {
+    return { errorResp: jsonResp({ ok: false, error: "Customer profile not found." }, 401, cors) };
   }
-  return { user };
+  if (user.account_status === "BANNED") {
+    return { errorResp: jsonResp({ ok: false, error: "Account is suspended/banned.", code: "ACCOUNT_BANNED" }, 403, cors) };
+  }
+  if (user.account_status !== "ACTIVE") {
+    return { errorResp: jsonResp({ ok: false, error: "Customer profile inactive." }, 401, cors) };
+  }
+  return { user, sessionRole: verified.role || "CUSTOMER" };
 }
 
 async function requireOperatorAuth(request, env, cors) {
   if (!env.RSI_DB) return { errorResp: jsonResp({ ok: false, error: "RSI_DB D1 binding not configured." }, 503, cors) };
-  // Never fall back to hardcoded defaults on operator routes
+  const provided = request.headers.get("X-Admin-Token") || "";
   const adminKey = env.RSI_ADMIN_KEY || "";
+  if (provided) {
+    if (!adminKey) {
+      return { errorResp: jsonResp({ ok: false, error: "Operator authentication secret not configured (RSI_ADMIN_KEY).", code: "ADMIN_UNCONFIGURED" }, 503, cors) };
+    }
+    if (timingSafeEqualStr(provided, adminKey)) {
+      return { adminActor: "authorized_operator" };
+    }
+    return { errorResp: jsonResp({ ok: false, error: "Operator authorization denied.", code: "FORBIDDEN_ADMIN" }, 403, cors) };
+  }
+
+  // Also check cryptographically verified SUPER_ADMIN session bearer
+  const auth = request.headers.get("Authorization") || "";
+  const bearer = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (bearer && env.RSI_SESSION_SECRET) {
+    const verified = await verifySessionToken(bearer, env.RSI_SESSION_SECRET);
+    if (verified && (verified.role === "SUPER_ADMIN" || verified.role === "OPERATOR")) {
+      const user = await env.RSI_DB.prepare("SELECT user_id, verified_email, account_status FROM rsi_users WHERE user_id = ?").bind(verified.user_id).first();
+      if (user && user.account_status === "ACTIVE") {
+        return { adminActor: `${verified.role}:${user.user_id}`, sessionUserId: user.user_id, role: verified.role };
+      }
+    }
+    return { errorResp: jsonResp({ ok: false, error: "Operator authorization denied.", code: "FORBIDDEN_ADMIN" }, 403, cors) };
+  }
+
   if (!adminKey) {
     return { errorResp: jsonResp({ ok: false, error: "Operator authentication secret not configured (RSI_ADMIN_KEY).", code: "ADMIN_UNCONFIGURED" }, 503, cors) };
   }
-  const provided = request.headers.get("X-Admin-Token") || "";
-  if (!provided || !timingSafeEqualStr(provided, adminKey)) {
-    return { errorResp: jsonResp({ ok: false, error: "Operator authorization denied.", code: "FORBIDDEN_ADMIN" }, 403, cors) };
-  }
-  return { adminActor: "authorized_operator" };
+  return { errorResp: jsonResp({ ok: false, error: "Operator authorization denied.", code: "FORBIDDEN_ADMIN" }, 403, cors) };
 }
 
 async function recordAdminAudit(env, { adminActor, action, targetRecordId, targetType, result }) {
@@ -180,16 +340,53 @@ export async function handleV13Api(request, env, cors) {
       return jsonResp({ ok: false, error: "Database or session secret not configured." }, 503, cors);
     }
     const body = await request.json().catch(() => ({}));
-    // Never accept raw user_id / is_admin from client as trusted identity; verify provider assertion
+    // Never accept raw user_id / is_admin / unverified Cf-Access headers as trusted identity
     let provider = String(body.auth_provider || "").trim();
     let subject = String(body.auth_subject || "").trim();
     let verifiedEmail = String(body.verified_email || "").trim();
-    const cfJwtEmail = request.headers.get("Cf-Access-Authenticated-User-Email") || "";
+    const cfJwtAssertion = request.headers.get("Cf-Access-Jwt-Assertion") || "";
+    const cfHeaderEmail = request.headers.get("Cf-Access-Authenticated-User-Email") || "";
 
-    if (cfJwtEmail) {
+    if (cfJwtAssertion || cfHeaderEmail) {
+      if (!cfJwtAssertion) {
+        return jsonResp({ ok: false, error: "Spoofed or unverified Cloudflare Access header rejected without signed Cf-Access-Jwt-Assertion.", code: "CF_ACCESS_JWT_REQUIRED" }, 401, cors);
+      }
+      if (!env.CF_ACCESS_AUD || (!env.CF_ACCESS_TEAM_DOMAIN && !env.CF_ACCESS_JWKS_JSON)) {
+        return jsonResp({ ok: false, error: "Cloudflare Access verification parameters not configured.", code: "CF_ACCESS_UNCONFIGURED" }, 503, cors);
+      }
+      const cfTeamIss = env.CF_ACCESS_TEAM_DOMAIN ? `https://${String(env.CF_ACCESS_TEAM_DOMAIN).replace(/^https?:\/\//, "").replace(/\/$/, "")}` : "";
+      const jwtCheck = await verifyRs256Jwt(cfJwtAssertion, {
+        expectedIssuers: cfTeamIss ? [cfTeamIss] : null,
+        expectedAud: env.CF_ACCESS_AUD,
+        jwksUrl: cfTeamIss ? `${cfTeamIss}/cdn-cgi/access/certs` : null,
+        jwksJson: env.CF_ACCESS_JWKS_JSON || null
+      });
+      if (!jwtCheck.ok || !jwtCheck.claims?.email) {
+        return jsonResp({ ok: false, error: "Invalid Cloudflare Access JWT assertion.", code: jwtCheck.code || "INVALID_CF_ACCESS_JWT" }, 401, cors);
+      }
+      if (cfHeaderEmail && cfHeaderEmail.toLowerCase() !== String(jwtCheck.claims.email).toLowerCase()) {
+        return jsonResp({ ok: false, error: "Cloudflare Access header/JWT email mismatch.", code: "CF_ACCESS_EMAIL_MISMATCH" }, 401, cors);
+      }
       provider = "cloudflare_access";
-      subject = cfJwtEmail.toLowerCase();
-      verifiedEmail = cfJwtEmail;
+      verifiedEmail = String(jwtCheck.claims.email).trim();
+      subject = String(jwtCheck.claims.sub || verifiedEmail.toLowerCase());
+    } else if (provider === "google_oidc") {
+      if (!env.GOOGLE_OAUTH_CLIENT_ID) {
+        return jsonResp({ ok: false, error: "Google OAuth client ID is not configured.", code: "GOOGLE_OAUTH_UNCONFIGURED" }, 503, cors);
+      }
+      const idToken = String(body.id_token || "").trim();
+      const jwtCheck = await verifyRs256Jwt(idToken, {
+        expectedIssuers: ["https://accounts.google.com", "accounts.google.com"],
+        expectedAud: env.GOOGLE_OAUTH_CLIENT_ID,
+        jwksUrl: "https://www.googleapis.com/oauth2/v3/certs",
+        jwksJson: env.GOOGLE_JWKS_JSON || null
+      });
+      if (!jwtCheck.ok || jwtCheck.claims?.email_verified !== true || !jwtCheck.claims?.email) {
+        return jsonResp({ ok: false, error: "Invalid or unverified Google ID token.", code: jwtCheck.code || "INVALID_GOOGLE_JWT" }, 401, cors);
+      }
+      provider = "google_oidc";
+      verifiedEmail = String(jwtCheck.claims.email).trim();
+      subject = String(jwtCheck.claims.sub || verifiedEmail.toLowerCase());
     } else if (provider === "staging_local_adapter" && env.RSI_ALLOW_DEV_ADAPTER === "true") {
       if (!subject || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(verifiedEmail)) {
         return jsonResp({ ok: false, error: "Valid verified_email and auth_subject required." }, 400, cors);
@@ -224,8 +421,21 @@ export async function handleV13Api(request, env, cors) {
       user = await env.RSI_DB.prepare("SELECT * FROM rsi_users WHERE user_id = ?").bind(user.user_id).first();
     }
 
-    const token = await signSessionToken({ user_id: user.user_id, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SEC }, env.RSI_SESSION_SECRET);
-    return jsonResp({ ok: true, token, visit_incremented: incrementedVisit, user }, 200, cors);
+    if (user && (user.account_status === "BANNED" || user.is_banned === 1)) {
+      return jsonResp({ ok: false, error: "Account is suspended/banned.", code: "ACCOUNT_BANNED" }, 403, cors);
+    }
+    const role = (provider === "google_oidc" || provider === "cloudflare_access")
+      ? await resolveSessionRole(env, verifiedEmail)
+      : "CUSTOMER";
+    // Persist Google/Role fields cleanly when 0002 migration columns exist
+    try {
+      const eHash = await shaHex((env.OWNER_HASH_SALT ? `${env.OWNER_HASH_SALT}:` : "") + verifiedEmail.toLowerCase().trim());
+      await env.RSI_DB.prepare(
+        "UPDATE rsi_users SET google_sub = COALESCE(google_sub, ?), google_email = COALESCE(google_email, ?), email_sha256_hash = ?, role = ? WHERE user_id = ?"
+      ).bind(provider === "google_oidc" ? subject : null, verifiedEmail, eHash, role, user.user_id).run();
+    } catch (_) {}
+    const token = await signSessionToken({ user_id: user.user_id, role, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SEC }, env.RSI_SESSION_SECRET);
+    return jsonResp({ ok: true, token, role, visit_incremented: incrementedVisit, user }, 200, cors);
   }
 
   // ── 2. CUSTOMER PROFILE (/api/me & /api/me/notice) ───────────────────────────
@@ -313,7 +523,7 @@ export async function handleV13Api(request, env, cors) {
     return jsonResp({ ok: true, case_record: saved, recurrence: recurrence ? { submission_count: recurrence.submission_count, distinct_customer_count: recurrence.distinct_customer_count } : null }, 200, cors);
   }
 
-  const caseMatch = path.match(/^\/api\/cases\/([^/]+)(\/parsed-records)?$/);
+  const caseMatch = path !== "/api/cases/tickets" ? path.match(/^\/api\/cases\/([^/]+)(\/parsed-records)?$/) : null;
   if (caseMatch) {
     const { user, errorResp } = await requireCustomerAuth(request, env, cors);
     if (errorResp) return errorResp;
@@ -454,6 +664,324 @@ export async function handleV13Api(request, env, cors) {
     if (errorResp) return errorResp;
     const logs = (await env.RSI_DB.prepare("SELECT * FROM admin_audit_log ORDER BY created_at DESC LIMIT 100").all()).results || [];
     return jsonResp({ ok: true, logs, requested_by: adminActor }, 200, cors);
+  }
+
+  // ── 5. SUPER_ADMIN BAN / UNBAN MODERATION CONTROLS ────────────────────────────
+  if ((path === "/api/admin/ban-customer" || path === "/api/admin/unban-customer") && method === "POST") {
+    const authOp = await requireOperatorAuth(request, env, cors);
+    if (authOp.errorResp) return authOp.errorResp;
+    if (authOp.role && authOp.role !== "SUPER_ADMIN") {
+      return jsonResp({ ok: false, error: "SUPER_ADMIN privileges required for user moderation.", code: "SUPER_ADMIN_REQUIRED" }, 403, cors);
+    }
+    const body = await request.json().catch(() => ({}));
+    const targetUserId = String(body.target_user_id || "").trim();
+    if (!targetUserId) return jsonResp({ ok: false, error: "target_user_id is required." }, 400, cors);
+    if (authOp.sessionUserId && targetUserId === authOp.sessionUserId) {
+      return jsonResp({ ok: false, error: "Administrators cannot self-ban.", code: "CANNOT_SELF_BAN" }, 400, cors);
+    }
+    const target = await env.RSI_DB.prepare("SELECT user_id, verified_email FROM rsi_users WHERE user_id = ?").bind(targetUserId).first();
+    if (!target) return jsonResp({ ok: false, error: "Target customer not found." }, 404, cors);
+
+    const isBan = path.endsWith("ban-customer") && !path.endsWith("unban-customer");
+    const reason = String(body.ban_reason || (isBan ? "Policy violation" : "Reinstated by owner")).slice(0, 300);
+    await env.RSI_DB.prepare(
+      "UPDATE rsi_users SET account_status = ?, is_banned = ?, ban_reason = ?, banned_at = ?, banned_by = ? WHERE user_id = ?"
+    ).bind(isBan ? "BANNED" : "ACTIVE", isBan ? 1 : 0, isBan ? reason : null, isBan ? nowIso : null, isBan ? authOp.adminActor : null, targetUserId).run();
+
+    await recordAdminAudit(env, {
+      adminActor: authOp.adminActor,
+      action: isBan ? "BAN_CUSTOMER" : "UNBAN_CUSTOMER",
+      targetRecordId: targetUserId,
+      targetType: "rsi_users",
+      result: isBan ? `BANNED: ${reason}` : "ACTIVE"
+    });
+    return jsonResp({ ok: true, target_user_id: targetUserId, account_status: isBan ? "BANNED" : "ACTIVE", is_banned: isBan ? 1 : 0 }, 200, cors);
+  }
+
+  // ── 6. SEPARATE GMAIL.READONLY OAUTH & 6-RULE ROBLOX GMAIL MONITOR ───────────
+  if (path === "/api/oauth/gmail/connect" && method === "POST") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    if (!env.TOKEN_ENCRYPTION_KEY) {
+      return jsonResp({ ok: false, error: "TOKEN_ENCRYPTION_KEY not configured on Worker.", code: "ENCRYPTION_UNCONFIGURED" }, 503, cors);
+    }
+    const body = await request.json().catch(() => ({}));
+    const grantedScope = String(body.granted_scope || "").trim();
+    const scopeParts = grantedScope.split(/\s+/).filter(Boolean);
+    const hasProhibitedWrite = scopeParts.some(s => /gmail\.(send|compose|modify|insert|labels)|mail\.google\.com/i.test(s));
+    if (hasProhibitedWrite || !scopeParts.includes("https://www.googleapis.com/auth/gmail.readonly")) {
+      return jsonResp({
+        ok: false,
+        error: "Strictly read-only scope (https://www.googleapis.com/auth/gmail.readonly) is allowed; write scopes are prohibited.",
+        code: "PROHIBITED_GMAIL_SCOPE"
+      }, 403, cors);
+    }
+    const accessToken = String(body.access_token || "").trim();
+    const refreshToken = String(body.refresh_token || "").trim();
+    if (!accessToken) return jsonResp({ ok: false, error: "access_token is required." }, 400, cors);
+
+    const encAccess = await encryptSecret(accessToken, env.TOKEN_ENCRYPTION_KEY);
+    const encRefresh = refreshToken ? await encryptSecret(refreshToken, env.TOKEN_ENCRYPTION_KEY) : null;
+    const connId = "GML-" + crypto.randomUUID();
+
+    await env.RSI_DB.prepare(
+      `INSERT INTO customer_oauth_connections (connection_id, user_id, provider, granted_scope, encrypted_access_token, encrypted_refresh_token, token_expires_at, status, created_at, updated_at)
+       VALUES (?, ?, 'google_gmail', ?, ?, ?, ?, 'ACTIVE', ?, ?)
+       ON CONFLICT(user_id, provider) DO UPDATE SET granted_scope = excluded.granted_scope, encrypted_access_token = excluded.encrypted_access_token, encrypted_refresh_token = COALESCE(excluded.encrypted_refresh_token, customer_oauth_connections.encrypted_refresh_token), status = 'ACTIVE', updated_at = excluded.updated_at`
+    ).bind(connId, user.user_id, "https://www.googleapis.com/auth/gmail.readonly", encAccess, encRefresh, body.expires_at || null, nowIso, nowIso).run();
+
+    return jsonResp({ ok: true, connected: true, granted_scope: "https://www.googleapis.com/auth/gmail.readonly" }, 200, cors);
+  }
+
+  if (path === "/api/oauth/gmail/status" && method === "GET") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    const conn = await env.RSI_DB.prepare(
+      "SELECT connection_id, granted_scope, status, updated_at FROM customer_oauth_connections WHERE user_id = ? AND provider = 'google_gmail'"
+    ).bind(user.user_id).first();
+    const msgs = (await env.RSI_DB.prepare(
+      "SELECT message_row_id, gmail_message_id, gmail_thread_id, case_id, ticket_number, match_state, ai_classification, ai_summary_ar, sanitized_subject, reply_approved, received_at FROM gmail_monitored_messages WHERE user_id = ? ORDER BY created_at DESC LIMIT 100"
+    ).bind(user.user_id).all()).results || [];
+    const tickets = (await env.RSI_DB.prepare(
+      "SELECT ticket_id, case_id, ticket_number, status, source, discovered_at FROM case_tickets WHERE user_id = ? ORDER BY discovered_at DESC LIMIT 100"
+    ).bind(user.user_id).all()).results || [];
+    return jsonResp({ ok: true, connected: !!(conn && conn.status === "ACTIVE"), connection: conn || null, messages: msgs, tickets }, 200, cors);
+  }
+
+  if (path === "/api/oauth/gmail/revoke" && method === "POST") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    await env.RSI_DB.prepare("DELETE FROM customer_oauth_connections WHERE user_id = ? AND provider = 'google_gmail'").bind(user.user_id).run();
+    return jsonResp({ ok: true, connected: false }, 200, cors);
+  }
+
+  if (path === "/api/cases/tickets" && method === "POST") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    const body = await request.json().catch(() => ({}));
+    const caseId = String(body.case_id || "").trim();
+    const ticketNum = String(body.ticket_number || "").replace(/[^\dA-Za-z_-]/g, "").trim();
+    if (!caseId || !ticketNum) return jsonResp({ ok: false, error: "case_id and ticket_number required." }, 400, cors);
+    const owned = await env.RSI_DB.prepare("SELECT case_id FROM rsi_cases WHERE case_id = ? AND user_id = ?").bind(caseId, user.user_id).first();
+    if (!owned) return jsonResp({ ok: false, error: "Case not found or access denied." }, 404, cors);
+    const tid = "TKT-" + crypto.randomUUID();
+    await env.RSI_DB.prepare(
+      `INSERT INTO case_tickets (ticket_id, case_id, user_id, ticket_number, status, source, discovered_at, updated_at)
+       VALUES (?, ?, ?, ?, 'CONFIRMED', 'USER', ?, ?)
+       ON CONFLICT(case_id, ticket_number) DO UPDATE SET status = 'CONFIRMED', updated_at = excluded.updated_at`
+    ).bind(tid, caseId, user.user_id, ticketNum, nowIso, nowIso).run();
+    return jsonResp({ ok: true, case_id: caseId, ticket_number: ticketNum, status: "CONFIRMED" }, 200, cors);
+  }
+
+  if (path === "/api/oauth/gmail/sync" && method === "POST") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    const conn = await env.RSI_DB.prepare(
+      "SELECT * FROM customer_oauth_connections WHERE user_id = ? AND provider = 'google_gmail' AND status = 'ACTIVE'"
+    ).bind(user.user_id).first();
+    if (!conn) return jsonResp({ ok: false, error: "Gmail read-only connection not active.", code: "GMAIL_NOT_CONNECTED" }, 400, cors);
+
+    const body = await request.json().catch(() => ({}));
+    const rawMessages = Array.isArray(body.messages) ? body.messages : [];
+    const userCases = (await env.RSI_DB.prepare("SELECT case_id, username FROM rsi_cases WHERE user_id = ? AND lifecycle_status != 'DELETED'").bind(user.user_id).all()).results || [];
+    const knownTickets = (await env.RSI_DB.prepare("SELECT ticket_id, case_id, ticket_number, status FROM case_tickets WHERE user_id = ?").bind(user.user_id).all()).results || [];
+
+    const tgSettings = await env.RSI_DB.prepare("SELECT * FROM customer_telegram_settings WHERE user_id = ?").bind(user.user_id).first().catch(() => null);
+    let tgBotToken = null;
+    if (tgSettings && tgSettings.is_enabled && tgSettings.notify_on_new_message && env.TOKEN_ENCRYPTION_KEY) {
+      tgBotToken = await decryptSecret(tgSettings.encrypted_bot_token, env.TOKEN_ENCRYPTION_KEY).catch(() => null);
+    }
+
+    const synced = [];
+    let skippedDuplicates = 0;
+    let telegramNotificationsPrepared = 0;
+
+    for (const msg of rawMessages.slice(0, 50)) {
+      const gmailMsgId = String(msg.gmail_message_id || "").trim();
+      if (!gmailMsgId) continue;
+
+      // Rule 6: Deduplicate strictly on (user_id, gmail_message_id)
+      const dup = await env.RSI_DB.prepare(
+        "SELECT message_row_id FROM gmail_monitored_messages WHERE user_id = ? AND gmail_message_id = ?"
+      ).bind(user.user_id, gmailMsgId).first();
+      if (dup) {
+        skippedDuplicates++;
+        continue;
+      }
+
+      const threadId = String(msg.gmail_thread_id || "").trim() || null;
+      const cleanSubject = redactSensitiveEmailText(String(msg.subject || "").slice(0, 260));
+      const cleanBody = redactSensitiveEmailText(String(msg.body || "").slice(0, 4000));
+      const combinedText = `${cleanSubject}\n${cleanBody}`;
+
+      const tktMatch = combinedText.match(/\b(?:ticket|request|case)\s*#?\s*(\d{6,12})\b/i) || combinedText.match(/#(\d{6,12})\b/);
+      const foundTicket = tktMatch ? tktMatch[1] : null;
+
+      let matchedCaseId = null;
+      let matchState = "UNLINKED";
+      let discoveredPrompt = false;
+
+      // Rule 2: Registered confirmed ticket number auto-links directly
+      if (foundTicket) {
+        const reg = knownTickets.find(t => t.ticket_number === foundTicket && t.status === "CONFIRMED");
+        if (reg) {
+          matchedCaseId = reg.case_id;
+          matchState = "CONFIRMED_TICKET";
+        }
+      }
+
+      // Rule 4: Sequential follow-up reply in an existing linked thread links even without repeated username
+      if (!matchedCaseId && threadId) {
+        const priorThread = await env.RSI_DB.prepare(
+          "SELECT case_id, ticket_number FROM gmail_monitored_messages WHERE user_id = ? AND gmail_thread_id = ? AND match_state = 'CONFIRMED_TICKET' LIMIT 1"
+        ).bind(user.user_id, threadId).first();
+        if (priorThread && priorThread.case_id) {
+          matchedCaseId = priorThread.case_id;
+          matchState = "CONFIRMED_TICKET";
+        }
+      }
+
+      // Rule 1, 3, & 5: Username-only match NEVER auto-attaches permanently -> ACCOUNT_LINKED_CANDIDATE requiring user confirmation!
+      let candidateCaseHint = null;
+      if (matchState !== "CONFIRMED_TICKET") {
+        for (const c of userCases) {
+          if (c.username && new RegExp(`\\b${c.username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(combinedText)) {
+            candidateCaseHint = c.case_id;
+            matchState = "ACCOUNT_LINKED_CANDIDATE";
+            if (foundTicket) {
+              discoveredPrompt = true;
+              await env.RSI_DB.prepare(
+                `INSERT INTO case_tickets (ticket_id, case_id, user_id, ticket_number, status, source, discovered_at, updated_at)
+                 VALUES (?, ?, ?, ?, 'CANDIDATE_REVIEW', 'GMAIL_DISCOVERY', ?, ?)
+                 ON CONFLICT(case_id, ticket_number) DO NOTHING`
+              ).bind("TKT-" + crypto.randomUUID(), c.case_id, user.user_id, foundTicket, nowIso, nowIso).run();
+            }
+            break;
+          }
+        }
+      }
+
+      const cls = classifyInboundRobloxEmail(combinedText);
+      const rowId = "GM-" + crypto.randomUUID();
+      await env.RSI_DB.prepare(
+        `INSERT INTO gmail_monitored_messages
+         (message_row_id, user_id, gmail_message_id, gmail_thread_id, case_id, ticket_number, match_state, ai_classification, ai_summary_ar, sanitized_subject, reply_approved, telegram_notified, received_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`
+      ).bind(
+        rowId, user.user_id, gmailMsgId, threadId, matchedCaseId || candidateCaseHint,
+        foundTicket, matchState, cls.code, cls.explanation_ar, cleanSubject,
+        tgBotToken ? 1 : 0, msg.received_at || nowIso, nowIso
+      ).run();
+
+      if (tgBotToken && tgSettings?.chat_id && (matchState === "CONFIRMED_TICKET" || matchState === "ACCOUNT_LINKED_CANDIDATE")) {
+        telegramNotificationsPrepared++;
+        // Safe Telegram status alert only — NEVER sends bot tokens, cookies, OTPs, passwords, or raw email dumps
+        const alertText = `Alber RSI Alert: Ticket ${foundTicket || "N/A"} | State: ${matchState} | Type: ${cls.code}. Review inside portal before replying.`;
+        if (env.RSI_DISABLE_OUTBOUND_TELEGRAM !== "true") {
+          try {
+            await fetch(`https://api.telegram.org/bot${tgBotToken}/sendMessage`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: tgSettings.chat_id, text: alertText })
+            });
+          } catch (_) {}
+        }
+      }
+
+      synced.push({
+        message_row_id: rowId,
+        gmail_message_id: gmailMsgId,
+        case_id: matchedCaseId || candidateCaseHint,
+        ticket_number: foundTicket,
+        match_state: matchState,
+        discovered_ticket_prompt: discoveredPrompt,
+        ai_classification: cls.code,
+        ai_summary_ar: cls.explanation_ar,
+        requires_user_reply_approval: true,
+        auto_sent: false
+      });
+    }
+
+    return jsonResp({ ok: true, synced, skipped_duplicates: skippedDuplicates, telegram_notifications_triggered: telegramNotificationsPrepared }, 200, cors);
+  }
+
+  if (path === "/api/oauth/gmail/confirm-match" && method === "POST") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    const body = await request.json().catch(() => ({}));
+    const rowId = String(body.message_row_id || "").trim();
+    const caseId = String(body.case_id || "").trim();
+    if (!rowId || !caseId) return jsonResp({ ok: false, error: "message_row_id and case_id required." }, 400, cors);
+    const owned = await env.RSI_DB.prepare("SELECT case_id FROM rsi_cases WHERE case_id = ? AND user_id = ?").bind(caseId, user.user_id).first();
+    if (!owned) return jsonResp({ ok: false, error: "Case not found or access denied." }, 404, cors);
+
+    const msgRow = await env.RSI_DB.prepare("SELECT ticket_number FROM gmail_monitored_messages WHERE message_row_id = ? AND user_id = ?").bind(rowId, user.user_id).first();
+    if (!msgRow) return jsonResp({ ok: false, error: "Monitored message not found." }, 404, cors);
+
+    await env.RSI_DB.prepare("UPDATE gmail_monitored_messages SET case_id = ?, match_state = 'CONFIRMED_TICKET' WHERE message_row_id = ? AND user_id = ?").bind(caseId, rowId, user.user_id).run();
+    if (msgRow.ticket_number) {
+      await env.RSI_DB.prepare(
+        `INSERT INTO case_tickets (ticket_id, case_id, user_id, ticket_number, status, source, discovered_at, updated_at)
+         VALUES (?, ?, ?, ?, 'CONFIRMED', 'USER_CONFIRMED', ?, ?)
+         ON CONFLICT(case_id, ticket_number) DO UPDATE SET status = 'CONFIRMED', updated_at = excluded.updated_at`
+      ).bind("TKT-" + crypto.randomUUID(), caseId, user.user_id, msgRow.ticket_number, nowIso, nowIso).run();
+    }
+    return jsonResp({ ok: true, message_row_id: rowId, case_id: caseId, match_state: "CONFIRMED_TICKET" }, 200, cors);
+  }
+
+  if (path === "/api/oauth/gmail/approve-reply" && method === "POST") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    const body = await request.json().catch(() => ({}));
+    if (body.explicit_user_approval !== true) {
+      return jsonResp({ ok: false, error: "Explicit user approval required before generating a reply draft.", code: "HITL_APPROVAL_REQUIRED" }, 400, cors);
+    }
+    if (body.role === "buyer_pre" || Number(body.objective) === 2) {
+      return jsonResp({ ok: false, error: "Support reply drafting disabled in Pre-Purchase ToS safety mode.", code: "TOS_PRE_PURCHASE_BLOCKED" }, 403, cors);
+    }
+    const rowId = String(body.message_row_id || "").trim();
+    if (rowId) {
+      await env.RSI_DB.prepare("UPDATE gmail_monitored_messages SET reply_approved = 1 WHERE message_row_id = ? AND user_id = ?").bind(rowId, user.user_id).run();
+    }
+    const uname = String(body.username || "").replace(/^@+/, "").trim();
+    const draft = `Hello Roblox Support, regarding account${uname ? " @" + uname : ""}, I am providing the verified ownership details on file and kindly request confirmation of the next step. Thank you.`.slice(0, 650);
+    return jsonResp({ ok: true, draft, char_count: draft.length, auto_sent: false }, 200, cors);
+  }
+
+  // ── 7. ENCRYPTED PER-USER TELEGRAM SETTINGS (/api/me/telegram) ───────────────
+  if (path === "/api/me/telegram" && method === "GET") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    const tg = await env.RSI_DB.prepare(
+      "SELECT chat_id, is_enabled, notify_on_new_message, updated_at FROM customer_telegram_settings WHERE user_id = ?"
+    ).bind(user.user_id).first();
+    return jsonResp({ ok: true, configured: !!tg, settings: tg || null }, 200, cors);
+  }
+
+  if (path === "/api/me/telegram" && method === "POST") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    if (!env.TOKEN_ENCRYPTION_KEY) {
+      return jsonResp({ ok: false, error: "TOKEN_ENCRYPTION_KEY not configured on Worker.", code: "ENCRYPTION_UNCONFIGURED" }, 503, cors);
+    }
+    const body = await request.json().catch(() => ({}));
+    const botToken = String(body.bot_token || "").trim();
+    const chatId = String(body.chat_id || "").trim();
+    if (!botToken || !chatId) return jsonResp({ ok: false, error: "bot_token and chat_id are required." }, 400, cors);
+    const encBot = await encryptSecret(botToken, env.TOKEN_ENCRYPTION_KEY);
+    await env.RSI_DB.prepare(
+      `INSERT INTO customer_telegram_settings (user_id, encrypted_bot_token, chat_id, is_enabled, notify_on_new_message, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(user_id) DO UPDATE SET encrypted_bot_token = excluded.encrypted_bot_token, chat_id = excluded.chat_id, is_enabled = excluded.is_enabled, notify_on_new_message = excluded.notify_on_new_message, updated_at = excluded.updated_at`
+    ).bind(user.user_id, encBot, chatId, body.is_enabled === false ? 0 : 1, body.notify_on_new_message === false ? 0 : 1, nowIso).run();
+    return jsonResp({ ok: true, configured: true, chat_id: chatId, is_enabled: body.is_enabled === false ? 0 : 1 }, 200, cors);
+  }
+
+  if (path === "/api/me/telegram" && method === "DELETE") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    await env.RSI_DB.prepare("DELETE FROM customer_telegram_settings WHERE user_id = ?").bind(user.user_id).run();
+    return jsonResp({ ok: true, configured: false }, 200, cors);
   }
 
   return jsonResp({ ok: false, error: "Unknown RSI API route" }, 404, cors);

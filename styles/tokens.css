@@ -35,6 +35,14 @@
   --rsi-info: #60a5fa;
   --rsi-info-tint: rgba(96, 165, 250, 0.14);
 
+  /* Six Objective Distinct Identity Palette */
+  --rsi-obj-1: #3289C9;
+  --rsi-obj-2: #D69E36;
+  --rsi-obj-3: #269B75;
+  --rsi-obj-4: #7768D8;
+  --rsi-obj-5: #D6535D;
+  --rsi-obj-6: #718096;
+
   /* Fonts */
   --rsi-font-ui: "Cairo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --rsi-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
