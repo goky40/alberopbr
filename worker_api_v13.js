@@ -334,6 +334,16 @@ export async function handleV13Api(request, env, cors) {
   const method = request.method.toUpperCase();
   const nowIso = new Date().toISOString();
 
+  // ── 0. PUBLIC AUTH CONFIG (/api/auth/config) ───────────────────────────────
+  if (path === "/api/auth/config" && method === "GET") {
+    return jsonResp({
+      ok: true,
+      google_oauth_enabled: Boolean(env.GOOGLE_OAUTH_CLIENT_ID),
+      google_client_id: env.GOOGLE_OAUTH_CLIENT_ID || null,
+      dev_adapter_enabled: env.RSI_ALLOW_DEV_ADAPTER === "true"
+    }, 200, cors);
+  }
+
   // ── 1. SESSION AUTHENTICATION (/api/auth/session) ────────────────────────────
   if (path === "/api/auth/session" && method === "POST") {
     if (!env.RSI_DB || !env.RSI_SESSION_SECRET) {
