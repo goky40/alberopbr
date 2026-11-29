@@ -72,6 +72,202 @@
       </div>
     </header>
 
+    
+    
+    <!-- RSI USER JOURNEY CARD (PHASE 1 FOUNDATION) -->
+    <section id="rsiUserJourneyCard" class="bg-[#0e1424] border border-cyan-500/30 rounded-2xl p-4 sm:p-5 space-y-5 shadow-md">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-sm">🧭</span>
+          <h2 data-i18n="journeyTitle" class="text-sm font-bold text-white">بدء الجلسة وتحديد الهدف</h2>
+          <span id="journeyCaseBadge" class="text-[10px] font-mono bg-slate-800 text-cyan-300 px-2 py-0.5 rounded border border-slate-700">RSI-CASE-2.1</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnSavePendingCase" onclick="saveCurrentRsiPendingCase()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm" data-i18n="btnSavePendingCase">
+            💾 حفظ الحالة المعلقة
+          </button>
+        </div>
+      </div>
+
+      <!-- Question 1: Data File Availability -->
+      <div class="space-y-2">
+        <label data-i18n="q1Title" class="text-xs font-bold text-slate-200 block">
+          1. هل معك ملف بيانات الحساب؟ مثل access-results.zip أو ملفات CSV؟
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="q1OptionsGroup">
+          <button type="button" onclick="selectRsiDataFileStatus('YES_AVAILABLE')" id="btnQ1Yes" class="q1-btn p-3 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-100 flex items-center justify-between"><span data-i18n="q1YesTitle">نعم، الملف جاهز معي</span><span class="text-cyan-400">📁</span></span>
+            <span data-i18n="q1YesDesc" class="text-[11px] text-slate-400 mt-1">سأقوم برفع الملف فوراً لبدء الفحص الجنائي الكامل.</span>
+          </button>
+          <button type="button" onclick="selectRsiDataFileStatus('WAITING_FOR_FILE')" id="btnQ1Waiting" class="q1-btn p-3 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-100 flex items-center justify-between"><span data-i18n="q1WaitingTitle">طلبته وبانتظار وصوله</span><span class="text-amber-400">⏳</span></span>
+            <span data-i18n="q1WaitingDesc" class="text-[11px] text-slate-400 mt-1">طلبته من إعدادات روبلوكس ومستني إيميل التحميل (حتى 30 يوم).</span>
+          </button>
+          <button type="button" onclick="selectRsiDataFileStatus('NO_NOT_AVAILABLE')" id="btnQ1No" class="q1-btn p-3 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-100 flex items-center justify-between"><span data-i18n="q1NoTitle">لا، ليس معي الملف</span><span class="text-rose-400">❌</span></span>
+            <span data-i18n="q1NoDesc" class="text-[11px] text-slate-400 mt-1">لا أملك الملف وسأعتمد على البيانات اليدوية والفواتير والإيميل.</span>
+          </button>
+          <button type="button" onclick="selectRsiDataFileStatus('NOT_SURE_WHAT_FILE_IS')" id="btnQ1Help" class="q1-btn p-3 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-100 flex items-center justify-between"><span data-i18n="q1HelpTitle">ما هو الملف وكيف أحصل عليه؟</span><span class="text-blue-400">ℹ️</span></span>
+            <span data-i18n="q1HelpDesc" class="text-[11px] text-slate-400 mt-1">عرض شرح رسمي لكيفية طلب ملف البيانات عبر Right of Access.</span>
+          </button>
+        </div>
+        <div id="q1FileGuideBox" data-i18n="q1GuideText" class="hidden p-3 rounded-xl bg-blue-950/30 border border-blue-800/50 text-xs text-blue-200 mt-2">
+          ℹ️ كيف تطلب ملف البيانات من روبلوكس؟ ادخل على إعدادات الحساب ➜ الخصوصية (Privacy) ➜ انزل تحت عند Right of Access واضغط Request Data. روبلوكس هتبعتلك إيميل تأكيد، وبعد أيام هتوصلك رسالة فيها رابط تحميل ملف ZIP يحتوي على سجل كامل للإيميلات والفواتير والـ IP والـ MAC.
+        </div>
+      </div>
+
+      <!-- Question 2: Session Objectives (6 branches) -->
+      <div class="space-y-2">
+        <label data-i18n="q2Title" class="text-xs font-bold text-slate-200 block">
+          2. إيه الهدف من استخدام النظام؟ (اختر مسار القضية)
+        </label>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5" id="q2ObjectivesGroup">
+          <button type="button" onclick="selectRsiObjective(1)" id="btnObj1" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm">🛠️</span>
+                <span data-i18n="obj1Title" class="text-xs font-bold text-slate-100">مشكلة بالحساب ومحتاج توجيه للدعم</span>
+              </div>
+              <p data-i18n="obj1Desc" class="text-[11px] text-slate-400">استرجاع حساب مسروق، حل مشكلة 2FA، أو تجهيز رسالة احترافية لدعم روبلوكس بدون أخطاء ToS.</p>
+            </div>
+            <span class="text-[10px] text-cyan-400 mt-2 font-mono">SUPPORT GUIDANCE & TICKET DRAFT</span>
+          </button>
+          <button type="button" onclick="selectRsiObjective(2)" id="btnObj2" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm">🔍</span>
+                <span data-i18n="obj2Title" class="text-xs font-bold text-slate-100">فحص أمان واحتيال قبل الشراء</span>
+              </div>
+              <p data-i18n="obj2Desc" class="text-[11px] text-slate-400">كشف ثغرات السحب بواسطة البائع، فحص وجود هوية حكومية موثقة، والتحقق من إيميل الإنشاء الأول.</p>
+            </div>
+            <span class="text-[10px] text-amber-400 mt-2 font-mono">PRE-PURCHASE FRAUD SCREENING</span>
+          </button>
+          <button type="button" onclick="selectRsiObjective(3)" id="btnObj3" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm">🛡️</span>
+                <span data-i18n="obj3Title" class="text-xs font-bold text-slate-100">صاحب حساب وعايز أقيم الأمان</span>
+              </div>
+              <p data-i18n="obj3Desc" class="text-[11px] text-slate-400">فحص سجلات حسابي، التأكد من قوة أدلة الملكية، وسد ثغرات الاختراق وسحب الحسابات.</p>
+            </div>
+            <span class="text-[10px] text-emerald-400 mt-2 font-mono">OWNER SECURITY & RECOVERY AUDIT</span>
+          </button>
+          <button type="button" onclick="selectRsiObjective(4)" id="btnObj4" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm">🔐</span>
+                <span data-i18n="obj4Title" class="text-xs font-bold text-slate-100">شاري حساب وعايز أأمّنه وأثبته</span>
+              </div>
+              <p data-i18n="obj4Desc" class="text-[11px] text-slate-400">بروتوكول تسخين الجهاز (15-30 يوم)، طرد الجلسات القديمة، وتأمين الحساب من سحب البائع.</p>
+            </div>
+            <span class="text-[10px] text-indigo-400 mt-2 font-mono">PURCHASED ACCOUNT STABILIZATION</span>
+          </button>
+          <button type="button" onclick="selectRsiObjective(5)" id="btnObj5" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm">🚨</span>
+                <span data-i18n="obj5Title" class="text-xs font-bold text-slate-100">شاري حساب وفقدت الوصول أو اتسحب</span>
+              </div>
+              <p data-i18n="obj5Desc" class="text-[11px] text-slate-400">تحليل مسار السحب ومسار استرداد الأموال المالي (Refund / Chargeback) لتجنب قفل الحساب.</p>
+            </div>
+            <span class="text-[10px] text-rose-400 mt-2 font-mono">PULLED-BACK / LOST ACCESS ROUTE</span>
+          </button>
+          <button type="button" onclick="selectRsiObjective(6)" id="btnObj6" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm">❓</span>
+                <span data-i18n="obj6Title" class="text-xs font-bold text-slate-100">استفسار آخر أو مراجعة عامة</span>
+              </div>
+              <p data-i18n="obj6Desc" class="text-[11px] text-slate-400">استشارة عامة حول سياسات روبلوكس، الفواتير، الحظر، أو فك القيود دون نزاع نشط.</p>
+            </div>
+            <span class="text-[10px] text-purple-400 mt-2 font-mono">GENERAL CONSULTATION & REVIEW</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Target Account Metadata & Claimant Role -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
+        <div>
+          <label data-i18n="lblTargetUser" class="text-[11px] font-bold text-slate-300 block mb-1">
+            اسم المستخدم في روبلوكس (@username) *
+          </label>
+          <input type="text" id="rsiTargetUsername" oninput="updateRsiTargetAccount()" data-i18n-placeholder="phTargetUser" placeholder="مثال: PlayerOne (بدون @ وبدون مسافات)" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono outline-none" />
+          <span data-i18n="lblTargetUserSub" class="text-[10px] text-slate-500 block mt-0.5">اسم المستخدم الثابت فقط وليس Display Name.</span>
+        </div>
+        <div>
+          <label data-i18n="lblTargetDisplay" class="text-[11px] font-bold text-slate-300 block mb-1">
+            الاسم المعروض (Display Name)
+          </label>
+          <input type="text" id="rsiTargetDisplayName" oninput="updateRsiTargetAccount()" data-i18n-placeholder="phTargetDisplay" placeholder="مثال: The Champion" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none" />
+          <span data-i18n="lblTargetDisplaySub" class="text-[10px] text-slate-500 block mt-0.5">الاسم الظاهر للأصدقاء (روبلوكس لا تعتمده في الدعم).</span>
+        </div>
+        <div>
+          <label data-i18n="lblClaimantRole" class="text-[11px] font-bold text-slate-300 block mb-1">
+            صفة مقدم الطلب (Claimant Role) *
+          </label>
+          <select id="rsiClaimantRole" onchange="updateRsiTargetAccount()" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none">
+            <option value="CREATOR_OR_FIRST_OWNER" data-i18n="roleOptCreator">👑 المالك الأصلي / منشئ الحساب</option>
+            <option value="CURRENT_BUYER_HOLDER" data-i18n="roleOptBuyerHolder">🛡️ المشتري الحالي / الحائز الحالي</option>
+            <option value="STOLEN_ACCOUNT_VICTIM" data-i18n="roleOptStolenVictim">🚨 ضحية حساب مسروق / مسحوب</option>
+            <option value="PROSPECTIVE_BUYER" data-i18n="roleOptPreBuyer">🔍 مشتري محتمل (يفحص قبل الشراء)</option>
+            <option value="OTHER_REPRESENTATIVE" data-i18n="roleOptOther">👤 ممثل قانوني / ولي أمر / أخرى</option>
+          </select>
+          <span data-i18n="lblClaimantRoleSub" class="text-[10px] text-slate-500 block mt-0.5">صفتك الحقيقية لتحديد المسار الصحيح.</span>
+        </div>
+      </div>
+
+      <!-- Email Role Register (Module 3) -->
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs">📧</span>
+            <label data-i18n="lblEmailRegisterTitle" class="text-xs font-bold text-slate-200">سجل إيميلات الحساب وتوزيع الأدوار (Email Role Register)</label>
+          </div>
+          <span data-i18n="lblEmailRegisterSub" class="text-[10px] text-slate-400 font-mono">كل إيميل له دور مستقل (لا يتم دمج الأدوار)</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-[#070a13] p-3 rounded-xl border border-slate-800">
+          <div class="sm:col-span-5">
+            <input type="email" id="rsiNewEmailInput" data-i18n-placeholder="phEmailInput" placeholder="ادخل الإيميل: user@example.com" class="w-full bg-[#0e1424] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-1.5 text-xs text-slate-100 font-mono outline-none" />
+          </div>
+          <div class="sm:col-span-3">
+            <select id="rsiNewEmailRole" class="w-full bg-[#0e1424] border border-slate-700 focus:border-cyan-500 rounded-xl px-2 py-1.5 text-xs text-slate-100 outline-none">
+              <option value="FIRST_ADDED">🥇 First-Added</option>
+              <option value="CREATION_EMAIL">🌱 Creation Email</option>
+              <option value="FIRST_PAYMENT_BILLING">💳 First Billing</option>
+              <option value="LATER_BILLING">🧾 Later Billing</option>
+              <option value="CURRENT">📍 Current</option>
+              <option value="HISTORICAL">📜 Historical</option>
+              <option value="RECOVERY">🔑 Recovery</option>
+              <option value="SUPPORT_CONTACT">📩 Support Contact</option>
+              <option value="UNKNOWN">❓ Unknown</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="rsiNewEmailControl" class="w-full bg-[#0e1424] border border-slate-700 focus:border-cyan-500 rounded-xl px-2 py-1.5 text-xs text-slate-100 outline-none">
+              <option value="USER_CONTROLS">✅ USER_CONTROLS</option>
+              <option value="SELLER_CLAIMS_CONTROL">⚠️ SELLER_CLAIMS_CONTROL</option>
+              <option value="SELLER_CONTROLS">🔒 SELLER_CONTROLS</option>
+              <option value="HACKER_CONTROLLED">🚨 HACKER_CONTROLLED</option>
+              <option value="NO_LONGER_ACCESSIBLE">❌ NO_LONGER_ACCESSIBLE</option>
+              <option value="UNKNOWN">❓ UNKNOWN</option>
+            </select>
+          </div>
+          <div class="sm:col-span-1">
+            <button type="button" onclick="addRsiEmailFromUI()" data-i18n="btnAddEmail" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl py-1.5 text-xs transition">
+              إضافة
+            </button>
+          </div>
+        </div>
+
+        <div id="rsiEmailListContainer" class="space-y-2 mt-2"></div>
+      </div>
+    </section>
+
+
+
+
     <!-- 2. PRIMARY ACTION: FORENSIC ARCHIVE DROPZONE (STEP 1) -->
     <section class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
       <div onclick="document.getElementById('zipInput').click()" ondragover="event.preventDefault(); this.classList.add('border-cyan-500')" ondragleave="this.classList.remove('border-cyan-500')" ondrop="handleDrop(event)" class="border-2 border-dashed border-slate-700/80 hover:border-cyan-500/80 bg-[#070a13]/70 rounded-xl p-6 sm:p-8 text-center cursor-pointer transition duration-150 group">
