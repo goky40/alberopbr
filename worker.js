@@ -742,7 +742,18 @@ async function verifyWorkerOperatorAuth(request, env) {
           const pad = parts[0].replace(/-/g, "+").replace(/_/g, "/") + "===".slice((parts[0].length + 3) % 4);
           const claims = JSON.parse(atob(pad));
           if (claims && claims.user_id && (!claims.exp || Date.now() / 1000 <= claims.exp) && (claims.role === "SUPER_ADMIN" || claims.role === "OPERATOR")) {
-            return { ok: true, actor: `session:${claims.user_id}` };
+            // A valid signature proves token integrity, not that the account is
+            // still active. Re-check the current account state on every request.
+            if (!env.RSI_DB) {
+              return { ok: false, status: 503, code: "ADMIN_AUTH_UNAVAILABLE", error: "Operator account status cannot be verified." };
+            }
+            const adminUser = await env.RSI_DB.prepare(
+              "SELECT account_status FROM rsi_users WHERE user_id = ?"
+            ).bind(claims.user_id).first();
+            if (adminUser && adminUser.account_status === "ACTIVE") {
+              return { ok: true, actor: `session:${claims.user_id}` };
+            }
+            return { ok: false, status: 403, code: "FORBIDDEN_ADMIN", error: "Operator account is inactive or unavailable." };
           }
         }
       }
