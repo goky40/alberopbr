@@ -128,6 +128,22 @@ export default {
       });
     }
 
+    // Cloud Account Intelligence Lookup Endpoint
+    if (request.method === "GET" && url.searchParams.get("action") === "account_intel") {
+      const qUser = extractTargetUsername({ username: url.searchParams.get("username") || "" }, "");
+      if (!qUser) {
+        return new Response(JSON.stringify({ ok: false, error: "Invalid or missing username", code: "MISSING_ACCOUNT_USERNAME" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+      const intel = await readAccountIntel(env, qUser);
+      return new Response(JSON.stringify({ ok: true, intel }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" }
+      });
+    }
+
     if (request.method === "GET" || url.searchParams.get("action") === "netinfo") {
       const ip = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "";
       const cf = request.cf || {};
@@ -181,6 +197,31 @@ export default {
         );
       }
 
+      const clientIp = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "";
+
+      if (body.action === "track_account") {
+        const trackUser = extractTargetUsername(body, String(body.contextSummary || ""));
+        if (!trackUser) {
+          return new Response(JSON.stringify({ ok: false, error: "Valid Roblox username required", code: "MISSING_ACCOUNT_USERNAME" }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" }
+          });
+        }
+        const intel = await updateAccountIntel(env, {
+          username: trackUser,
+          role: String(body.role || ""),
+          objective: body.objective,
+          issueType: String(body.issueType || ""),
+          workspaceId: String(body.workspaceId || ""),
+          clientIp,
+          archiveMetrics: body.archiveMetrics || null
+        });
+        return new Response(JSON.stringify({ ok: true, intel }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+
       const lang = String(body.lang || "ar").trim().toLowerCase().slice(0, 10);
 
       const st = await fetch(statusUrl, { cf: { cacheTtl: 30, cacheEverything: false } });
@@ -206,6 +247,21 @@ export default {
       const issueType = String(body.issueType || "general").trim().slice(0, 80);
       const contextSummary = String(body.contextSummary || "").trim().slice(0, 3600);
       const userMessage = String(body.message || "").trim().slice(0, 1200);
+      const targetUsername = extractTargetUsername(body, contextSummary);
+
+      if (!targetUsername) {
+        const missUserMsg = lang === "en"
+          ? "Please complete the setup steps and enter a valid Roblox username (@username) before using AI Chat."
+          : lang === "tl"
+            ? "Kumpletuhin muna ang mga hakbang at ilagay ang valid na Roblox username (@username) bago gamitin ang AI Chat."
+            : lang === "id"
+              ? "Silakan lengkapi langkah awal dan masukkan username Roblox (@username) yang valid sebelum memakai AI Chat."
+              : "لا يمكن تشغيل شات الذكاء الاصطناعي قبل إكمال الخطوات وكتابة اسم حساب روبلوكس (@username) أولاً!";
+        return new Response(JSON.stringify({ error: missUserMsg, code: "MISSING_ACCOUNT_USERNAME" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
 
       if (!userMessage && !contextSummary) {
         return new Response(JSON.stringify({ error: "Empty query" }), {
@@ -213,6 +269,16 @@ export default {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+
+      const accountIntel = await updateAccountIntel(env, {
+        username: targetUsername,
+        role: userRole,
+        objective: body.objective,
+        issueType,
+        workspaceId: String(body.workspaceId || ""),
+        clientIp,
+        archiveMetrics: body.archiveMetrics || null
+      });
 
       const langInstructionMap = {
         ar: "UserLanguage=ar (رد باللهجة المصرية العامية البسيطة والواضحة جداً بحروف عربية نقية 100% ومصطلحات إنجليزية تقنية فقط عند اللزوم. ممنوع تماماً خلط أي حروف صينية أو يابانية أو كورية أو تايلاندية أو يونانية أو روسية مثل '提供' أو 'สร้าง' أو 'δύο'. استخدم كلام مصري طبيعي: 'يديك، يبعتلك، عملت، خطوتين'، ورتب كلامك في نقط سهلة 1 و 2 و 3).",
@@ -223,8 +289,12 @@ export default {
       const langDirective = langInstructionMap[lang] || langInstructionMap.ar;
       const systemPrompt = `${RSI_V040_SYSTEM_CORE}\n\n${langDirective}`;
 
-      const normalizedMsg = `${lang}|${userRole}|${issueType}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
-      const kvKey = `alber_v37:${await sha256Hex(normalizedMsg)}`;
+      const intelPromptLine = accountIntel
+        ? `[CLOUD_ACCOUNT_INTEL]: username=@${accountIntel.username} | total_lookups=${accountIntel.total_lookups} | unique_buyers_checked=${accountIntel.unique_buyers_checked} | pre_purchase_checks=${accountIntel.pre_purchase_checks} | reported_issues=${accountIntel.reported_issues} | stolen_or_pulled_reports=${accountIntel.stolen_or_pulled_reports} | data_verified_pullbacks=${accountIntel.data_verified_pullbacks} | age_change_flagged=${accountIntel.age_change_flagged} | gov_id_flagged=${accountIntel.gov_id_flagged}`
+        : "";
+
+      const normalizedMsg = `${lang}|${targetUsername}|${userRole}|${issueType}|${accountIntel?.unique_buyers_checked || 0}|${accountIntel?.data_verified_pullbacks || 0}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
+      const kvKey = `alber_v38:${await sha256Hex(normalizedMsg)}`;
 
       function sanitizeReplyText(txt, targetLang) {
         if (!txt) return "";
@@ -260,7 +330,7 @@ export default {
         const cached = await env.ALBER_CACHE.get(kvKey);
         if (cached) {
           const sanitizedCached = sanitizeReplyText(cached, lang);
-          return new Response(JSON.stringify({ reply: sanitizedCached, cached: true }), {
+          return new Response(JSON.stringify({ reply: sanitizedCached, cached: true, accountIntel }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
@@ -268,8 +338,10 @@ export default {
 
       const prompt = [
         `Language Rule: ${langDirective}`,
+        `Target Account: @${targetUsername}`,
         userRole ? `Claimant Role: ${userRole}` : "",
         `Issue Category: ${issueType}`,
+        intelPromptLine,
         contextSummary ? `Forensic & Device/Wi-Fi/MAC Context:\n${contextSummary}` : "",
         `User Question:\n${userMessage}`,
       ].filter(Boolean).join("\n\n");
@@ -446,7 +518,7 @@ export default {
         })());
       }
 
-      return new Response(JSON.stringify({ reply, cached: false }), {
+      return new Response(JSON.stringify({ reply, cached: false, accountIntel }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     } catch (e) {
@@ -457,6 +529,141 @@ export default {
     }
   },
 };
+
+function extractTargetUsername(body, contextSummary) {
+  let cand = String(body?.username || "").trim();
+  if (!cand && contextSummary) {
+    const m = String(contextSummary).match(/\bUSER:@?([A-Za-z0-9_]{3,32})\b/);
+    if (m) cand = m[1];
+  }
+  cand = cand.replace(/^@+/, "").trim();
+  if (!/^[A-Za-z0-9_]{3,32}$/.test(cand)) return "";
+  const lower = cand.toLowerCase();
+  if (lower === "unknown" || lower === "username") return "";
+  return cand;
+}
+
+function buildPublicIntel(rec) {
+  return {
+    username: rec.username || "",
+    total_lookups: rec.total_lookups || 0,
+    unique_reporters_count: Array.isArray(rec.unique_reporter_hashes) ? rec.unique_reporter_hashes.length : 0,
+    pre_purchase_checks: rec.pre_purchase_checks || 0,
+    unique_buyers_checked: Array.isArray(rec.unique_buyer_hashes) ? rec.unique_buyer_hashes.length : 0,
+    reported_issues: rec.reported_issues || 0,
+    stolen_or_pulled_reports: rec.stolen_or_pulled_reports || 0,
+    data_verified_pullbacks: rec.data_verified_pullbacks || 0,
+    data_counter_pulls: rec.data_counter_pulls || 0,
+    data_mass_reverts: rec.data_mass_reverts || 0,
+    has_archive_data: !!rec.has_archive_data,
+    age_change_flagged: !!rec.age_change_flagged,
+    gov_id_flagged: !!rec.gov_id_flagged,
+    has_paid_receipts: !!rec.has_paid_receipts,
+    first_seen_at: rec.first_seen_at || null,
+    last_seen_at: rec.last_seen_at || null
+  };
+}
+
+async function readAccountIntel(env, username) {
+  const keyName = String(username || "").replace(/^@+/, "").toLowerCase();
+  if (!keyName || !env.ALBER_CACHE) {
+    return buildPublicIntel({ username });
+  }
+  try {
+    const raw = await env.ALBER_CACHE.get(`acct_intel:${keyName}`);
+    if (raw) {
+      return buildPublicIntel(JSON.parse(raw));
+    }
+  } catch (_) {}
+  return buildPublicIntel({ username });
+}
+
+async function updateAccountIntel(env, { username, role, objective, issueType, workspaceId, clientIp, archiveMetrics }) {
+  const cleanUser = String(username || "").replace(/^@+/, "").trim();
+  const keyName = cleanUser.toLowerCase();
+  if (!keyName || !env.ALBER_CACHE) {
+    return buildPublicIntel({ username: cleanUser });
+  }
+
+  const kvKey = `acct_intel:${keyName}`;
+  const nowIso = new Date().toISOString();
+  let rec = null;
+  try {
+    const raw = await env.ALBER_CACHE.get(kvKey);
+    if (raw) rec = JSON.parse(raw);
+  } catch (_) {}
+
+  if (!rec || typeof rec !== "object") {
+    rec = {
+      username: cleanUser,
+      total_lookups: 0,
+      pre_purchase_checks: 0,
+      reported_issues: 0,
+      stolen_or_pulled_reports: 0,
+      data_verified_pullbacks: 0,
+      data_counter_pulls: 0,
+      data_mass_reverts: 0,
+      has_archive_data: false,
+      age_change_flagged: false,
+      gov_id_flagged: false,
+      has_paid_receipts: false,
+      unique_reporter_hashes: [],
+      unique_buyer_hashes: [],
+      first_seen_at: nowIso,
+      last_seen_at: nowIso
+    };
+  }
+
+  const reporterRaw = `${clientIp || "anon"}|${workspaceId || "nowsid"}`;
+  const reporterHash = (await sha256Hex(reporterRaw)).slice(0, 12);
+
+  if (!Array.isArray(rec.unique_reporter_hashes)) rec.unique_reporter_hashes = [];
+  if (!Array.isArray(rec.unique_buyer_hashes)) rec.unique_buyer_hashes = [];
+
+  if (!rec.unique_reporter_hashes.includes(reporterHash) && rec.unique_reporter_hashes.length < 300) {
+    rec.unique_reporter_hashes.push(reporterHash);
+  }
+
+  const roleLower = String(role || "").toLowerCase();
+  const issueLower = String(issueType || "").toLowerCase();
+  const objNum = Number(objective || 0);
+
+  const isPreBuy = roleLower === "buyer_pre" || roleLower.includes("prospective") || objNum === 2 || issueLower === "pre_buy_check";
+  const isStolen = roleLower === "buyer_stolen" || roleLower.includes("stolen") || objNum === 5 || issueLower === "pulled_back";
+  const isIssue = isStolen || objNum === 1 || objNum === 3 || objNum === 4 || ["hijacked", "lost_2fa", "banned", "billing_refund", "portal_codes"].includes(issueLower);
+
+  rec.total_lookups = (rec.total_lookups || 0) + 1;
+  rec.last_seen_at = nowIso;
+
+  if (isPreBuy) {
+    rec.pre_purchase_checks = (rec.pre_purchase_checks || 0) + 1;
+    if (!rec.unique_buyer_hashes.includes(reporterHash) && rec.unique_buyer_hashes.length < 300) {
+      rec.unique_buyer_hashes.push(reporterHash);
+    }
+  }
+  if (isIssue) {
+    rec.reported_issues = (rec.reported_issues || 0) + 1;
+  }
+  if (isStolen) {
+    rec.stolen_or_pulled_reports = (rec.stolen_or_pulled_reports || 0) + 1;
+  }
+
+  if (archiveMetrics && typeof archiveMetrics === "object") {
+    rec.has_archive_data = true;
+    rec.data_verified_pullbacks = Math.max(rec.data_verified_pullbacks || 0, Number(archiveMetrics.actualPulls || 0));
+    rec.data_counter_pulls = Math.max(rec.data_counter_pulls || 0, Number(archiveMetrics.counterPulls || 0));
+    rec.data_mass_reverts = Math.max(rec.data_mass_reverts || 0, Number(archiveMetrics.massReverts || 0));
+    if (archiveMetrics.hasAgeChange) rec.age_change_flagged = true;
+    if (archiveMetrics.govIdActive) rec.gov_id_flagged = true;
+    if (Number(archiveMetrics.paidCount || 0) > 0) rec.has_paid_receipts = true;
+  }
+
+  try {
+    await env.ALBER_CACHE.put(kvKey, JSON.stringify(rec), { expirationTtl: 15552000 });
+  } catch (_) {}
+
+  return buildPublicIntel(rec);
+}
 
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
