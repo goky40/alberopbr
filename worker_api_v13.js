@@ -1015,6 +1015,38 @@ export async function handleV13Api(request, env, cors) {
     return jsonResp({ ok: true, configured: true, chat_id: chatId, is_enabled: body.is_enabled === false ? 0 : 1 }, 200, cors);
   }
 
+  if (path === "/api/me/telegram/test" && method === "POST") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    if (!env.TOKEN_ENCRYPTION_KEY) {
+      return jsonResp({ ok: false, error: "TOKEN_ENCRYPTION_KEY not configured on Worker.", code: "ENCRYPTION_UNCONFIGURED" }, 503, cors);
+    }
+    const tg = await env.RSI_DB.prepare(
+      "SELECT encrypted_bot_token, chat_id FROM customer_telegram_settings WHERE user_id = ?"
+    ).bind(user.user_id).first();
+    if (!tg || !tg.encrypted_bot_token || !tg.chat_id) {
+      return jsonResp({ ok: false, error: "Telegram settings are not configured yet.", code: "TELEGRAM_NOT_CONFIGURED" }, 400, cors);
+    }
+    const botToken = await decryptSecret(tg.encrypted_bot_token, env.TOKEN_ENCRYPTION_KEY).catch(() => null);
+    if (!botToken) return jsonResp({ ok: false, error: "Failed to decrypt Telegram bot token." }, 500, cors);
+    if (env.RSI_DISABLE_OUTBOUND_TELEGRAM === "true") {
+      return jsonResp({ ok: true, simulated: true, chat_id: tg.chat_id }, 200, cors);
+    }
+    const tgRes = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: tg.chat_id,
+        text: "✅ Alber Opbr × RSI: تم ربط بوت تيليجرام بنجاح! ستصلك التنبيهات هنا عند رصد ردود دعم روبلوكس."
+      })
+    });
+    const tgJson = await tgRes.json().catch(() => ({}));
+    if (!tgRes.ok || !tgJson.ok) {
+      return jsonResp({ ok: false, error: tgJson.description || `Telegram API error (${tgRes.status})`, code: "TELEGRAM_SEND_FAILED" }, 400, cors);
+    }
+    return jsonResp({ ok: true, sent: true, chat_id: tg.chat_id }, 200, cors);
+  }
+
   if (path === "/api/me/telegram" && method === "DELETE") {
     const { user, errorResp } = await requireCustomerAuth(request, env, cors);
     if (errorResp) return errorResp;
