@@ -184,9 +184,28 @@
       </div>
     </header>
 
+    <!-- 3. STEP 2: HARDWARE, NETWORK & SAVED SESSIONS BOARD -->
+    <section id="savedCasesBar" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+      <!-- Session Switcher Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-slate-300 text-xs">👤</span>
+          <span data-i18n="cookieBarTitle" class="text-xs font-bold text-slate-300"></span>
+          <select id="savedCasesSelect" onchange="switchSavedCase(this.value)" class="flex-1 bg-[#070a13] border border-slate-700/80 focus:border-cyan-500 rounded-xl px-3 py-1.5 text-slate-100 text-xs font-medium min-w-[200px] outline-none"><option value=""></option></select>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="cookieRestoreBadge" class="text-[11px] font-bold text-emerald-400 hidden"></span>
+          <button type="button" data-i18n="btnFollowUp" onclick="followUpSavedCase()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 text-xs font-semibold px-3 py-1.5 rounded-xl transition"></button>
+          <button type="button" data-i18n="btnClearCookies" onclick="clearAllSavedCases()" class="bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/50 text-xs font-semibold px-3 py-1.5 rounded-xl transition"></button>
+        </div>
+      </div>
+
+      <div id="savedAccountPillsBox" class="flex flex-wrap gap-2"></div>
+    </section>
+
     
     
-    <!-- RSI USER JOURNEY CARD (PHASE 1 FOUNDATION) -->
+    <!-- RSI USER JOURNEY CARD (PROGRESSIVE 3-STEP WORKFLOW) -->
     <section id="rsiUserJourneyCard" class="bg-[#0e1424] border border-cyan-500/30 rounded-2xl p-4 sm:p-5 space-y-5 shadow-md">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2">
@@ -194,17 +213,17 @@
           <h2 data-i18n="journeyTitle" class="text-base sm:text-lg font-bold text-white">بدء الجلسة وتحديد الهدف</h2>
           <span id="journeyCaseBadge" class="text-[10px] font-mono bg-slate-800 text-cyan-300 px-2 py-0.5 rounded border border-slate-700">RSI-CASE-2.1</span>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btnAnalyzeWithAi" onclick="analyzeCaseWithAi()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm" data-i18n="btnAnalyzeWithAi">🤖 تحليل القضية بالذكاء الاصطناعي</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="btnToggleAdvancedWorkspace" onclick="openAnalysisWorkspace(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-semibold px-3 py-1.5 rounded-xl transition" data-i18n="btnOpenAdvancedWorkspace">⚡ فتح مساحة الأدوات المتقدمة</button>
           <button type="button" id="btnSavePendingCase" onclick="saveCurrentRsiPendingCase()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm" data-i18n="btnSavePendingCase">
             💾 حفظ الحالة المعلقة
           </button>
         </div>
       </div>
 
-      <!-- Question 1: Data File Availability -->
-      <div class="space-y-2">
-        <label data-i18n="q1Title" class="text-xs font-bold text-slate-200 block">
+      <!-- STEP 1: Data File Availability (Always visible first) -->
+      <div id="step1FileWrapper" class="space-y-2.5">
+        <label data-i18n="q1Title" class="text-xs sm:text-sm font-bold text-slate-100 block">
           1. هل معك ملف بيانات الحساب؟ مثل access-results.zip أو ملفات CSV؟
         </label>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="q1OptionsGroup">
@@ -230,189 +249,10 @@
         </div>
       </div>
 
-      <!-- Question 2: Session Objectives (6 branches) -->
-      <div class="space-y-2">
-        <label data-i18n="q2Title" class="text-xs font-bold text-slate-200 block">
-          2. إيه الهدف من استخدام النظام؟ (اختر مسار القضية)
-        </label>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5" id="q2ObjectivesGroup">
-          <button type="button" onclick="selectRsiObjective(1)" id="btnObj1" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-sm">🛠️</span>
-                <span data-i18n="obj1Title" class="text-xs font-bold text-slate-100">مشكلة بالحساب ومحتاج توجيه للدعم</span>
-              </div>
-              <p data-i18n="obj1Desc" class="text-[11px] text-slate-400">استرجاع حساب مسروق، حل مشكلة 2FA، أو تجهيز رسالة احترافية لدعم روبلوكس بدون أخطاء ToS.</p>
-            </div>
-            <span class="text-[10px] text-cyan-400 mt-2 font-mono">SUPPORT GUIDANCE & TICKET DRAFT</span>
-          </button>
-          <button type="button" onclick="selectRsiObjective(2)" id="btnObj2" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-sm">🔍</span>
-                <span data-i18n="obj2Title" class="text-xs font-bold text-slate-100">فحص أمان واحتيال قبل الشراء</span>
-              </div>
-              <p data-i18n="obj2Desc" class="text-[11px] text-slate-400">كشف ثغرات السحب بواسطة البائع، فحص وجود هوية حكومية موثقة، والتحقق من إيميل الإنشاء الأول.</p>
-            </div>
-            <span class="text-[10px] text-amber-400 mt-2 font-mono">PRE-PURCHASE FRAUD SCREENING</span>
-          </button>
-          <button type="button" onclick="selectRsiObjective(3)" id="btnObj3" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-sm">🛡️</span>
-                <span data-i18n="obj3Title" class="text-xs font-bold text-slate-100">صاحب حساب وعايز أقيم الأمان</span>
-              </div>
-              <p data-i18n="obj3Desc" class="text-[11px] text-slate-400">فحص سجلات حسابي، التأكد من قوة أدلة الملكية، وسد ثغرات الاختراق وسحب الحسابات.</p>
-            </div>
-            <span class="text-[10px] text-emerald-400 mt-2 font-mono">OWNER SECURITY & RECOVERY AUDIT</span>
-          </button>
-          <button type="button" onclick="selectRsiObjective(4)" id="btnObj4" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-sm">🔐</span>
-                <span data-i18n="obj4Title" class="text-xs font-bold text-slate-100">شاري حساب وعايز أأمّنه وأثبته</span>
-              </div>
-              <p data-i18n="obj4Desc" class="text-[11px] text-slate-400">بروتوكول تسخين الجهاز (15-30 يوم)، طرد الجلسات القديمة، وتأمين الحساب من سحب البائع.</p>
-            </div>
-            <span class="text-[10px] text-indigo-400 mt-2 font-mono">PURCHASED ACCOUNT STABILIZATION</span>
-          </button>
-          <button type="button" onclick="selectRsiObjective(5)" id="btnObj5" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-sm">🚨</span>
-                <span data-i18n="obj5Title" class="text-xs font-bold text-slate-100">شاري حساب وفقدت الوصول أو اتسحب</span>
-              </div>
-              <p data-i18n="obj5Desc" class="text-[11px] text-slate-400">تحليل مسار السحب ومسار استرداد الأموال المالي (Refund / Chargeback) لتجنب قفل الحساب.</p>
-            </div>
-            <span class="text-[10px] text-rose-400 mt-2 font-mono">PULLED-BACK / LOST ACCESS ROUTE</span>
-          </button>
-          <button type="button" onclick="selectRsiObjective(6)" id="btnObj6" class="q2-btn p-3.5 rounded-xl border border-slate-700 bg-[#070a13] hover:border-cyan-500 text-right transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-sm">❓</span>
-                <span data-i18n="obj6Title" class="text-xs font-bold text-slate-100">استفسار آخر أو مراجعة عامة</span>
-              </div>
-              <p data-i18n="obj6Desc" class="text-[11px] text-slate-400">استشارة عامة حول سياسات روبلوكس، الفواتير، الحظر، أو فك القيود دون نزاع نشط.</p>
-            </div>
-            <span class="text-[10px] text-purple-400 mt-2 font-mono">GENERAL CONSULTATION & REVIEW</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Target Account Metadata & Claimant Role -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
-        <div>
-          <label data-i18n="lblTargetUser" class="text-[11px] font-bold text-slate-300 block mb-1">
-            اسم المستخدم في روبلوكس (@username) *
-          </label>
-          <input type="text" id="rsiTargetUsername" oninput="updateRsiTargetAccount()" data-i18n-placeholder="phTargetUser" placeholder="مثال: PlayerOne (بدون @ وبدون مسافات)" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono outline-none" />
-          <span data-i18n="lblTargetUserSub" class="text-[10px] text-slate-500 block mt-0.5">اسم المستخدم الثابت فقط وليس Display Name.</span>
-        </div>
-        <div>
-          <label data-i18n="lblTargetDisplay" class="text-[11px] font-bold text-slate-300 block mb-1">
-            الاسم المعروض (Display Name)
-          </label>
-          <input type="text" id="rsiTargetDisplayName" oninput="updateRsiTargetAccount()" data-i18n-placeholder="phTargetDisplay" placeholder="مثال: The Champion" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none" />
-          <span data-i18n="lblTargetDisplaySub" class="text-[10px] text-slate-500 block mt-0.5">الاسم الظاهر للأصدقاء (روبلوكس لا تعتمده في الدعم).</span>
-        </div>
-        <div>
-          <label data-i18n="lblClaimantRole" class="text-[11px] font-bold text-slate-300 block mb-1">
-            صفة مقدم الطلب (Claimant Role) *
-          </label>
-          <select id="rsiClaimantRole" onchange="updateRsiTargetAccount()" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none">
-            <option value="CREATOR_OR_FIRST_OWNER" data-i18n="roleOptCreator">👑 المالك الأصلي / منشئ الحساب</option>
-            <option value="CURRENT_BUYER_HOLDER" data-i18n="roleOptBuyerHolder">🛡️ المشتري الحالي / الحائز الحالي</option>
-            <option value="STOLEN_ACCOUNT_VICTIM" data-i18n="roleOptStolenVictim">🚨 ضحية حساب مسروق / مسحوب</option>
-            <option value="PROSPECTIVE_BUYER" data-i18n="roleOptPreBuyer">🔍 مشتري محتمل (يفحص قبل الشراء)</option>
-            <option value="OTHER_REPRESENTATIVE" data-i18n="roleOptOther">👤 ممثل قانوني / ولي أمر / أخرى</option>
-          </select>
-          <span data-i18n="lblClaimantRoleSub" class="text-[10px] text-slate-500 block mt-0.5">صفتك الحقيقية لتحديد المسار الصحيح.</span>
-        </div>
-      </div>
-
-      <!-- Cloud Account Intelligence Card (Auto-cached via Cloudflare KV) -->
-      <div id="rsiCloudAccountIntelBox" class="hidden rounded-xl border border-cyan-500/30 bg-[#070a13] p-3.5 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
-          <div class="flex items-center gap-2">
-            <span data-i18n="cloudIntelTitle" class="text-xs font-bold text-cyan-300">☁️ سجل الحساب في السحابة (Cloud Account Intelligence)</span>
-            <span id="cloudIntelUsernameBadge" class="text-[11px] font-mono bg-slate-800 text-white px-2 py-0.5 rounded border border-slate-700">@username</span>
-          </div>
-          <span id="cloudIntelRiskTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">-</span>
-        </div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-          <div class="bg-[#0e1424] border border-slate-800 rounded-lg p-2.5">
-            <div data-i18n="cloudIntelBuyersLbl" class="text-[10px] text-slate-400">اتعرض للشراء على (مشترين محتملين)</div>
-            <div id="cloudIntelBuyersVal" class="font-bold text-amber-300 text-sm mt-0.5 mono-val">0</div>
-          </div>
-          <div class="bg-[#0e1424] border border-slate-800 rounded-lg p-2.5">
-            <div data-i18n="cloudIntelIssuesLbl" class="text-[10px] text-slate-400">مرات الإبلاغ عن مشاكل / شكاوى</div>
-            <div id="cloudIntelIssuesVal" class="font-bold text-rose-300 text-sm mt-0.5 mono-val">0</div>
-          </div>
-          <div class="bg-[#0e1424] border border-slate-800 rounded-lg p-2.5">
-            <div data-i18n="cloudIntelPullsLbl" class="text-[10px] text-slate-400">مرات السحب المرصودة من الداتا</div>
-            <div id="cloudIntelPullsVal" class="font-bold text-cyan-300 text-sm mt-0.5 mono-val">0</div>
-          </div>
-          <div class="bg-[#0e1424] border border-slate-800 rounded-lg p-2.5">
-            <div data-i18n="cloudIntelLookupsLbl" class="text-[10px] text-slate-400">إجمالي مرات الفحص</div>
-            <div id="cloudIntelLookupsVal" class="font-bold text-slate-200 text-sm mt-0.5 mono-val">0</div>
-          </div>
-        </div>
-        <div id="cloudIntelNotesRow" class="text-[11px] text-slate-300 leading-relaxed hidden"></div>
-      </div>
-
-      <!-- Email Role Register (Module 3) -->
-      <div class="space-y-2 pt-2 border-t border-slate-800">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs">📧</span>
-            <label data-i18n="lblEmailRegisterTitle" class="text-xs font-bold text-slate-200">سجل إيميلات الحساب وتوزيع الأدوار (Email Role Register)</label>
-          </div>
-          <span data-i18n="lblEmailRegisterSub" class="text-[10px] text-slate-400 font-mono">كل إيميل له دور مستقل (لا يتم دمج الأدوار)</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-[#070a13] p-3 rounded-xl border border-slate-800">
-          <div class="sm:col-span-5">
-            <input type="email" id="rsiNewEmailInput" data-i18n-placeholder="phEmailInput" placeholder="ادخل الإيميل: user@example.com" class="w-full bg-[#0e1424] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-1.5 text-xs text-slate-100 font-mono outline-none" />
-          </div>
-          <div class="sm:col-span-3">
-            <select id="rsiNewEmailRole" class="w-full bg-[#0e1424] border border-slate-700 focus:border-cyan-500 rounded-xl px-2 py-1.5 text-xs text-slate-100 outline-none">
-              <option value="FIRST_ADDED">🥇 First-Added</option>
-              <option value="CREATION_EMAIL">🌱 Creation Email</option>
-              <option value="FIRST_PAYMENT_BILLING">💳 First Billing</option>
-              <option value="LATER_BILLING">🧾 Later Billing</option>
-              <option value="CURRENT">📍 Current</option>
-              <option value="HISTORICAL">📜 Historical</option>
-              <option value="RECOVERY">🔑 Recovery</option>
-              <option value="SUPPORT_CONTACT">📩 Support Contact</option>
-              <option value="UNKNOWN">❓ Unknown</option>
-            </select>
-          </div>
-          <div class="sm:col-span-3">
-            <select id="rsiNewEmailControl" class="w-full bg-[#0e1424] border border-slate-700 focus:border-cyan-500 rounded-xl px-2 py-1.5 text-xs text-slate-100 outline-none">
-              <option value="USER_CONTROLS">✅ USER_CONTROLS</option>
-              <option value="SELLER_CLAIMS_CONTROL">⚠️ SELLER_CLAIMS_CONTROL</option>
-              <option value="SELLER_CONTROLS">🔒 SELLER_CONTROLS</option>
-              <option value="HACKER_CONTROLLED">🚨 HACKER_CONTROLLED</option>
-              <option value="NO_LONGER_ACCESSIBLE">❌ NO_LONGER_ACCESSIBLE</option>
-              <option value="UNKNOWN">❓ UNKNOWN</option>
-            </select>
-          </div>
-          <div class="sm:col-span-1">
-            <button type="button" onclick="addRsiEmailFromUI()" data-i18n="btnAddEmail" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl py-1.5 text-xs transition">
-              إضافة
-            </button>
-          </div>
-        </div>
-
-        <div id="rsiEmailListContainer" class="space-y-2 mt-2"></div>
-      </div>
-    </section>
-
-
-
-
-    <!-- 2. PRIMARY ACTION: FORENSIC ARCHIVE DROPZONE (STEP 1) -->
-    <section class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+      <!-- Dropzone wrapper (Visible right away when YES_AVAILABLE) -->
+      <div id="stepDropzoneWrapper" class="hidden pt-2">
+        <!-- 2. PRIMARY ACTION: FORENSIC ARCHIVE DROPZONE (STEP 1) -->
+    <section id="dropzoneSection" class="bg-[#0e1424] border border-cyan-500/30 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
       <div onclick="document.getElementById('zipInput').click()" ondragover="event.preventDefault(); this.classList.add('border-cyan-500')" ondragleave="this.classList.remove('border-cyan-500')" ondrop="handleDrop(event)" class="border-2 border-dashed border-slate-700/80 hover:border-cyan-500/80 bg-[#070a13]/70 rounded-xl p-6 sm:p-8 text-center cursor-pointer transition duration-150 group">
         <input type="file" id="zipInput" class="hidden" accept=".zip,application/zip,.csv,.txt" multiple onchange="handleZipSelect(event)" />
         
@@ -428,25 +268,199 @@
       <!-- Status Bar -->
       <div id="statusBar" data-i18n="statusWaiting" class="bg-[#070a13] border border-slate-800 rounded-xl px-4 py-2.5 text-xs font-medium text-slate-300 text-center sm:text-start flex items-center justify-between"></div>
     </section>
-
-    <!-- 3. STEP 2: HARDWARE, NETWORK & SAVED SESSIONS BOARD -->
-    <section id="savedCasesBar" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
-      <!-- Session Switcher Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-800 text-slate-300 text-xs">👤</span>
-          <span data-i18n="cookieBarTitle" class="text-xs font-bold text-slate-300"></span>
-          <select id="savedCasesSelect" onchange="switchSavedCase(this.value)" class="flex-1 bg-[#070a13] border border-slate-700/80 focus:border-cyan-500 rounded-xl px-3 py-1.5 text-slate-100 text-xs font-medium min-w-[200px] outline-none"><option value=""></option></select>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="cookieRestoreBadge" class="text-[11px] font-bold text-emerald-400 hidden"></span>
-          <button type="button" data-i18n="btnFollowUp" onclick="followUpSavedCase()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700/80 text-xs font-semibold px-3 py-1.5 rounded-xl transition"></button>
-          <button type="button" data-i18n="btnClearCookies" onclick="clearAllSavedCases()" class="bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/50 text-xs font-semibold px-3 py-1.5 rounded-xl transition"></button>
-        </div>
       </div>
 
-      <div id="savedAccountPillsBox" class="flex flex-wrap gap-2"></div>
+      <!-- STEP 2: Case Objective (Revealed cleanly after Q1 is answered) -->
+      <div id="step2ObjectiveWrapper" class="hidden space-y-3 pt-4 border-t border-slate-800">
+        <label data-i18n="q2Title" class="text-xs sm:text-sm font-bold text-slate-100 block">
+          2. إيه الهدف من استخدام النظام؟ (اختر مسار القضية)
+        </label>
 
+        <!-- Organized by Persona Groups so user never picks conflicting paths -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3" id="q2ObjectivesGroup">
+          <!-- Group A: Original Account Owners -->
+          <div class="bg-[#070a13]/70 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div data-i18n="grpOwnerHeader" class="text-[11px] font-bold text-emerald-400 px-1">👑 مسار صاحب الحساب الأصلي</div>
+            <button type="button" onclick="selectRsiObjective(1)" id="btnObj1" class="q2-btn w-full p-3 rounded-xl border border-slate-700 bg-[#0e1424] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm">🛠️</span>
+                <span data-i18n="obj1Title" class="text-xs font-bold text-slate-100">مشكلة بالحساب ومحتاج توجيه للدعم</span>
+              </div>
+              <p data-i18n="obj1Desc" class="text-[11px] text-slate-400">استرجاع حساب مسروق، حل مشكلة 2FA، أو تجهيز رسالة احترافية لدعم روبلوكس بدون أخطاء ToS.</p>
+            </button>
+            <button type="button" onclick="selectRsiObjective(3)" id="btnObj3" class="q2-btn w-full p-3 rounded-xl border border-slate-700 bg-[#0e1424] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm">🛡️</span>
+                <span data-i18n="obj3Title" class="text-xs font-bold text-slate-100">صاحب حساب وعايز أقيم الأمان</span>
+              </div>
+              <p data-i18n="obj3Desc" class="text-[11px] text-slate-400">فحص سجلات حسابي، التأكد من قوة أدلة الملكية، وسد ثغرات الاختراق وسحب الحسابات.</p>
+            </button>
+          </div>
+
+          <!-- Group B: Account Buyers -->
+          <div class="bg-[#070a13]/70 border border-slate-800 rounded-xl p-3 space-y-2">
+            <div data-i18n="grpBuyerHeader" class="text-[11px] font-bold text-amber-400 px-1">🛒 مسار المشتري (قبل أو بعد الشراء)</div>
+            <button type="button" onclick="selectRsiObjective(2)" id="btnObj2" class="q2-btn w-full p-3 rounded-xl border border-slate-700 bg-[#0e1424] hover:border-amber-500 text-right transition flex flex-col justify-between">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-sm">🔍</span>
+                <span data-i18n="obj2Title" class="text-xs font-bold text-slate-100">فحص أمان واحتيال قبل الشراء</span>
+              </div>
+              <p data-i18n="obj2Desc" class="text-[11px] text-slate-400">كشف ثغرات السحب بواسطة البائع، فحص وجود هوية حكومية موثقة، والتحقق من إيميل الإنشاء الأول.</p>
+            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" onclick="selectRsiObjective(4)" id="btnObj4" class="q2-btn p-3 rounded-xl border border-slate-700 bg-[#0e1424] hover:border-cyan-500 text-right transition flex flex-col justify-between">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="text-sm">🔐</span>
+                  <span data-i18n="obj4Title" class="text-xs font-bold text-slate-100">شاري حساب وعايز أأمّنه وأثبته</span>
+                </div>
+                <p data-i18n="obj4Desc" class="text-[11px] text-slate-400">تسخين الجهاز (15-30 يوم) وإغلاق الثغرات.</p>
+              </button>
+              <button type="button" onclick="selectRsiObjective(5)" id="btnObj5" class="q2-btn p-3 rounded-xl border border-slate-700 bg-[#0e1424] hover:border-rose-500 text-right transition flex flex-col justify-between">
+                <div class="flex items-center gap-1.5 mb-1">
+                  <span class="text-sm">🚨</span>
+                  <span data-i18n="obj5Title" class="text-xs font-bold text-slate-100">شاري حساب وفقدت الوصول أو اتسحب</span>
+                </div>
+                <p data-i18n="obj5Desc" class="text-[11px] text-slate-400">تحليل السحب ومسار استرداد الأموال المالي.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group C: General Inquiry -->
+        <button type="button" onclick="selectRsiObjective(6)" id="btnObj6" class="q2-btn w-full p-3 rounded-xl border border-slate-700 bg-[#070a13] hover:border-purple-400 text-right transition flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm">❓</span>
+              <span data-i18n="obj6Title" class="text-xs font-bold text-slate-100">استفسار آخر أو مراجعة عامة</span>
+            </div>
+            <p data-i18n="obj6Desc" class="text-[11px] text-slate-400 mt-0.5">استشارة عامة حول سياسات روبلوكس، الفواتير، الحظر، أو فك القيود دون نزاع نشط.</p>
+          </div>
+          <span class="text-[10px] text-purple-400 font-mono shrink-0">GENERAL REVIEW</span>
+        </button>
+      </div>
+
+      <!-- STEP 3: Target Account Details, Auto-Synced Role & Cloud Intel (Revealed after Q2) -->
+      <div id="step3AccountWrapper" class="hidden space-y-4 pt-4 border-t border-slate-800">
+        <div data-i18n="step3Title" class="text-xs sm:text-sm font-bold text-slate-100">3. بيانات الحساب المطلوب فحصه</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label data-i18n="lblTargetUser" class="text-[11px] font-bold text-slate-300 block mb-1">
+              اسم المستخدم في روبلوكس (@username) *
+            </label>
+            <input type="text" id="rsiTargetUsername" oninput="updateRsiTargetAccount()" data-i18n-placeholder="phTargetUser" placeholder="مثال: PlayerOne (بدون @ وبدون مسافات)" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-slate-100 font-mono outline-none" />
+            <span data-i18n="lblTargetUserSub" class="text-[10px] text-slate-500 block mt-0.5">اسم المستخدم الثابت فقط وليس Display Name.</span>
+          </div>
+          <div>
+            <label data-i18n="lblTargetDisplay" class="text-[11px] font-bold text-slate-300 block mb-1">
+              الاسم المعروض (Display Name)
+            </label>
+            <input type="text" id="rsiTargetDisplayName" oninput="updateRsiTargetAccount()" data-i18n-placeholder="phTargetDisplay" placeholder="مثال: The Champion" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none" />
+            <span data-i18n="lblTargetDisplaySub" class="text-[10px] text-slate-500 block mt-0.5">الاسم الظاهر للأصدقاء (روبلوكس لا تعتمده في الدعم).</span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label data-i18n="lblClaimantRole" class="text-[11px] font-bold text-slate-300">صفة مقدم الطلب (تُحدد تلقائياً) *</label>
+              <button type="button" id="btnUnlockRole" onclick="unlockClaimantRoleManual()" data-i18n="btnUnlockRole" class="text-[10px] text-cyan-400 hover:underline">✏️ تعديل</button>
+            </div>
+            <select id="rsiClaimantRole" onchange="updateRsiTargetAccount()" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-xs text-slate-100 outline-none disabled:opacity-75">
+              <option value="CREATOR_OR_FIRST_OWNER" data-i18n="roleOptCreator">👑 المالك الأصلي / منشئ الحساب</option>
+              <option value="CURRENT_BUYER_HOLDER" data-i18n="roleOptBuyerHolder">🛡️ المشتري الحالي / الحائز الحالي</option>
+              <option value="STOLEN_ACCOUNT_VICTIM" data-i18n="roleOptStolenVictim">🚨 ضحية حساب مسروق / مسحوب</option>
+              <option value="PROSPECTIVE_BUYER" data-i18n="roleOptPreBuyer">🔍 مشتري محتمل (يفحص قبل الشراء)</option>
+              <option value="OTHER_REPRESENTATIVE" data-i18n="roleOptOther">👤 ممثل قانوني / ولي أمر / أخرى</option>
+            </select>
+            <span data-i18n="lblClaimantRoleSub" class="text-[10px] text-slate-500 block mt-0.5">متزامنة مع اختيارك لمنع تضارب المسارات.</span>
+          </div>
+        </div>
+
+        <!-- Cloud Account Intelligence Card -->
+        <div id="rsiCloudAccountIntelBox" class="hidden rounded-xl border border-cyan-500/30 bg-[#070a13] p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+            <div class="flex items-center gap-2">
+              <span data-i18n="cloudIntelTitle" class="text-xs font-bold text-cyan-300">☁️ سجل الحساب في السحابة (Cloud Account Intelligence)</span>
+              <span id="cloudIntelUsernameBadge" class="text-[11px] font-mono bg-slate-800 text-white px-2 py-0.5 rounded border border-slate-700">@username</span>
+            </div>
+            <span id="cloudIntelRiskTag" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">-</span>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            <div class="bg-[#0e1424] border border-slate-800 rounded-lg p-2.5">
+              <div data-i18n="cloudIntelBuyersLbl" class="text-[10px] text-slate-400">اتعرض للشراء على (مشترين محتملين)</div>
+              <div id="cloudIntelBuyersVal" class="font-bold text-amber-300 text-sm mt-0.5 mono-val">0</div>
+            </div>
+            <div class="bg-[#0e1424] border border-slate-800 rounded-lg p-2.5">
+              <div data-i18n="cloudIntelIssuesLbl" class="text-[10px] text-slate-400">مرات الإبلاغ عن مشاكل / شكاوى</div>
+              <div id="cloudIntelIssuesVal" class="font-bold text-rose-300 text-sm mt-0.5 mono-val">0</div>
+            </div>
+            <div class="bg-[#0e1424] border border-slate-800 rounded-lg p-2.5">
+              <div data-i18n="cloudIntelPullsLbl" class="text-[10px] text-slate-400">مرات السحب المرصودة من الداتا</div>
+              <div id="cloudIntelPullsVal" class="font-bold text-cyan-300 text-sm mt-0.5 mono-val">0</div>
+            </div>
+            <div class="bg-[#0e1424] border border-slate-800 rounded-lg p-2.5">
+              <div data-i18n="cloudIntelLookupsLbl" class="text-[10px] text-slate-400">إجمالي مرات الفحص</div>
+              <div id="cloudIntelLookupsVal" class="font-bold text-slate-200 text-sm mt-0.5 mono-val">0</div>
+            </div>
+          </div>
+          <div id="cloudIntelNotesRow" class="text-[11px] text-slate-300 leading-relaxed hidden"></div>
+        </div>
+
+        <!-- Collapsible Optional Email Register (No clutter unless user expands it) -->
+        <details id="emailRegisterAccordion" class="bg-[#070a13]/70 border border-slate-800 rounded-xl p-3">
+          <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-200">
+            <span class="flex items-center gap-2"><span>📧</span><span data-i18n="lblEmailRegisterTitle">إضافة إيميلات معروفة للحساب (اختياري)</span></span>
+            <span data-i18n="lblEmailRegisterSub" class="text-[10px] text-slate-400 font-mono">اضغط للإضافة والتصنيف</span>
+          </summary>
+          <div class="space-y-2.5 mt-3 pt-2.5 border-t border-slate-800">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-[#0e1424] p-2.5 rounded-xl border border-slate-800">
+              <div class="sm:col-span-5">
+                <input type="email" id="rsiNewEmailInput" data-i18n-placeholder="phEmailInput" placeholder="ادخل الإيميل: user@example.com" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-1.5 text-xs text-slate-100 font-mono outline-none" />
+              </div>
+              <div class="sm:col-span-3">
+                <select id="rsiNewEmailRole" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-2 py-1.5 text-xs text-slate-100 outline-none">
+                  <option value="FIRST_ADDED">🥇 First-Added</option>
+                  <option value="CREATION_EMAIL">🌱 Creation Email</option>
+                  <option value="FIRST_PAYMENT_BILLING">💳 First Billing</option>
+                  <option value="LATER_BILLING">🧾 Later Billing</option>
+                  <option value="CURRENT">📍 Current</option>
+                  <option value="HISTORICAL">📜 Historical</option>
+                  <option value="RECOVERY">🔑 Recovery</option>
+                  <option value="SUPPORT_CONTACT">📩 Support Contact</option>
+                  <option value="UNKNOWN">❓ Unknown</option>
+                </select>
+              </div>
+              <div class="sm:col-span-3">
+                <select id="rsiNewEmailControl" class="w-full bg-[#070a13] border border-slate-700 focus:border-cyan-500 rounded-xl px-2 py-1.5 text-xs text-slate-100 outline-none">
+                  <option value="USER_CONTROLS">✅ USER_CONTROLS</option>
+                  <option value="SELLER_CLAIMS_CONTROL">⚠️ SELLER_CLAIMS_CONTROL</option>
+                  <option value="SELLER_CONTROLS">🔒 SELLER_CONTROLS</option>
+                  <option value="HACKER_CONTROLLED">🚨 HACKER_CONTROLLED</option>
+                  <option value="NO_LONGER_ACCESSIBLE">❌ NO_LONGER_ACCESSIBLE</option>
+                  <option value="UNKNOWN">❓ UNKNOWN</option>
+                </select>
+              </div>
+              <div class="sm:col-span-1">
+                <button type="button" onclick="addRsiEmailFromUI()" data-i18n="btnAddEmail" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl py-1.5 text-xs transition">
+                  إضافة
+                </button>
+              </div>
+            </div>
+            <div id="rsiEmailListContainer" class="space-y-2"></div>
+          </div>
+        </details>
+
+        <!-- Primary Action Bar -->
+        <div id="step3ActionBar" class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+          <button type="button" id="btnShowGuidedPlan" onclick="launchGuidedDiagnosis()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" data-i18n="btnShowGuidedPlan">📋 عرض التقرير والخطة المباشرة</button>
+          <button type="button" id="btnAnalyzeWithAi" onclick="analyzeCaseWithAi()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" data-i18n="btnAnalyzeWithAi">🤖 تحليل القضية بالذكاء الاصطناعي</button>
+        </div>
+      </div>
+    </section>
+
+
+
+
+    <div id="analysisWorkspaceWrapper" class="hidden space-y-4">
+
+    <section id="hardwareNetCardsWrapper" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
       <!-- 2 Cards for Network & MAC Verification -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <!-- Wi-Fi Card -->
@@ -572,14 +586,14 @@
         <div id="scenarioGuidanceContent" class="space-y-3 pt-2"></div>
       </div>
 
-      <!-- Case Role & Issue Customizer -->
-      <div class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 text-xs shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <h2 data-i18n="roleHeaderTitle" class="text-sm sm:text-base font-bold text-white flex items-center gap-2"></h2>
-          <span data-i18n="caseSettingsSub" class="text-[11px] text-slate-400"></span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <!-- Case Role & Issue Customizer (Collapsed by default; synced with Step 2) -->
+      <details id="manualCustomizerAccordion" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 space-y-3 text-xs shadow-sm">
+        <summary class="cursor-pointer list-none flex items-center justify-between font-bold text-slate-200">
+          <span data-i18n="roleHeaderTitle" class="flex items-center gap-2"></span>
+          <span data-i18n="caseSettingsSub" class="text-[11px] text-cyan-400"></span>
+        </summary>
+        <div class="pt-3 border-t border-slate-800 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
             <label data-i18n="roleLbl" class="block font-medium text-slate-300 mb-1.5"></label>
             <select id="fRole" onchange="runForensicEngine()" class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl px-3 py-2 text-white font-medium outline-none focus:border-cyan-500 transition">
@@ -608,7 +622,9 @@
           <label data-i18n="noteLbl" class="block font-medium text-slate-300 mb-1.5"></label>
           <input type="text" id="fUserContextNote" oninput="rebuildCodecPayload()" data-i18n-placeholder="notePlaceholder" class="w-full bg-[#070a13] border border-slate-700/80 focus:border-cyan-500 rounded-xl px-3.5 py-2 text-white outline-none transition" />
         </div>
-      </div>
+      
+        </div>
+      </details>
 
       <!-- Action Buttons -->
       <div class="flex flex-wrap items-center justify-end gap-2.5">
@@ -794,6 +810,8 @@
         <button type="button" id="aiChatSendBtn" data-i18n="btnSendChat" onclick="sendAiChatMessage()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 rounded-xl text-xs transition shadow-sm shrink-0"></button>
       </div>
     </section>
+
+        </div>
 
     <!-- 6. EXECUTIVE BRANDED FOOTER -->
     <footer class="rounded-xl border border-slate-800 bg-[#0e1424] p-4 text-center text-xs text-slate-400 shadow-sm">
