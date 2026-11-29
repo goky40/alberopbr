@@ -756,41 +756,63 @@ export async function handleV13Api(request, env, cors) {
     }
     const accessToken = String(body.access_token || "").trim();
     const refreshToken = String(body.refresh_token || "").trim();
+    const accountEmail = String(body.account_email || "").trim().toLowerCase();
     if (!accessToken) return jsonResp({ ok: false, error: "access_token is required." }, 400, cors);
 
     const encAccess = await encryptSecret(accessToken, env.TOKEN_ENCRYPTION_KEY);
     const encRefresh = refreshToken ? await encryptSecret(refreshToken, env.TOKEN_ENCRYPTION_KEY) : null;
     const connId = "GML-" + crypto.randomUUID();
+    const providerKey = accountEmail && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(accountEmail)
+      ? `google_gmail:${accountEmail}`
+      : "google_gmail";
 
     await env.RSI_DB.prepare(
       `INSERT INTO customer_oauth_connections (connection_id, user_id, provider, granted_scope, encrypted_access_token, encrypted_refresh_token, token_expires_at, status, created_at, updated_at)
-       VALUES (?, ?, 'google_gmail', ?, ?, ?, ?, 'ACTIVE', ?, ?)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
        ON CONFLICT(user_id, provider) DO UPDATE SET granted_scope = excluded.granted_scope, encrypted_access_token = excluded.encrypted_access_token, encrypted_refresh_token = COALESCE(excluded.encrypted_refresh_token, customer_oauth_connections.encrypted_refresh_token), status = 'ACTIVE', updated_at = excluded.updated_at`
-    ).bind(connId, user.user_id, "https://www.googleapis.com/auth/gmail.readonly", encAccess, encRefresh, body.expires_at || null, nowIso, nowIso).run();
+    ).bind(connId, user.user_id, providerKey, "https://www.googleapis.com/auth/gmail.readonly", encAccess, encRefresh, body.expires_at || null, nowIso, nowIso).run();
 
-    return jsonResp({ ok: true, connected: true, granted_scope: "https://www.googleapis.com/auth/gmail.readonly" }, 200, cors);
+    return jsonResp({ ok: true, connected: true, account_email: accountEmail || null, provider: providerKey, granted_scope: "https://www.googleapis.com/auth/gmail.readonly" }, 200, cors);
   }
 
   if (path === "/api/oauth/gmail/status" && method === "GET") {
     const { user, errorResp } = await requireCustomerAuth(request, env, cors);
     if (errorResp) return errorResp;
-    const conn = await env.RSI_DB.prepare(
-      "SELECT connection_id, granted_scope, status, updated_at FROM customer_oauth_connections WHERE user_id = ? AND provider = 'google_gmail'"
-    ).bind(user.user_id).first();
+    const rawConns = (await env.RSI_DB.prepare(
+      "SELECT connection_id, provider, granted_scope, status, updated_at FROM customer_oauth_connections WHERE user_id = ? AND (provider = 'google_gmail' OR provider LIKE 'google_gmail:%') AND status = 'ACTIVE' ORDER BY updated_at DESC"
+    ).bind(user.user_id).all()).results || [];
+    const connections = rawConns.map(c => ({
+      connection_id: c.connection_id,
+      provider: c.provider,
+      email: String(c.provider || "").startsWith("google_gmail:") ? String(c.provider).slice("google_gmail:".length) : (user.google_email || user.verified_email || null),
+      granted_scope: c.granted_scope,
+      status: c.status,
+      updated_at: c.updated_at
+    }));
+    const conn = connections[0] || null;
     const msgs = (await env.RSI_DB.prepare(
       "SELECT message_row_id, gmail_message_id, gmail_thread_id, case_id, ticket_number, match_state, ai_classification, ai_summary_ar, sanitized_subject, reply_approved, received_at FROM gmail_monitored_messages WHERE user_id = ? ORDER BY created_at DESC LIMIT 100"
     ).bind(user.user_id).all()).results || [];
     const tickets = (await env.RSI_DB.prepare(
       "SELECT ticket_id, case_id, ticket_number, status, source, discovered_at FROM case_tickets WHERE user_id = ? ORDER BY discovered_at DESC LIMIT 100"
     ).bind(user.user_id).all()).results || [];
-    return jsonResp({ ok: true, connected: !!(conn && conn.status === "ACTIVE"), connection: conn || null, messages: msgs, tickets }, 200, cors);
+    return jsonResp({ ok: true, connected: connections.length > 0, connection: conn, connections, messages: msgs, tickets }, 200, cors);
   }
 
-  if (path === "/api/oauth/gmail/revoke" && method === "POST") {
+  if ((path === "/api/oauth/gmail/revoke" && method === "POST") || (path === "/api/oauth/gmail/disconnect" && method === "DELETE")) {
     const { user, errorResp } = await requireCustomerAuth(request, env, cors);
     if (errorResp) return errorResp;
-    await env.RSI_DB.prepare("DELETE FROM customer_oauth_connections WHERE user_id = ? AND provider = 'google_gmail'").bind(user.user_id).run();
-    return jsonResp({ ok: true, connected: false }, 200, cors);
+    const body = method === "POST" ? await request.json().catch(() => ({})) : {};
+    const connId = String(url.searchParams.get("connection_id") || body.connection_id || "").trim();
+    const emailParam = String(url.searchParams.get("email") || body.email || "").trim().toLowerCase();
+    if (connId) {
+      await env.RSI_DB.prepare("DELETE FROM customer_oauth_connections WHERE connection_id = ? AND user_id = ?").bind(connId, user.user_id).run();
+    } else if (emailParam) {
+      await env.RSI_DB.prepare("DELETE FROM customer_oauth_connections WHERE provider = ? AND user_id = ?").bind(`google_gmail:${emailParam}`, user.user_id).run();
+    } else {
+      await env.RSI_DB.prepare("DELETE FROM customer_oauth_connections WHERE (provider = 'google_gmail' OR provider LIKE 'google_gmail:%') AND user_id = ?").bind(user.user_id).run();
+    }
+    return jsonResp({ ok: true, connected: false, disconnected: true }, 200, cors);
   }
 
   if (path === "/api/cases/tickets" && method === "POST") {
@@ -815,7 +837,7 @@ export async function handleV13Api(request, env, cors) {
     const { user, errorResp } = await requireCustomerAuth(request, env, cors);
     if (errorResp) return errorResp;
     const conn = await env.RSI_DB.prepare(
-      "SELECT * FROM customer_oauth_connections WHERE user_id = ? AND provider = 'google_gmail' AND status = 'ACTIVE'"
+      "SELECT * FROM customer_oauth_connections WHERE user_id = ? AND (provider = 'google_gmail' OR provider LIKE 'google_gmail:%') AND status = 'ACTIVE' ORDER BY updated_at DESC LIMIT 1"
     ).bind(user.user_id).first();
     if (!conn) return jsonResp({ ok: false, error: "Gmail read-only connection not active.", code: "GMAIL_NOT_CONNECTED" }, 400, cors);
 
