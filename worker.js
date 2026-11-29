@@ -215,7 +215,7 @@ export default {
       }
 
       const langInstructionMap = {
-        ar: "UserLanguage=ar (رد باللهجة المصرية العامية البسيطة والواضحة جداً والمباشرة بحروف عربية نقية 100%. ممنوع تماماً استخدام أي حروف أجنبية أو تايلاندية أو رموز لغات أخرى نهائياً زي 'สร้าง' أو 'สร้างت'. استخدم كلام مصري طبيعي: 'إمتى عملت الحساب؟ أنشأت الحساب، فتحت الحساب'، ورتب كلامك في نقط سهلة 1 و 2 و 3).",
+        ar: "UserLanguage=ar (رد باللهجة المصرية العامية البسيطة والواضحة جداً بحروف عربية نقية 100% ومصطلحات إنجليزية تقنية فقط عند اللزوم. ممنوع تماماً خلط أي حروف صينية أو يابانية أو كورية أو تايلاندية أو يونانية أو روسية مثل '提供' أو 'สร้าง' أو 'δύο'. استخدم كلام مصري طبيعي: 'يديك، يبعتلك، عملت، خطوتين'، ورتب كلامك في نقط سهلة 1 و 2 و 3).",
         en: "UserLanguage=en (Reply 100% in simple, clear, direct English with numbered steps. Do NOT output any Arabic words).",
         tl: "UserLanguage=tl (Sumagot nang 100% sa natural at madaling maintindihan na Filipino / Tagalog. Huwag gumamit ng Arabic).",
         id: "UserLanguage=id (Jawab 100% dalam Bahasa Indonesia yang jelas, santai, dan mudah dipahami. Jangan gunakan bahasa Arab)."
@@ -224,7 +224,7 @@ export default {
       const systemPrompt = `${RSI_V040_SYSTEM_CORE}\n\n${langDirective}`;
 
       const normalizedMsg = `${lang}|${userRole}|${issueType}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
-      const kvKey = `alber_v36:${await sha256Hex(normalizedMsg)}`;
+      const kvKey = `alber_v37:${await sha256Hex(normalizedMsg)}`;
 
       function sanitizeReplyText(txt, targetLang) {
         if (!txt) return "";
@@ -233,6 +233,12 @@ export default {
           clean = clean.replace(/สร้างت/g, "عملت");
           clean = clean.replace(/สร้าง/g, "أنشأت");
           clean = clean.replace(/[\u0E00-\u0E7F]+/g, "عملت");
+          // Fix Llama FP8 multilingual token leaks (e.g., CJK "提供", Greek "δύο", Cyrillic, Hiragana/Katakana)
+          clean = clean.replace(/[يتن]\s*[\u4E00-\u9FFF]+\s*لك/g, "يقدملك");
+          clean = clean.replace(/[\u4E00-\u9FFF]+/g, " ");
+          clean = clean.replace(/δύο/gi, "2");
+          clean = clean.replace(/[\u0370-\u03FF\u0400-\u052F\u2E80-\u33FF\uA000-\uD7AF\uF900-\uFAFF]+/g, "");
+          clean = clean.replace(/[ \t]{2,}/g, " ");
         }
         // Hard ToS Guardrail: Never allow a Support Ticket draft mentioning buying/selling/trading accounts
         const ticketHeaderRe = /(#{2,3}\s*3\.[^\n]*(?:دعم|روبلوكس|Support|Ticket|رسالة)[^\n]*\n)([\s\S]*)$/i;
