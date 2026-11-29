@@ -561,8 +561,8 @@ export async function handleV13Api(request, env, cors) {
           ).bind(
             em.id || ("EM-" + crypto.randomUUID()), caseId, user.user_id, String(em.address).trim(),
             JSON.stringify(em.roles || ["UNKNOWN"]),
-            em.verified === true ? "VERIFIED" : (em.verified === false ? "UNVERIFIED" : "UNKNOWN"),
-            em.disabled === true ? "DISABLED" : (em.disabled === false ? "ACTIVE" : "UNKNOWN"),
+            (em.verification_status === true || em.verification_status === "VERIFIED" || em.verified === true) ? "VERIFIED" : ((em.verification_status === false || em.verification_status === "UNVERIFIED" || em.verified === false) ? "UNVERIFIED" : "UNKNOWN"),
+            (em.is_disabled === true || em.disabled_status === "DISABLED" || em.disabled === true) ? "DISABLED" : ((em.is_disabled === false || em.disabled_status === "ACTIVE" || em.disabled === false) ? "ACTIVE" : "UNKNOWN"),
             em.control_status || "UNKNOWN", em.portal_outcome || "NOT_TESTED",
             JSON.stringify(em.source ? [em.source] : []), em.added_utc || null, em.updated_utc || null, nowIso
           ).run();

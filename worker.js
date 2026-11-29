@@ -279,7 +279,7 @@ export default {
 
       const userRole = String(body.role || "").trim().slice(0, 80);
       const issueType = String(body.issueType || "general").trim().slice(0, 80);
-      const contextSummary = String(body.contextSummary || "").trim().slice(0, 3600);
+      const contextSummary = String(body.contextSummary || "").trim().slice(0, 9000);
       const userMessage = String(body.message || "").trim().slice(0, 1200);
       const targetUsername = extractTargetUsername(body, contextSummary);
 
@@ -327,8 +327,9 @@ export default {
         ? `[CLOUD_ACCOUNT_INTEL]: username=@${accountIntel.username} | total_lookups=${accountIntel.total_lookups} | unique_buyers_checked=${accountIntel.unique_buyers_checked} | pre_purchase_checks=${accountIntel.pre_purchase_checks} | reported_issues=${accountIntel.reported_issues} | stolen_or_pulled_reports=${accountIntel.stolen_or_pulled_reports} | data_verified_pullbacks=${accountIntel.data_verified_pullbacks} | age_change_flagged=${accountIntel.age_change_flagged} | gov_id_flagged=${accountIntel.gov_id_flagged}`
         : "";
 
-      const normalizedMsg = `${lang}|${targetUsername}|${userRole}|${issueType}|${accountIntel?.unique_buyers_checked || 0}|${accountIntel?.data_verified_pullbacks || 0}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
-      const kvKey = `alber_v38:${await sha256Hex(normalizedMsg)}`;
+      const ctxDigest = await sha256Hex(contextSummary);
+      const normalizedMsg = `${lang}|${targetUsername}|${userRole}|${issueType}|${accountIntel?.unique_buyers_checked || 0}|${accountIntel?.data_verified_pullbacks || 0}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${ctxDigest}`;
+      const kvKey = `alber_v39:${await sha256Hex(normalizedMsg)}`;
 
       function sanitizeReplyText(txt, targetLang) {
         if (!txt) return "";
