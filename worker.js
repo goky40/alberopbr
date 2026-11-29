@@ -1,3 +1,5 @@
+import { handleV13Api } from "./worker_api_v13.js";
+
 const RSI_V040_SYSTEM_CORE = `You are "Alber Opbr × RSI v0.4.0", the unified Roblox Forensic & Account Recovery AI Assistant created by Alber Opbr (Mahmoud).
 
 === CRITICAL LANGUAGE & TONE RULE ===
@@ -87,8 +89,8 @@ export default {
 
     const corsHeaders = {
       "Access-Control-Allow-Origin": origin === allowedOrigin ? allowedOrigin : "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Token",
       "Vary": "Origin",
     };
 
@@ -97,6 +99,13 @@ export default {
     }
 
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/api/")) {
+      const apiOriginOk = !origin || origin === allowedOrigin || origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:");
+      if (!apiOriginOk) {
+        return new Response(JSON.stringify({ ok: false, error: "Origin forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      return handleV13Api(request, env, corsHeaders);
+    }
     // If a visitor opens the worker in a browser directly (not fetch API/JSON netinfo), redirect to the official app
     const secFetchDest = request.headers.get("Sec-Fetch-Dest") || "";
     const acceptHeader = request.headers.get("Accept") || "";

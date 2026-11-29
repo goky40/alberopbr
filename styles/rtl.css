@@ -1,0 +1,26 @@
+[dir="rtl"] .rsi-directional-flip {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .rsi-sidebar {
+  border-inline-end: 1px solid var(--rsi-border);
+}
+
+[dir="ltr"] .rsi-sidebar {
+  border-inline-end: 1px solid var(--rsi-border);
+}
+
+[dir="rtl"] .rsi-table,
+[dir="ltr"] .rsi-table {
+  text-align: start;
+}
+
+[dir="rtl"] input[type="email"],
+[dir="rtl"] .mono-val,
+[dir="rtl"] .rsi-mono {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}

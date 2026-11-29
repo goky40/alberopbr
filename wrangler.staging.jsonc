@@ -1,0 +1,24 @@
+{
+  "name": "alberopbr-staging",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-19",
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ALBER_CACHE",
+      "id": "77c4d88e3ebf42909a38ebfd1180722c"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "RSI_DB",
+      "database_name": "alberopbr-rsi-staging",
+      "database_id": "46baee53-941a-4be0-ac35-c313dc3d5483",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "preview_urls": false,
+  "workers_dev": true
+}

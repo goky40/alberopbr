@@ -1,0 +1,76 @@
+.rsi-gateway-card {
+  background-color: var(--rsi-surface);
+  border: 1px solid rgba(6, 182, 212, 0.32);
+  border-radius: var(--rsi-radius-xl);
+  padding: var(--rsi-space-5);
+  box-shadow: var(--rsi-shadow-card);
+  animation: rsiFadeSlide var(--rsi-duration-normal) var(--rsi-ease-standard);
+}
+
+.rsi-stepper-track {
+  height: 0.4rem;
+  width: 100%;
+  background-color: var(--rsi-surface-muted);
+  border-radius: var(--rsi-radius-pill);
+  overflow: hidden;
+  border: 1px solid var(--rsi-border-subtle);
+}
+
+.rsi-stepper-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--rsi-primary), var(--rsi-primary-hover));
+  border-radius: var(--rsi-radius-pill);
+  transition: width var(--rsi-duration-normal) var(--rsi-ease-standard);
+}
+
+.rsi-choice-card {
+  width: 100%;
+  text-align: start;
+  padding: var(--rsi-space-3) var(--rsi-space-4);
+  border-radius: var(--rsi-radius-md);
+  border: 1px solid var(--rsi-border);
+  background-color: var(--rsi-surface-muted);
+  cursor: pointer;
+  transition: border-color var(--rsi-duration-fast) var(--rsi-ease-standard),
+    background-color var(--rsi-duration-fast) var(--rsi-ease-standard),
+    transform var(--rsi-duration-fast) var(--rsi-ease-standard);
+}
+
+.rsi-choice-card:hover {
+  border-color: var(--rsi-primary);
+  transform: translateY(-1px);
+}
+
+.rsi-choice-card--selected,
+.rsi-choice-card[data-selected="true"] {
+  border-color: var(--rsi-primary-hover);
+  background-color: rgba(6, 182, 212, 0.14);
+  box-shadow: 0 0 0 1px var(--rsi-primary-hover);
+}
+
+.rsi-dropzone {
+  border: 2px dashed rgba(6, 182, 212, 0.42);
+  border-radius: var(--rsi-radius-lg);
+  padding: var(--rsi-space-4);
+  background-color: rgba(7, 10, 19, 0.72);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--rsi-duration-fast) var(--rsi-ease-standard),
+    background-color var(--rsi-duration-fast) var(--rsi-ease-standard);
+}
+
+.rsi-dropzone:hover {
+  border-color: var(--rsi-primary-hover);
+  background-color: rgba(6, 182, 212, 0.08);
+}
+
+@keyframes rsiFadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

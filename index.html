@@ -55,6 +55,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/rsi.min.css?v=1.1.0" />
   <style>
     h1 { font-size: 1.5rem; line-height: 2rem; font-weight: 800; }
     h2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 700; }
@@ -132,12 +133,14 @@
     .ai-md-body h3:first-child, .ai-md-body h2:first-child { margin-top: 0; }
     .ai-md-body strong { color: #f8fafc; font-weight: 800; }
     .ai-md-body code { background: rgba(15, 23, 42, 0.9); border: 1px solid #334155; padding: 0.1rem 0.35rem; border-radius: 0.35rem; font-family: 'JetBrains Mono', monospace; color: #67e8f9; direction: ltr; unicode-bidi: embed; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
   </style>
+
 </head>
-<body class="min-h-screen bg-[#080c15] text-slate-100 p-3 sm:p-5 pb-20">
+<body class="min-h-screen bg-[#060911] text-slate-100 p-3 sm:p-5 pb-16 overflow-x-hidden">
   <div id="killScreen" class="hidden max-w-xl mx-auto mt-20 bg-rose-950/40 border border-rose-500/50 rounded-2xl p-8 text-center text-rose-300 font-bold text-base"></div>
 
-  <div id="appContent" class="max-w-7xl mx-auto space-y-4">
+  <div id="appContent" class="rsi-app-shell max-w-7xl mx-auto space-y-4">
 
     <!-- 1. EXECUTIVE BRANDED NAVBAR & HEADER -->
     <header class="rounded-2xl border border-slate-800 bg-[#0e1424] p-4 sm:p-5 shadow-sm">
@@ -162,6 +165,7 @@
 
         <!-- Language Picker & Social Links -->
         <div class="flex flex-wrap items-center justify-end gap-2.5 w-full md:w-auto">
+          <button type="button" onclick="uiToggleMobileSidebar()" data-i18n="mobileCasesBtn" class="lg:hidden bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 px-3 py-1.5 rounded-xl text-xs font-bold transition">☰ القضايا</button>
           <!-- Language Selector -->
           <div class="flex items-center gap-1.5 bg-[#070a13] border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-sm">
             <span class="text-xs text-slate-400">🌐</span>
@@ -184,7 +188,108 @@
       </div>
     </header>
 
-    <!-- 3. STEP 2: HARDWARE, NETWORK & SAVED SESSIONS BOARD -->
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="rsiSidebarBackdrop" onclick="uiToggleMobileSidebar()" class="hidden fixed inset-0 bg-black/70 z-40 lg:hidden"></div>
+
+    <!-- SAAS 2-COLUMN WORKSPACE SHELL -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT/START SIDEBAR: MULTI-CASE SWITCHER & WORKSPACE CONTROLS -->
+      <aside id="rsiSidebar" class="rsi-sidebar hidden lg:block lg:col-span-3 bg-[#0e1424] border border-slate-800 rounded-2xl p-3.5 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+          <span data-i18n="sideWorkspaceTitle" class="text-xs font-bold text-white">🗂️ القضايا ومساحة العمل</span>
+          <span id="rsiSidebarWorkspaceId" class="text-[10px] font-mono bg-slate-800 text-cyan-300 px-2 py-0.5 rounded border border-slate-700">INIT</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="uiCreateNewCase()" data-i18n="sideNewCase" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-1.5 px-2 rounded-xl text-[11px] transition">+ قضية جديدة</button>
+          <button type="button" onclick="uiImportCaseJson()" data-i18n="sideImportJson" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold py-1.5 px-2 rounded-xl text-[11px] transition">📥 استيراد JSON</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <input type="text" id="rsiCaseSearchInput" data-i18n-placeholder="sideSearchPh" placeholder="ابحث باسم الحساب أو ID..." class="w-full bg-[#070a13] border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-white outline-none" />
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="rsiCaseFilterObj" class="bg-[#070a13] border border-slate-700/80 rounded-lg px-2 py-1 text-[10px] text-slate-200 outline-none">
+              <option value="ALL" data-i18n="filterAllObjs">كل المسارات</option>
+              <option value="1">1. Support</option>
+              <option value="2">2. Pre-Purchase</option>
+              <option value="3">3. Owner Audit</option>
+              <option value="4">4. Current Holder</option>
+              <option value="5">5. Access Lost</option>
+              <option value="6">6. General Review</option>
+            </select>
+            <select id="rsiCaseFilterStatus" class="bg-[#070a13] border border-slate-700/80 rounded-lg px-2 py-1 text-[10px] text-slate-200 outline-none">
+              <option value="ALL" data-i18n="filterAllStatus">كل الحالات</option>
+              <option value="OPEN" data-i18n="filterOpenStatus">نشطة / مفتوحة</option>
+              <option value="ARCHIVED" data-i18n="filterArchStatus">مؤرشفة</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="rsiAuthSyncSlot"></div>
+        <div id="rsiSidebarCaseList" class="rsi-case-list space-y-2 max-h-[52vh] overflow-y-auto pe-0.5"></div>
+
+        <div class="pt-2.5 border-t border-slate-800 grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="deleteRsiCookies()" data-i18n="sideDeleteCookies" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-1.5 px-2 rounded-lg text-[10px] font-semibold">🍪 حذف الكوكيز</button>
+          <button type="button" onclick="deleteAllRsiData()" data-i18n="sideDeleteAllData" class="bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/40 py-1.5 px-2 rounded-lg text-[10px] font-semibold">🗑️ مسح كل البيانات</button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT VIEWPORT -->
+      <main id="rsiMainViewport" class="lg:col-span-9 space-y-4 min-w-0">
+
+        <!-- Persistent 7-Point Case Orientation Bar -->
+        <div id="rsiContextBar" class="rsi-context-bar bg-[#0e1424] border border-slate-800 rounded-2xl px-4 py-3 shadow-sm"></div>
+
+        <!-- VIEW 1: SINGLE GATEWAY (Shown strictly step-by-step on entry) -->
+        <section id="rsiGatewayView" class="space-y-4"></section>
+
+        <!-- VIEW 2: OBJECTIVE-SPECIFIC CASE DASHBOARD & RSI ANALYSIS HUB -->
+        <section id="rsiDashboardView" class="hidden space-y-4"></section>
+
+        <!-- Tab 6 AI Assistant Pane (Revealed only inside Dashboard AI tab) -->
+        <!-- TAB 6: P-AICHAT (AI CHATBOT) -->
+    <section id="p-aichat" class="pane-box hidden bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-sm">🤖</span>
+          <div>
+            <h2 data-i18n="chatHeaderTitle" class="text-sm sm:text-base font-bold text-white"></h2>
+            <p data-i18n="chatHeaderSub" class="text-xs text-slate-400"></p>
+          </div>
+        </div>
+        <span id="aiWorkerBadge" data-i18n="badgeAiOnline" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"></span>
+      </div>
+
+      <!-- Strict AI Gate Lock (Requires Q1 + Q2 + Valid @username) -->
+      <div id="aiChatGateLock" class="rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 space-y-2.5 text-xs">
+        <div data-i18n="aiGateLockTitle" class="font-bold text-amber-300">🔒 شات الذكاء الاصطناعي مقفول حتى إكمال الخطوات وكتابة اسم الحساب</div>
+        <p data-i18n="aiGateLockSub" class="text-slate-300 leading-relaxed">لازم تحدد حالة ملف الداتا + هدفك من النظام + تكتب اسم الحساب (@username) عشان الشات يفتح ويتكاش في السحابة.</p>
+        <ul id="aiChatGateChecklist" class="space-y-1 text-[11px] text-slate-200"></ul>
+        <button type="button" onclick="goToJourneySteps()" data-i18n="btnGoCompleteSteps" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm">🧭 إكمال الخطوات وكتابة اسم الحساب</button>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+        <button type="button" data-i18n="qBtn1" onclick="setQuickChatPrompt(this.textContent)" class="ai-q-btn bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
+        <button type="button" data-i18n="qBtn2" onclick="setQuickChatPrompt(this.textContent)" class="ai-q-btn bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
+        <button type="button" data-i18n="qBtn3" onclick="setQuickChatPrompt(this.textContent)" class="ai-q-btn bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
+        <button type="button" data-i18n="qBtn4" onclick="setQuickChatPrompt(this.textContent)" class="ai-q-btn bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
+      </div>
+
+      <div id="aiChatMessages" class="h-96 overflow-y-auto bg-[#070a13] border border-slate-800 rounded-xl p-4 space-y-3 text-xs leading-relaxed"></div>
+      <div id="aiPreSendNotice" class="rsi-pre-send-box space-y-1.5"><div class="font-bold text-cyan-300" id="aiPreSendTitle"></div><div class="text-slate-300 text-[11px]" id="aiPreSendBody"></div></div>
+
+      <div class="flex gap-2">
+        <textarea id="aiChatInput" data-i18n-placeholder="chatInputPlaceholder" class="flex-1 bg-[#070a13] border border-slate-700/80 focus:border-cyan-500 rounded-xl p-3 text-xs text-white outline-none resize-none h-14" rows="2"></textarea>
+        <button type="button" id="aiChatSendBtn" data-i18n="btnSendChat" onclick="sendAiChatMessage()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 rounded-xl text-xs transition shadow-sm shrink-0"></button>
+      </div>
+    </section>
+
+        </div>
+
+        <!-- Hidden Compatibility Container preserving legacy IDs & parsers without cluttering UI -->
+        <div id="rsiLegacyCompatBridge" class="hidden">
+          <!-- 3. STEP 2: HARDWARE, NETWORK & SAVED SESSIONS BOARD -->
     <section id="savedCasesBar" class="bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
       <!-- Session Switcher Header -->
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
@@ -775,43 +880,11 @@
       <div id="inventoryBox" class="mt-4"></div>
     </section>
 
-    <!-- TAB 6: P-AICHAT (AI CHATBOT) -->
-    <section id="p-aichat" class="pane-box hidden bg-[#0e1424] border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2.5">
-          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400 text-sm">🤖</span>
-          <div>
-            <h2 data-i18n="chatHeaderTitle" class="text-sm sm:text-base font-bold text-white"></h2>
-            <p data-i18n="chatHeaderSub" class="text-xs text-slate-400"></p>
-          </div>
+    
         </div>
-        <span id="aiWorkerBadge" data-i18n="badgeAiOnline" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"></span>
-      </div>
 
-      <!-- Strict AI Gate Lock (Requires Q1 + Q2 + Valid @username) -->
-      <div id="aiChatGateLock" class="rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 space-y-2.5 text-xs">
-        <div data-i18n="aiGateLockTitle" class="font-bold text-amber-300">🔒 شات الذكاء الاصطناعي مقفول حتى إكمال الخطوات وكتابة اسم الحساب</div>
-        <p data-i18n="aiGateLockSub" class="text-slate-300 leading-relaxed">لازم تحدد حالة ملف الداتا + هدفك من النظام + تكتب اسم الحساب (@username) عشان الشات يفتح ويتكاش في السحابة.</p>
-        <ul id="aiChatGateChecklist" class="space-y-1 text-[11px] text-slate-200"></ul>
-        <button type="button" onclick="goToJourneySteps()" data-i18n="btnGoCompleteSteps" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm">🧭 إكمال الخطوات وكتابة اسم الحساب</button>
-      </div>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-        <button type="button" data-i18n="qBtn1" onclick="setQuickChatPrompt(this.textContent)" class="ai-q-btn bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
-        <button type="button" data-i18n="qBtn2" onclick="setQuickChatPrompt(this.textContent)" class="ai-q-btn bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
-        <button type="button" data-i18n="qBtn3" onclick="setQuickChatPrompt(this.textContent)" class="ai-q-btn bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
-        <button type="button" data-i18n="qBtn4" onclick="setQuickChatPrompt(this.textContent)" class="ai-q-btn bg-[#070a13] hover:bg-slate-800 text-slate-300 border border-slate-800 p-2.5 rounded-xl font-medium transition text-start"></button>
-      </div>
-
-      <div id="aiChatMessages" class="h-96 overflow-y-auto bg-[#070a13] border border-slate-800 rounded-xl p-4 space-y-3 text-xs leading-relaxed"></div>
-
-      <div class="flex gap-2">
-        <textarea id="aiChatInput" data-i18n-placeholder="chatInputPlaceholder" class="flex-1 bg-[#070a13] border border-slate-700/80 focus:border-cyan-500 rounded-xl p-3 text-xs text-white outline-none resize-none h-14" rows="2"></textarea>
-        <button type="button" id="aiChatSendBtn" data-i18n="btnSendChat" onclick="sendAiChatMessage()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-6 rounded-xl text-xs transition shadow-sm shrink-0"></button>
-      </div>
-    </section>
-
-        </div>
+      </main>
+    </div>
 
     <!-- 6. EXECUTIVE BRANDED FOOTER -->
     <footer class="rounded-xl border border-slate-800 bg-[#0e1424] p-4 text-center text-xs text-slate-400 shadow-sm">
@@ -831,7 +904,19 @@
 
   </div>
 
-  <script src="core.min.js?v=3.7.0"></script>
+  <!-- Evidence Provenance Inspector Modal -->
+  <div id="rsiOperatorModal" class="hidden rsi-modal-backdrop fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"><div class="rsi-modal bg-[#0e1424] border border-cyan-500/40 rounded-2xl max-w-4xl w-full p-5 space-y-3 shadow-2xl"><div class="flex items-center justify-between border-b border-slate-800 pb-2.5"><h3 data-i18n="opModalTitle" class="text-sm font-bold text-white">لوحة الإدارة وسجل الحسابات</h3><button type="button" onclick="uiCloseOperatorDashboard()" data-i18n="btnCloseModal" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">إغلاق ✕</button></div><div id="rsiOperatorBody" class="space-y-3 text-xs text-slate-200"></div></div></div>
+  <div id="rsiProvenanceModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-[#0e1424] border border-cyan-500/40 rounded-2xl max-w-lg w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 data-i18n="provModalTitle" class="text-sm font-bold text-white">🔍 مصدر الدليل الأصلي (Provenance)</h3>
+        <button type="button" onclick="uiCloseProvenance()" data-i18n="btnCloseModal" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">إغلاق ✕</button>
+      </div>
+      <div id="rsiProvenanceBody" class="space-y-2 text-xs text-slate-200"></div>
+    </div>
+  </div>
+
+  <script src="core.min.js?v=4.0.0"></script>
   <script>
     (function () {
       const URL_W = "https://alberopbr.goky40.workers.dev";
@@ -850,42 +935,35 @@
         return ar;
       }
 
+      function activeCase() {
+        return typeof window.getActiveRsiCase === "function" ? window.getActiveRsiCase() : null;
+      }
+
       function extractTargetUsernameClient() {
-        const inp = (document.getElementById("rsiTargetUsername")?.value || "").replace(/^@+/, "").trim();
-        if (/^[A-Za-z0-9_]{3,32}$/.test(inp)) return inp;
-        const c = typeof window.getActiveRsiCase === "function" ? window.getActiveRsiCase() : null;
+        const c = activeCase();
         const cUser = String(c?.account?.username || "").replace(/^@+/, "").trim();
         if (/^[A-Za-z0-9_]{3,32}$/.test(cUser)) return cUser;
-        const man = (document.getElementById("manualUrl")?.value || "").trim();
-        if (man) {
-          const cleanM = man.replace(/^@+/, "").split(/[/?#&]/)[0].trim();
-          if (/^[A-Za-z0-9_]{3,32}$/.test(cleanM)) return cleanM;
-        }
+        const inp = (document.getElementById("gwUsernameInput")?.value || document.getElementById("rsiTargetUsername")?.value || "").replace(/^@+/, "").trim();
+        if (/^[A-Za-z0-9_]{3,32}$/.test(inp)) return inp;
         return "";
       }
 
       window.getAiGateStatus = function () {
-        const c = typeof window.getActiveRsiCase === "function" ? window.getActiveRsiCase() : null;
-        const hasQ1 = !!(c && c.data_file_status);
+        const c = activeCase();
+        const hasQ1 = !!(c && c.data_file_status && c.data_file_status !== "NOT_PROVIDED");
         const hasQ2 = !!(c && c.user_objective);
         const username = extractTargetUsernameClient();
         const hasValidUsername = /^[A-Za-z0-9_]{3,32}$/.test(username);
-        return {
-          unlocked: hasQ1 && hasQ2 && hasValidUsername,
-          hasQ1,
-          hasQ2,
-          hasValidUsername,
-          username
-        };
+        return { unlocked: hasQ1 && hasQ2 && hasValidUsername, hasQ1, hasQ2, hasValidUsername, username };
       };
 
       window.goToJourneySteps = function () {
-        const card = document.getElementById("rsiUserJourneyCard");
-        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-        const gate = window.getAiGateStatus();
-        if (!gate.hasValidUsername) {
-          const uEl = document.getElementById("rsiTargetUsername");
-          if (uEl) setTimeout(() => uEl.focus(), 350);
+        if (window.RsiWorkspaceUI) {
+          const st = window.RsiWorkspaceUI.getState();
+          st.viewMode = "GATEWAY";
+          const g = window.getAiGateStatus();
+          st.gatewayStep = !g.hasQ1 ? 1 : (!g.hasQ2 ? 2 : 3);
+          window.RsiWorkspaceUI.renderAll();
         }
       };
 
@@ -896,132 +974,45 @@
         const input = document.getElementById("aiChatInput");
         const btn = document.getElementById("aiChatSendBtn");
         const qBtns = document.querySelectorAll(".ai-q-btn");
-        const topAnalyzeBtn = document.getElementById("btnAnalyzeWithAi");
 
         if (lockEl) {
           if (gate.unlocked) lockEl.classList.add("hidden");
           else lockEl.classList.remove("hidden");
         }
-
         if (listEl) {
           const ok = "✅";
           const no = "❌";
           listEl.innerHTML = [
-            `<li>${gate.hasQ1 ? ok : no} ${tLoc("1. اختيار حالة ملف الداتا (هل معك ZIP أو لا؟)", "1. Select data file availability (Q1)", "1. Piliin ang status ng data file (Q1)", "1. Pilih ketersediaan file data (Q1)")}</li>`,
-            `<li>${gate.hasQ2 ? ok : no} ${tLoc("2. اختيار هدف القضية (فحص شراء / استرجاع / تأمين)", "2. Select case objective (Q2)", "2. Piliin ang layunin ng kaso (Q2)", "2. Pilih tujuan kasus (Q2)")}</li>`,
-            `<li>${gate.hasValidUsername ? ok : no} ${tLoc("3. كتابة اسم حساب روبلوكس الصحيح (@username بدون مسافات)", "3. Enter valid Roblox @username (3-32 chars)", "3. Ilagay ang tamang Roblox @username", "3. Masukkan @username Roblox yang valid")}</li>`
+            `<li>${gate.hasQ1 ? ok : no} ${tLoc("1. اختيار حالة ملف الداتا", "1. Data file availability", "1. File status", "1. Status file")}</li>`,
+            `<li>${gate.hasQ2 ? ok : no} ${tLoc("2. اختيار هدف القضية", "2. Case objective", "2. Layunin", "2. Tujuan")}</li>`,
+            `<li>${gate.hasValidUsername ? ok : no} ${tLoc("3. كتابة اسم الحساب (@username)", "3. Valid Roblox @username", "3. Roblox @username", "3. Username Roblox")}</li>`
           ].join("");
         }
-
-        if (input) {
-          input.disabled = !gate.unlocked;
-          if (!gate.unlocked) input.classList.add("opacity-50", "cursor-not-allowed");
-          else input.classList.remove("opacity-50", "cursor-not-allowed");
-        }
-        if (btn) {
-          btn.disabled = !gate.unlocked;
-          if (!gate.unlocked) btn.classList.add("opacity-40", "cursor-not-allowed");
-          else btn.classList.remove("opacity-40", "cursor-not-allowed");
-        }
-        qBtns.forEach((b) => {
-          b.disabled = !gate.unlocked;
-          if (!gate.unlocked) b.classList.add("opacity-40", "cursor-not-allowed");
-          else b.classList.remove("opacity-40", "cursor-not-allowed");
-        });
-        if (topAnalyzeBtn) {
-          if (!gate.unlocked) topAnalyzeBtn.classList.add("opacity-75");
-          else topAnalyzeBtn.classList.remove("opacity-75");
-        }
-      };
-
-      window.renderCloudAccountIntel = function (intel) {
-        const box = document.getElementById("rsiCloudAccountIntelBox");
-        if (!box || !intel || !intel.username) return;
-        window.lastCloudIntel = intel;
-        box.classList.remove("hidden");
-        const uBadge = document.getElementById("cloudIntelUsernameBadge");
-        if (uBadge) uBadge.textContent = "@" + intel.username;
-        const buyersEl = document.getElementById("cloudIntelBuyersVal");
-        const issuesEl = document.getElementById("cloudIntelIssuesVal");
-        const pullsEl = document.getElementById("cloudIntelPullsVal");
-        const lookupsEl = document.getElementById("cloudIntelLookupsVal");
-        const tagEl = document.getElementById("cloudIntelRiskTag");
-        const notesEl = document.getElementById("cloudIntelNotesRow");
-
-        const buyersCount = intel.unique_buyers_checked || 0;
-        const preChecks = intel.pre_purchase_checks || 0;
-        if (buyersEl) buyersEl.textContent = `${buyersCount} (${preChecks}x)`;
-        if (issuesEl) issuesEl.textContent = `${intel.reported_issues || 0} (${intel.stolen_or_pulled_reports || 0} 🚨)`;
-        if (pullsEl) pullsEl.textContent = intel.has_archive_data ? `${intel.data_verified_pullbacks || 0}` : tLoc("لا توجد داتا ZIP", "No ZIP yet", "Walang ZIP", "Belum ada ZIP");
-        if (lookupsEl) lookupsEl.textContent = String(intel.total_lookups || 0);
-
-        const highRisk = buyersCount >= 2 || (intel.data_verified_pullbacks || 0) >= 2 || (intel.stolen_or_pulled_reports || 0) > 0 || intel.gov_id_flagged;
-        if (tagEl) {
-          tagEl.textContent = highRisk
-            ? tLoc("⚠️ نشاط / تداول مشبوه مرصود", "⚠️ High Activity / Risk Flagged", "⚠️ Mataas na Aktibidad / Risk", "⚠️ Aktivitas / Risiko Tinggi")
-            : tLoc("✅ سجل سحابي هادئ", "✅ Clean Cloud History", "✅ Malinis ang Cloud History", "✅ Riwayat Cloud Bersih");
-          tagEl.className = highRisk
-            ? "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40"
-            : "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-        }
-
-        if (notesEl) {
-          const notes = [];
-          if (buyersCount >= 2) notes.push(tLoc(`• اتعرض الحساب للفحص قبل الشراء على ${buyersCount} مشترين مختلفين في السحابة.`, `• Inspected pre-purchase by ${buyersCount} different buyers in Cloud.`, `• Sinuri bago bilhin ng ${buyersCount} magkakaibang buyer.`, `• Diperiksa sebelum dibeli oleh ${buyersCount} pembeli berbeda.`));
-          if (intel.has_archive_data) notes.push(tLoc(`• اتفحص له أرشيف داتا سابق وسجل ${intel.data_verified_pullbacks || 0} عملية سحب وتبديل إيميل.`, `• Previous data archive showed ${intel.data_verified_pullbacks || 0} recorded email swaps/pullbacks.`, `• Ang dating data archive ay nagpakita ng ${intel.data_verified_pullbacks || 0} pullback.`, `• Arsip data sebelumnya mencatat ${intel.data_verified_pullbacks || 0} pullback.`));
-          if (intel.age_change_flagged) notes.push(tLoc("• تم رصد تغيير عمر في سجل هذا الحساب سابقاً.", "• Age transition previously flagged on this account.", "• May naitalang pagbabago ng edad dati.", "• Perubahan usia pernah terdeteksi sebelumnya."));
-          if (intel.gov_id_flagged) notes.push(tLoc("• تم رصد توثيق بطاقة هوية حكومية (Gov ID) سابقاً في هذا الحساب.", "• Government ID verification previously flagged on this account.", "• May naitalang Gov ID verification dati.", "• Verifikasi ID Pemerintah pernah terdeteksi sebelumnya."));
-          if (notes.length) {
-            notesEl.innerHTML = notes.join("<br>");
-            notesEl.classList.remove("hidden");
-          } else {
-            notesEl.classList.add("hidden");
-          }
-        }
+        if (input) { input.disabled = !gate.unlocked; input.classList.toggle("opacity-50", !gate.unlocked); }
+        if (btn) { btn.disabled = !gate.unlocked; btn.classList.toggle("opacity-40", !gate.unlocked); }
+        qBtns.forEach((b) => { b.disabled = !gate.unlocked; b.classList.toggle("opacity-40", !gate.unlocked); });
       };
 
       window.syncCloudAccountIntel = async function (usernameOverride, extraPayload) {
         const username = String(usernameOverride || extractTargetUsernameClient() || "").replace(/^@+/, "").trim();
         if (!/^[A-Za-z0-9_]{3,32}$/.test(username)) return null;
-        const c = typeof window.getActiveRsiCase === "function" ? window.getActiveRsiCase() : null;
-        const roleVal = document.getElementById("fRole")?.value || c?.claimant_role || "";
-        const issueVal = document.getElementById("fIssue")?.value || "general";
+        const c = activeCase();
         const objVal = c?.user_objective || 0;
-        let wsId = "";
-        try {
-          const m = document.cookie.match(/(?:^|; )rsi_workspace_id=([^;]+)/);
-          if (m) wsId = decodeURIComponent(m[1]);
-        } catch (_) {}
-
+        const roleVal = c?.account?.claimant_role || "";
         const sig = `${username.toLowerCase()}|${roleVal}|${objVal}|${extraPayload ? "zip" : "ui"}`;
-        if (sig === lastTrackedSignature && !extraPayload) {
-          if (window.lastCloudIntel && window.lastCloudIntel.username?.toLowerCase() === username.toLowerCase()) {
-            window.renderCloudAccountIntel(window.lastCloudIntel);
-          }
-          return window.lastCloudIntel || null;
-        }
+        if (sig === lastTrackedSignature && !extraPayload) return window.lastCloudIntel || null;
         lastTrackedSignature = sig;
-
+        let wsId = "";
+        try { const m = document.cookie.match(/(?:^|; )rsi_workspace_id=([^;]+)/); if (m) wsId = decodeURIComponent(m[1]); } catch (_) {}
         try {
           const res = await fetch(URL_W, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "track_account",
-              username,
-              role: roleVal,
-              objective: objVal,
-              issueType: issueVal,
-              workspaceId: wsId,
-              archiveMetrics: extraPayload?.archiveMetrics || null
-            })
+            body: JSON.stringify({ action: "track_account", username, role: roleVal, objective: objVal, issueType: "general", workspaceId: wsId, archiveMetrics: extraPayload?.archiveMetrics || null })
           });
           if (res.ok) {
             const data = await res.json();
-            if (data && data.intel) {
-              window.renderCloudAccountIntel(data.intel);
-              return data.intel;
-            }
+            if (data?.intel) { window.lastCloudIntel = data.intel; return data.intel; }
           }
         } catch (_) {}
         return null;
@@ -1029,19 +1020,13 @@
 
       window.scheduleCloudAccountSync = function (username) {
         clearTimeout(cloudSyncTimer);
-        cloudSyncTimer = setTimeout(() => {
-          window.syncCloudAccountIntel(username);
-        }, 800);
+        cloudSyncTimer = setTimeout(() => window.syncCloudAccountIntel(username), 800);
       };
 
       window.sendAiChatMessage = async function () {
         const gate = window.getAiGateStatus();
         window.refreshAiChatGateUI();
-        if (!gate.unlocked) {
-          window.goToJourneySteps();
-          alert(tLoc("⚠️ لازم تختار حالة الداتا + هدف القضية + تكتب اسم الحساب (@username) الأول!", "⚠️ Complete Step 1, Step 2, and enter @username first!", "⚠️ Kumpletuhin ang mga hakbang at ilagay ang @username muna!", "⚠️ Lengkapi langkah dan isi @username terlebih dahulu!"));
-          return;
-        }
+        if (!gate.unlocked) { window.goToJourneySteps(); return; }
 
         const input = document.getElementById("aiChatInput");
         const box = document.getElementById("aiChatMessages");
@@ -1052,76 +1037,63 @@
 
         function formatSafeAiHtml(raw) {
           const esc = String(raw || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          return esc
-            .replace(/^#{2,3}\s+(.+)$/gm, "<h3>$1</h3>")
-            .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-            .replace(/`([^`]+)`/g, "<code>$1</code>");
+          return esc.replace(/^#{2,3}\s+(.+)$/gm, "<h3>$1</h3>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
         }
 
         function addM(role, text) {
           const d = document.createElement("div");
           d.className = role === "user"
-            ? "bg-cyan-500/10 border border-cyan-500/25 text-cyan-100 p-3.5 rounded-2xl max-w-[85%] ms-auto space-y-1 font-sans shadow-sm"
-            : "bg-[#070a13]/95 border border-slate-700/80 text-slate-200 p-4 rounded-2xl max-w-[95%] me-auto space-y-1.5 font-sans leading-relaxed shadow-md";
+            ? "bg-cyan-500/10 border border-cyan-500/25 text-cyan-100 p-3.5 rounded-2xl max-w-[85%] ms-auto space-y-1 shadow-sm"
+            : "bg-[#070a13]/95 border border-slate-700/80 text-slate-200 p-4 rounded-2xl max-w-[95%] me-auto space-y-1.5 leading-relaxed shadow-md";
           const bodyHtml = role === "ai" ? formatSafeAiHtml(text) : String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-          d.innerHTML = `<b class="text-[11px] block ${role === "user" ? "text-cyan-400" : "text-emerald-400"}">${role === "user" ? tLoc("أنت", "You", "Ikaw", "Kamu") : tLoc("المساعد الجنائي (Alber AI)", "Forensic Assistant (Alber AI)", "Forensic Assistant (Alber AI)", "Asisten Forensik (Alber AI)")}:</b><div class="${role === "ai" ? "ai-md-body " : ""}whitespace-pre-wrap text-xs leading-relaxed">${bodyHtml}</div>`;
+          d.innerHTML = `<b class="text-[11px] block ${role === "user" ? "text-cyan-400" : "text-emerald-400"}">${role === "user" ? tLoc("أنت", "You", "Ikaw", "Kamu") : "Alber AI"}:</b><div class="${role === "ai" ? "ai-md-body " : ""}whitespace-pre-wrap text-xs leading-relaxed">${bodyHtml}</div>`;
           box.appendChild(d);
           box.scrollTop = box.scrollHeight;
         }
 
         addM("user", msg);
+        const c = activeCase();
+        if (c) {
+          c.ai_chat_history = Array.isArray(c.ai_chat_history) ? c.ai_chat_history : [];
+          c.ai_chat_history.push({ role: "user", text: msg, ts: new Date().toISOString() });
+        }
+
         input.value = "";
         btn.disabled = true;
-        btn.classList.add("opacity-50");
-
         const loadingDiv = document.createElement("div");
         loadingDiv.className = "text-[11px] text-slate-400 italic p-2";
-        loadingDiv.textContent = tLoc("⏳ جاري تحليل بيانات الداتا ومطابقة السجلات...", "⏳ Analyzing archive and cloud records...", "⏳ Sinusuri ang data at cloud records...", "⏳ Menganalisis data dan catatan cloud...");
+        loadingDiv.textContent = tLoc("⏳ جاري التحليل...", "⏳ Analyzing...", "⏳ Sinusuri...", "⏳ Menganalisis...");
         box.appendChild(loadingDiv);
-        box.scrollTop = box.scrollHeight;
 
         try {
-          const c = typeof window.getActiveRsiCase === "function" ? window.getActiveRsiCase() : null;
-          const roleVal = document.getElementById("fRole")?.value || c?.claimant_role || "";
-          let codecVal = (document.getElementById("codecArea")?.value || "").trim();
-          if (!codecVal && window.RsiAiContextEngine && c) {
-            try {
-              const ctxObj = window.RsiAiContextEngine.buildAiContext(c);
-              codecVal = window.RsiAiContextEngine.formatPromptForChat(ctxObj);
-            } catch (_) {}
+          let ctxText = "";
+          if (window.RsiAiContextEngine && c) {
+            const ctxObj = window.RsiAiContextEngine.buildAiContext(c);
+            ctxText = window.RsiAiContextEngine.formatPromptForChat(ctxObj);
           }
-          const issueVal = document.getElementById("fIssue")?.value || "hijacked";
           const lang = curLang();
           let wsId = "";
-          try {
-            const m = document.cookie.match(/(?:^|; )rsi_workspace_id=([^;]+)/);
-            if (m) wsId = decodeURIComponent(m[1]);
-          } catch (_) {}
+          try { const m = document.cookie.match(/(?:^|; )rsi_workspace_id=([^;]+)/); if (m) wsId = decodeURIComponent(m[1]); } catch (_) {}
+          const roleMap = { 2: "buyer_pre", 4: "buyer_own", 5: "buyer_stolen" };
+          const roleVal = roleMap[c?.user_objective] || (c?.account?.claimant_role === "PURCHASER_OR_ACQUIRER" ? "buyer_pre" : "master");
 
           const res = await fetch(URL_W, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              message: msg,
-              username: gate.username,
-              workspaceId: wsId,
-              objective: c?.user_objective || 0,
-              contextSummary: codecVal.slice(0, 3600),
-              role: roleVal,
-              issueType: issueVal,
-              lang: lang
-            })
+            body: JSON.stringify({ message: msg, username: gate.username, workspaceId: wsId, objective: c?.user_objective || 0, contextSummary: ctxText.slice(0, 3600), role: roleVal, issueType: "general", lang })
           });
-
           if (!res.ok) {
             const errJson = await res.json().catch(() => ({}));
             throw new Error(errJson.error || "Server status " + res.status);
           }
-
           const data = await res.json();
           loadingDiv.remove();
-          if (data.accountIntel) window.renderCloudAccountIntel(data.accountIntel);
-          addM("ai", data.reply || tLoc("لم يتم استلام رد من المساعد.", "No reply received.", "Walang natanggap na sagot.", "Tidak ada balasan."));
+          const aiReply = data.reply || tLoc("لم يتم استلام رد.", "No reply.", "Walang sagot.", "Tidak ada balasan.");
+          addM("ai", aiReply);
+          if (c) {
+            c.ai_chat_history.push({ role: "ai", text: aiReply, ts: new Date().toISOString() });
+            if (window.RsiLocalStorage) await window.RsiLocalStorage.saveCase(c);
+          }
         } catch (e) {
           loadingDiv.remove();
           addM("ai", "⚠️ " + (e.message || e));
@@ -1132,44 +1104,24 @@
 
       window.setQuickChatPrompt = function (text, autoSend = false) {
         const gate = window.getAiGateStatus();
-        if (!gate.unlocked) {
-          window.refreshAiChatGateUI();
-          window.goToJourneySteps();
-          return;
-        }
+        if (!gate.unlocked) { window.refreshAiChatGateUI(); window.goToJourneySteps(); return; }
         const input = document.getElementById("aiChatInput");
         if (input) {
           input.value = text;
           input.focus();
-          if (autoSend && typeof window.sendAiChatMessage === "function") {
-            window.sendAiChatMessage();
-          }
+          if (autoSend && typeof window.sendAiChatMessage === "function") window.sendAiChatMessage();
         }
       };
 
-      window.openBuiltInAssistant = function (autoAsk) {
-        if (typeof showPane === "function") {
-          const tabBtn = document.getElementById("btnTabAiChat");
-          showPane("p-aichat", tabBtn);
+      window.openBuiltInAssistant = function () {
+        if (window.RsiWorkspaceUI) {
+          const st = window.RsiWorkspaceUI.getState();
+          st.viewMode = "DASHBOARD";
+          st.activeObjTab = "ai_chat";
+          window.RsiWorkspaceUI.renderAll();
         }
-        const gate = window.getAiGateStatus();
         window.refreshAiChatGateUI();
-        if (autoAsk && gate.unlocked) {
-          const input = document.getElementById("aiChatInput");
-          const roleVal = document.getElementById("fRole")?.value || "";
-          if (input && !input.value) {
-            input.value = roleVal === "buyer_pre"
-              ? tLoc("حلل لي أمان الحساب ده قبل الشراء، وهل فيه خطر سحب من البائع وإيه المطلوب أستلمه منه؟", "Analyze pre-purchase safety and pullback risk for this account.", "Suriin ang kaligtasan bago bilhin ang account.", "Analisis keamanan sebelum membeli akun ini.")
-              : roleVal === "buyer_own"
-                ? tLoc("إزاي أأمّن الحساب ده وأقفل أي ثغرات سحب قديمة خطوة بخطوة؟", "How do I secure this account step by step?", "Paano i-secure ang account na ito?", "Bagaimana cara mengamankan akun ini?")
-                : tLoc("حلل لي حالة الحساب ده بالكامل، وقولي مين اللي سحبه وإيه الخطوات الصح خطوة بخطوة؟", "Analyze this account case and explain the exact next steps.", "Suriin ang kaso ng account na ito.", "Analisis kasus akun ini.");
-          }
-        }
       };
-
-      document.addEventListener("DOMContentLoaded", function () {
-        setTimeout(() => window.refreshAiChatGateUI(), 120);
-      });
     })();
   </script>
 </body>

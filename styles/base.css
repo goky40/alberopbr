@@ -1,0 +1,34 @@
+body {
+  font-family: var(--rsi-font-ui);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--rsi-text);
+  background-color: var(--rsi-bg);
+  background-image: linear-gradient(180deg, var(--rsi-bg-grad-top) 0%, var(--rsi-bg) 55%, var(--rsi-bg-grad-bottom) 100%);
+  background-attachment: fixed;
+}
+
+.mono-val,
+.rsi-mono {
+  font-family: var(--rsi-font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--rsi-surface-muted);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rsi-border);
+  border-radius: var(--rsi-radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--rsi-text-muted);
+}
