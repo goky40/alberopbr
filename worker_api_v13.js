@@ -114,6 +114,9 @@ export function classifyInboundRobloxEmail(text) {
   if (/not enough information|unable to verify ownership|cannot assist further|final decision/i.test(s)) {
     return { code: "DENIAL_FINAL", explanation_ar: "رد رفض نهائي أو تعذّر التحقق من الملكية من دعم روبلوكس." };
   }
+  if (/ownership verified|verified your ownership|updated the email|reset your password|account has been secured|successfully updated|appeal accepted|reinstated/i.test(s)) {
+    return { code: "OWNERSHIP_VERIFIED_OR_RESET", explanation_ar: "تقدم إيجابي: تم قبول التوثيق / تحديث البريد أو إرسال رابط استعادة الحساب." };
+  }
   if (/human|agent|specialist|escalated|reviewing your account/i.test(s)) {
     return { code: "HUMAN_SPECIALIST_REPLY", explanation_ar: "رد من موظف دعم بشري أو تصعيد للمراجعة المتخصصة." };
   }
@@ -790,9 +793,21 @@ export async function handleV13Api(request, env, cors) {
       updated_at: c.updated_at
     }));
     const conn = connections[0] || null;
-    const msgs = (await env.RSI_DB.prepare(
+    const rawMsgs = (await env.RSI_DB.prepare(
       "SELECT message_row_id, gmail_message_id, gmail_thread_id, case_id, ticket_number, match_state, ai_classification, ai_summary_ar, sanitized_subject, reply_approved, received_at FROM gmail_monitored_messages WHERE user_id = ? ORDER BY created_at DESC LIMIT 100"
     ).bind(user.user_id).all()).results || [];
+    const userCases = (await env.RSI_DB.prepare(
+      "SELECT case_id, username, case_name FROM rsi_cases WHERE user_id = ? AND lifecycle_status != 'DELETED'"
+    ).bind(user.user_id).all()).results || [];
+    const caseNameById = Object.fromEntries(userCases.map(c => [c.case_id, c.username || c.case_name || null]));
+    const msgs = rawMsgs.map(m => {
+      const tagMatch = String(m.sanitized_subject || "").match(/^\[([^\]@\s]+@[^\]@\s]+)\]/i);
+      return {
+        ...m,
+        account_username: m.case_id ? (caseNameById[m.case_id] || null) : null,
+        inbox_email: tagMatch ? tagMatch[1].toLowerCase() : (conn?.email || null)
+      };
+    });
     const tickets = (await env.RSI_DB.prepare(
       "SELECT ticket_id, case_id, ticket_number, status, source, discovered_at FROM case_tickets WHERE user_id = ? ORDER BY discovered_at DESC LIMIT 100"
     ).bind(user.user_id).all()).results || [];
@@ -843,8 +858,21 @@ export async function handleV13Api(request, env, cors) {
 
     const body = await request.json().catch(() => ({}));
     const rawMessages = Array.isArray(body.messages) ? body.messages : [];
-    const userCases = (await env.RSI_DB.prepare("SELECT case_id, username FROM rsi_cases WHERE user_id = ? AND lifecycle_status != 'DELETED'").bind(user.user_id).all()).results || [];
+    const userCases = (await env.RSI_DB.prepare("SELECT case_id, username, case_name FROM rsi_cases WHERE user_id = ? AND lifecycle_status != 'DELETED'").bind(user.user_id).all()).results || [];
     const knownTickets = (await env.RSI_DB.prepare("SELECT ticket_id, case_id, ticket_number, status FROM case_tickets WHERE user_id = ?").bind(user.user_id).all()).results || [];
+    const knownCaseEmails = (await env.RSI_DB.prepare("SELECT case_id, lower(email_address) AS em FROM case_emails WHERE user_id = ?").bind(user.user_id).all().catch(() => ({ results: [] }))).results || [];
+    const knownBillingEmails = (await env.RSI_DB.prepare("SELECT case_id, lower(payer_email) AS em FROM billing_records WHERE user_id = ? AND payer_email IS NOT NULL").bind(user.user_id).all().catch(() => ({ results: [] }))).results || [];
+
+    const activeCaseHint = body.active_case && typeof body.active_case === "object" ? body.active_case : null;
+    const activeCaseEmailsSet = new Set(
+      (Array.isArray(activeCaseHint?.emails) ? activeCaseHint.emails : [])
+        .map(e => String(e || "").trim().toLowerCase())
+        .filter(Boolean)
+    );
+    const activeHintUsername = String(activeCaseHint?.username || "").replace(/^@+/, "").trim() || null;
+    const defaultConnEmail = String(conn.provider || "").startsWith("google_gmail:")
+      ? String(conn.provider).slice("google_gmail:".length).toLowerCase()
+      : (user.google_email || user.verified_email || "");
 
     const tgSettings = await env.RSI_DB.prepare("SELECT * FROM customer_telegram_settings WHERE user_id = ?").bind(user.user_id).first().catch(() => null);
     let tgBotToken = null;
@@ -855,6 +883,7 @@ export async function handleV13Api(request, env, cors) {
     const synced = [];
     let skippedDuplicates = 0;
     let telegramNotificationsPrepared = 0;
+    const telegramErrors = [];
 
     for (const msg of rawMessages.slice(0, 50)) {
       const gmailMsgId = String(msg.gmail_message_id || "").trim();
@@ -870,12 +899,24 @@ export async function handleV13Api(request, env, cors) {
       }
 
       const threadId = String(msg.gmail_thread_id || "").trim() || null;
-      const cleanSubject = redactSensitiveEmailText(String(msg.subject || "").slice(0, 260));
+      const rawSubj = String(msg.subject || "").slice(0, 260);
+      const subjEmailTag = rawSubj.match(/^\[([^\]@\s]+@[^\]@\s]+)\]/i);
+      const explicitInbox = String(msg.inbox_email || "").trim().toLowerCase();
+      const inboxEmail = (explicitInbox && explicitInbox !== "primary" && explicitInbox.includes("@"))
+        ? explicitInbox
+        : (subjEmailTag ? subjEmailTag[1].toLowerCase() : (defaultConnEmail || ""));
+
+      let cleanSubject = redactSensitiveEmailText(rawSubj);
+      if (inboxEmail && cleanSubject && !cleanSubject.toLowerCase().startsWith(`[${inboxEmail}]`)) {
+        cleanSubject = `[${inboxEmail}] ${cleanSubject}`.slice(0, 260);
+      } else if (inboxEmail && !cleanSubject) {
+        cleanSubject = `[${inboxEmail}]`;
+      }
       const cleanBody = redactSensitiveEmailText(String(msg.body || "").slice(0, 4000));
       const combinedText = `${cleanSubject}\n${cleanBody}`;
 
       const tktMatch = combinedText.match(/\b(?:ticket|request|case)\s*#?\s*(\d{6,12})\b/i) || combinedText.match(/#(\d{6,12})\b/);
-      const foundTicket = tktMatch ? tktMatch[1] : null;
+      let foundTicket = tktMatch ? tktMatch[1] : null;
 
       let matchedCaseId = null;
       let matchState = "UNLINKED";
@@ -898,6 +939,9 @@ export async function handleV13Api(request, env, cors) {
         if (priorThread && priorThread.case_id) {
           matchedCaseId = priorThread.case_id;
           matchState = "CONFIRMED_TICKET";
+          if (!foundTicket && priorThread.ticket_number) {
+            foundTicket = priorThread.ticket_number;
+          }
         }
       }
 
@@ -921,6 +965,38 @@ export async function handleV13Api(request, env, cors) {
         }
       }
 
+      // Rule 5b: Fallback match by receiving inbox email against saved case_emails / billing payer_email (candidate review only)
+      if (matchState === "UNLINKED" && inboxEmail) {
+        const emailCaseIds = new Set([
+          ...knownCaseEmails.filter(r => r.em === inboxEmail).map(r => r.case_id),
+          ...knownBillingEmails.filter(r => r.em === inboxEmail).map(r => r.case_id)
+        ]);
+        const validMatchedCases = userCases.filter(c => emailCaseIds.has(c.case_id));
+        const preferred = validMatchedCases.find(c => c.case_id === activeCaseHint?.case_id) || (validMatchedCases.length === 1 ? validMatchedCases[0] : null);
+        if (preferred) {
+          candidateCaseHint = preferred.case_id;
+          matchState = "ACCOUNT_LINKED_CANDIDATE";
+          if (foundTicket) {
+            discoveredPrompt = true;
+            await env.RSI_DB.prepare(
+              `INSERT INTO case_tickets (ticket_id, case_id, user_id, ticket_number, status, source, discovered_at, updated_at)
+               VALUES (?, ?, ?, ?, 'CANDIDATE_REVIEW', 'GMAIL_DISCOVERY', ?, ?)
+               ON CONFLICT(case_id, ticket_number) DO NOTHING`
+            ).bind("TKT-" + crypto.randomUUID(), preferred.case_id, user.user_id, foundTicket, nowIso, nowIso).run();
+          }
+        }
+      }
+
+      const dbCaseId = matchedCaseId || candidateCaseHint || null;
+      const matchedCaseObj = dbCaseId ? userCases.find(c => c.case_id === dbCaseId) : null;
+      let displayUsername = matchedCaseObj?.username || null;
+      if (!displayUsername && activeHintUsername) {
+        const unameInMsg = new RegExp(`\\b${activeHintUsername.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(combinedText);
+        if (unameInMsg || (inboxEmail && activeCaseEmailsSet.has(inboxEmail))) {
+          displayUsername = activeHintUsername;
+        }
+      }
+
       const cls = classifyInboundRobloxEmail(combinedText);
       const rowId = "GM-" + crypto.randomUUID();
       await env.RSI_DB.prepare(
@@ -928,30 +1004,58 @@ export async function handleV13Api(request, env, cors) {
          (message_row_id, user_id, gmail_message_id, gmail_thread_id, case_id, ticket_number, match_state, ai_classification, ai_summary_ar, sanitized_subject, reply_approved, telegram_notified, received_at, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`
       ).bind(
-        rowId, user.user_id, gmailMsgId, threadId, matchedCaseId || candidateCaseHint,
+        rowId, user.user_id, gmailMsgId, threadId, dbCaseId,
         foundTicket, matchState, cls.code, cls.explanation_ar, cleanSubject,
         tgBotToken ? 1 : 0, msg.received_at || nowIso, nowIso
       ).run();
 
-      if (tgBotToken && tgSettings?.chat_id && (matchState === "CONFIRMED_TICKET" || matchState === "ACCOUNT_LINKED_CANDIDATE")) {
+      if (tgBotToken && tgSettings?.chat_id && (matchState === "CONFIRMED_TICKET" || matchState === "ACCOUNT_LINKED_CANDIDATE" || !!foundTicket)) {
         telegramNotificationsPrepared++;
+        const accountDisplay = displayUsername
+          ? `@${displayUsername}`
+          : (matchedCaseObj?.case_name || "غير محدد بعد (راجع البوابة لربطه بحساب)");
+        const inboxDisplay = inboxEmail || "بريد غير محدد";
+        const ticketDisplay = foundTicket ? `#${foundTicket}` : "غير مذكور";
+        const linkStateAr = matchState === "CONFIRMED_TICKET"
+          ? "مؤكد ومربوط بالتذكرة"
+          : (matchState === "ACCOUNT_LINKED_CANDIDATE" ? "مرشح للربط (بانتظار تأكيدك)" : "غير مربوط بقضية بعد");
+        const subjOnly = cleanSubject.replace(/^\[[^\]@\s]+@[^\]@\s]+\]\s*/, "").slice(0, 120);
+
         // Safe Telegram status alert only — NEVER sends bot tokens, cookies, OTPs, passwords, or raw email dumps
-        const alertText = `Alber RSI Alert: Ticket ${foundTicket || "N/A"} | State: ${matchState} | Type: ${cls.code}. Review inside portal before replying.`;
+        const alertText = [
+          "🔔 تنبيه رسالة دعم روبلوكس (Alber Opbr RSI)",
+          `👤 الحساب الخاص بالرسالة: ${accountDisplay}`,
+          `📧 البريد المستلم عليه الرسالة: ${inboxDisplay}`,
+          `🎫 رقم التذكرة: ${ticketDisplay}`,
+          `📌 وصلت لـ (المرحلة / النتيجة): ${cls.explanation_ar}`,
+          `🔎 حالة التطابق: ${linkStateAr}`,
+          subjOnly ? `📝 العنوان: ${subjOnly}` : "",
+          "⚠️ راجع التفاصيل داخل البوابة قبل اعتماد أو إرسال أي رد."
+        ].filter(Boolean).join("\n");
+
         if (env.RSI_DISABLE_OUTBOUND_TELEGRAM !== "true") {
           try {
-            await fetch(`https://api.telegram.org/bot${tgBotToken}/sendMessage`, {
+            const tgRes = await fetch(`https://api.telegram.org/bot${tgBotToken}/sendMessage`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ chat_id: tgSettings.chat_id, text: alertText })
             });
-          } catch (_) {}
+            if (!tgRes.ok) {
+              const tgErr = await tgRes.json().catch(() => ({}));
+              telegramErrors.push(tgErr.description || `HTTP ${tgRes.status}`);
+            }
+          } catch (e) {
+            telegramErrors.push(e?.message || "Telegram fetch failed");
+          }
         }
       }
 
       synced.push({
         message_row_id: rowId,
         gmail_message_id: gmailMsgId,
-        case_id: matchedCaseId || candidateCaseHint,
+        case_id: dbCaseId,
+        account_username: displayUsername,
+        inbox_email: inboxEmail || null,
         ticket_number: foundTicket,
         match_state: matchState,
         discovered_ticket_prompt: discoveredPrompt,
@@ -962,7 +1066,7 @@ export async function handleV13Api(request, env, cors) {
       });
     }
 
-    return jsonResp({ ok: true, synced, skipped_duplicates: skippedDuplicates, telegram_notifications_triggered: telegramNotificationsPrepared }, 200, cors);
+    return jsonResp({ ok: true, synced, skipped_duplicates: skippedDuplicates, telegram_notifications_triggered: telegramNotificationsPrepared, telegram_errors: telegramErrors }, 200, cors);
   }
 
   if (path === "/api/oauth/gmail/confirm-match" && method === "POST") {
