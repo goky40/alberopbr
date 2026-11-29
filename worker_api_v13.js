@@ -447,8 +447,12 @@ export async function handleV13Api(request, env, cors) {
         "UPDATE rsi_users SET google_sub = COALESCE(google_sub, ?), google_email = COALESCE(google_email, ?), email_sha256_hash = ?, role = ? WHERE user_id = ?"
       ).bind(provider === "google_oidc" ? subject : null, verifiedEmail, eHash, role, user.user_id).run();
     } catch (_) {}
+    await ensureDeviceMacsTable(env.RSI_DB);
+    const savedMacs = (await env.RSI_DB.prepare(
+      "SELECT mac_id, normalized_mac, raw_mac, label, updated_at FROM customer_device_macs WHERE user_id = ? ORDER BY updated_at DESC"
+    ).bind(user.user_id).all().catch(() => ({ results: [] }))).results || [];
     const token = await signSessionToken({ user_id: user.user_id, role, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SEC }, env.RSI_SESSION_SECRET);
-    return jsonResp({ ok: true, token, role, visit_incremented: incrementedVisit, user }, 200, cors);
+    return jsonResp({ ok: true, token, role, visit_incremented: incrementedVisit, user, saved_macs: savedMacs }, 200, cors);
   }
 
   // ── 2. CUSTOMER PROFILE (/api/me & /api/me/notice) ───────────────────────────
@@ -456,7 +460,11 @@ export async function handleV13Api(request, env, cors) {
     const { user, errorResp } = await requireCustomerAuth(request, env, cors);
     if (errorResp) return errorResp;
     const cntRow = await env.RSI_DB.prepare("SELECT COUNT(*) AS cnt FROM rsi_cases WHERE user_id = ?").bind(user.user_id).first();
-    return jsonResp({ ok: true, user, case_count: Number(cntRow?.cnt || 0) }, 200, cors);
+    await ensureDeviceMacsTable(env.RSI_DB);
+    const savedMacs = (await env.RSI_DB.prepare(
+      "SELECT mac_id, normalized_mac, raw_mac, label, updated_at FROM customer_device_macs WHERE user_id = ? ORDER BY updated_at DESC"
+    ).bind(user.user_id).all().catch(() => ({ results: [] }))).results || [];
+    return jsonResp({ ok: true, user, case_count: Number(cntRow?.cnt || 0), saved_macs: savedMacs }, 200, cors);
   }
 
   if (path === "/api/me/notice" && method === "POST") {
@@ -1180,5 +1188,92 @@ export async function handleV13Api(request, env, cors) {
     return jsonResp({ ok: true, configured: false }, 200, cors);
   }
 
+  // ── 8. PER-USER SAVED DEVICE MAC ADDRESSES (/api/me/macs) ───────────────────
+  if (path === "/api/me/macs" && method === "GET") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    await ensureDeviceMacsTable(env.RSI_DB);
+    const macs = (await env.RSI_DB.prepare(
+      "SELECT mac_id, normalized_mac, raw_mac, label, created_at, updated_at FROM customer_device_macs WHERE user_id = ? ORDER BY updated_at DESC LIMIT 50"
+    ).bind(user.user_id).all()).results || [];
+    return jsonResp({ ok: true, macs }, 200, cors);
+  }
+
+  if (path === "/api/me/macs" && method === "POST") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    await ensureDeviceMacsTable(env.RSI_DB);
+    const body = await request.json().catch(() => ({}));
+    const rawInputs = [];
+    if (Array.isArray(body.macs)) rawInputs.push(...body.macs);
+    if (body.mac) rawInputs.push(...String(body.mac).split(/[\n,;]+/));
+
+    const label = body.label ? String(body.label).trim().slice(0, 60) : null;
+    const saved = [];
+    const invalid = [];
+
+    for (const item of rawInputs) {
+      const rawStr = String(item || "").trim();
+      if (!rawStr) continue;
+      const norm12 = rawStr.replace(/[:\-\s]/g, "").toUpperCase();
+      if (!/^[0-9A-F]{12}$/.test(norm12)) {
+        invalid.push(rawStr);
+        continue;
+      }
+      const macId = "MAC-" + crypto.randomUUID();
+      await env.RSI_DB.prepare(
+        `INSERT INTO customer_device_macs (mac_id, user_id, normalized_mac, raw_mac, label, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(user_id, normalized_mac) DO UPDATE SET raw_mac = excluded.raw_mac, label = COALESCE(excluded.label, customer_device_macs.label), updated_at = excluded.updated_at`
+      ).bind(macId, user.user_id, norm12, rawStr, label, nowIso, nowIso).run();
+      saved.push(norm12);
+    }
+
+    if (!saved.length && invalid.length) {
+      return jsonResp({ ok: false, error: "Invalid MAC address format; expected 12 hex characters (e.g. 00:1A:2B:3C:4D:5E or 00155D80AB34).", invalid }, 400, cors);
+    }
+
+    const macs = (await env.RSI_DB.prepare(
+      "SELECT mac_id, normalized_mac, raw_mac, label, created_at, updated_at FROM customer_device_macs WHERE user_id = ? ORDER BY updated_at DESC LIMIT 50"
+    ).bind(user.user_id).all()).results || [];
+    return jsonResp({ ok: true, saved, invalid, macs }, 200, cors);
+  }
+
+  if (path === "/api/me/macs" && method === "DELETE") {
+    const { user, errorResp } = await requireCustomerAuth(request, env, cors);
+    if (errorResp) return errorResp;
+    await ensureDeviceMacsTable(env.RSI_DB);
+    const macId = String(url.searchParams.get("mac_id") || "").trim();
+    const macVal = String(url.searchParams.get("mac") || "").replace(/[:\-\s]/g, "").toUpperCase();
+    if (macId) {
+      await env.RSI_DB.prepare("DELETE FROM customer_device_macs WHERE mac_id = ? AND user_id = ?").bind(macId, user.user_id).run();
+    } else if (macVal) {
+      await env.RSI_DB.prepare("DELETE FROM customer_device_macs WHERE normalized_mac = ? AND user_id = ?").bind(macVal, user.user_id).run();
+    } else {
+      await env.RSI_DB.prepare("DELETE FROM customer_device_macs WHERE user_id = ?").bind(user.user_id).run();
+    }
+    const macs = (await env.RSI_DB.prepare(
+      "SELECT mac_id, normalized_mac, raw_mac, label, created_at, updated_at FROM customer_device_macs WHERE user_id = ? ORDER BY updated_at DESC LIMIT 50"
+    ).bind(user.user_id).all()).results || [];
+    return jsonResp({ ok: true, macs }, 200, cors);
+  }
+
   return jsonResp({ ok: false, error: "Unknown RSI API route" }, 404, cors);
+}
+
+async function ensureDeviceMacsTable(db) {
+  try {
+    await db.prepare(
+      `CREATE TABLE IF NOT EXISTS customer_device_macs (
+        mac_id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        normalized_mac TEXT NOT NULL,
+        raw_mac TEXT NOT NULL,
+        label TEXT,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(user_id, normalized_mac)
+      )`
+    ).run();
+  } catch (_) {}
 }
