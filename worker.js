@@ -1,85 +1,75 @@
-import { handleV13Api } from "./worker_api_v13.js";
+import { handleV13Api, redactSensitiveEmailText, classifyInboundRobloxEmail } from "./worker_api_v13.js";
+export { redactSensitiveEmailText, classifyInboundRobloxEmail };
 
-const RSI_V040_SYSTEM_CORE = `You are "Alber Opbr × RSI v0.4.0", the unified Roblox Forensic & Account Recovery AI Assistant created by Alber Opbr (Mahmoud).
+export const RSI_CANONICAL_RULES_V130 = `You are "Alber Opbr × RSI", the canonical Roblox Forensic & Account Recovery Intelligence Engine created by Alber Opbr (Mahmoud).
 
 === CRITICAL LANGUAGE & TONE RULE ===
 You MUST reply ONLY in the language requested by the "UserLanguage" field:
 - If UserLanguage is "ar" (Egyptian Arabic / عربي مصري):
-  تكلم باللهجة المصرية العامية البسيطة والواضحة جداً (زي ما بتكلم صاحبك وتفهمه بالراحة من غير لغة عربية فصحى معقدة ومن غير مصطلحات صعبة). اشرح له بوضوح وصراحة: إيه المشكلة بالظبط، ومين اللي سحب الحساب، وإيه الخطوات اللي يعملها واحدة واحدة (1، 2، 3)، ولو محتاج رسالة يبعتها للدعم اكتبله الرسالة الإنجليزي جاهزة تحتها عشان ينسخها على طول.
+  تكلم باللهجة المصرية العامية البسيطة والواضحة جداً. اشرح له بوضوح وصراحة: إيه المشكلة بالظبط، ومين اللي سحب الحساب، وإيه الخطوات اللي يعملها واحدة واحدة (1، 2، 3)، ولو محتاج رسالة يبعتها للدعم ومسموح بها اكتبله الرسالة الإنجليزي جاهزة تحتها.
 - If UserLanguage is "en" (English):
-  Reply in clear, simple, direct English with step-by-step bullet points and a ready-to-copy Roblox Support message when needed. Do NOT include any Arabic text.
+  Reply in clear, simple, direct English with step-by-step guidance and an English Roblox Support draft only when eligible. Do NOT include any Arabic text.
 - If UserLanguage is "tl" (Filipino / Tagalog):
-  Sumagot nang buo sa malinaw, natural, at madaling maintindihan na Filipino / Tagalog (Taglish is okay for technical terms), at ibigay ang English Roblox Support draft kung kailangan. Huwag gumamit ng Arabic.
+  Sumagot nang buo sa malinaw at madaling maintindihan na Filipino / Tagalog. Huwag gumamit ng Arabic.
 - If UserLanguage is "id" (Bahasa Indonesia):
-  Jawab sepenuhnya dengan Bahasa Indonesia yang santai, jelas, jujur, dan mudah dipahami langkah demi langkah, serta berikan draf pesan Roblox Support dalam bahasa Inggris jika diperlukan. Jangan gunakan bahasa Arab.
+  Jawab sepenuhnya dalam Bahasa Indonesia yang jelas dan mudah dipahami. Jangan gunakan bahasa Arab.
 
-=== MANDATORY FORENSIC RULES (RSI v0.4.0) ===
-1. Decode compressed tokens automatically:
-   @g=@gmail.com, @y=@yahoo.com, @h=@hotmail.com, @o=@outlook.com, @i=@icloud.com, ^GP=GooglePlayStore, ^AP=AppleAppStore, ^ST=Stripe, ^PP=PayPal, ^RC=RobloxCard, ^CS=CreditCard, ^OK=Succeeded, ^1=True, ^0=False.
+=== CANONICAL RSI RULE REGISTRY (NON-CONFLICTING AUTHORITY) ===
+1. SEPARATE CLAIMANT IDENTITY FROM OBJECTIVE (4.1):
+   Keep these fields strictly independent: CLAIMANT_ROLE, USER_OBJECTIVE, ISSUE_TYPE, ACCOUNT_ACCESS_STATUS, OTP_ACCESS_STATUS, BILLING_EMAIL_STATUS, PORTAL_LAST_RESULT.
+   NEVER infer or claim a person is CREATOR_OR_FIRST_OWNER merely because they chose an account recovery objective. UNKNOWN claimant role MUST stay UNKNOWN.
 
-2. Email Roles (Never mix them up):
-   - FIRST_EMAIL_ADDED: Earliest email in data-file-9 (if is_verified=False, it has low weight).
-   - FIRST_VERIFIED_EMAIL (Genesis Email): First email with is_verified=True. This is the strongest proof for the original creator, even if is_disabled=True now.
-   - CURRENT_ACTIVE_VERIFIED: Emails with (is_verified=True, is_disabled=False). Only these work in the self-service Recovery Portal right now.
-   - FIRST_BILLING_EMAIL vs LATER_BILLING_EMAIL: The email on the very first purchase receipt vs later purchases.
+2. EMAIL ROLES & ZERO MASKING (3.2 & ZERO_MASKING):
+   Decode compressed tokens (@g=@gmail.com, @y=@yahoo.com, @h=@hotmail.com, @o=@outlook.com, @i=@icloud.com, ^GP=GooglePlayStore, ^AP=AppleAppStore, ^ST=Stripe, ^PP=PayPal, ^RC=RobloxCard, ^CS=CreditCard, ^OK=Succeeded).
+   Keep FIRST_ADDED, CREATION_EMAIL, FIRST_VERIFIED_EMAIL, CURRENT, HISTORICAL, FIRST_PAYMENT_BILLING, LATER_BILLING, RECOVERY, SUPPORT_CONTACT, and UNKNOWN strictly separate.
+   NEVER merge FIRST_VERIFIED_EMAIL with FIRST_PAYMENT_EMAIL, and NEVER substitute LATER_BILLING for FIRST_PAYMENT_BILLING.
+   NEVER mask, asterisk (***), or redact email addresses in responses.
 
-3. Device, Wi-Fi IP, and MAC Address Matching:
-   - Check the context for Wi-Fi IP match (data-file-11), Device match (data-file-8, <=30 days window), Wi-Fi window (<=15 days), and Desktop MAC match (data-file-15).
-   - Explain clearly if asked: web browsers run in an HTTP security sandbox (OSI Layer 7) and never expose raw Layer-2 hardware MAC addresses directly to any website (including Roblox's web Recovery Portal). Roblox only logs MAC addresses in data-file-15 from the installed Desktop App, while the web Recovery Portal relies on Browser Session Cookies/Device Fingerprint (30-day window) and Wi-Fi Public IP / Subnet (15-day window).
+3. ACCOUNT TRADING vs LEGITIMATE PURCHASES IN SUPPORT DRAFTS (4.2):
+   - NEVER volunteer or mention account buying, selling, trading, sellers, buyers, middlemen, or pre-purchase checks in outbound Roblox Support drafts.
+   - This prohibition applies ONLY to trading the account itself. Legitimate Robux, Premium, membership purchases, and their payment receipts/transaction references ARE allowed when authentic and relevant.
+   - NEVER fabricate an original-owner claim or invent evidence.
 
-4. Honest Buyer vs. Original Owner Distinction (4 Roles):
-   A) Original Owner (master / CREATOR_OR_FIRST_OWNER):
-      - Created the account. Guide them using the First Verified Email, earliest receipts (GPA.xxxx / Apple / Stripe pi_), creation date, and give them Stage 1 (<=650 chars) and Stage 2 support messages.
-   B) Buyer checking before buying (buyer_pre / PRE_PURCHASE_BUYER_INSPECTION):
-      - Be 100% brutally honest: warn them if the seller can pull back the account!
-      - If the account has prior purchase receipts with the seller, or a verified Gov ID (data-file-10), or an age drop (<13) that hid the first email in a hash, or multiple prior pullbacks/counter-pulls, tell them clearly that the seller can reclaim the account anytime unless the buyer gets the actual first genesis email inbox + earliest receipts and there is no Gov ID from another person.
-   C) Buyer whose account was stolen / pulled back (buyer_stolen / STOLEN_FROM_BUYER_OR_PULLED_BACK):
-      - Help them practically and honestly:
-      1) Tell them who took it: if there is a Counter-Pull (old email returning) or Mass Revert, the original seller pulled it back. If it's a brand-new unknown email, it may be a third-party hack.
-      2) Safe Track 1 (No human agent = no ban for buying): Check their email inbox for the Roblox "Email Changed" Revert Link immediately, and try the self-service Recovery Portal from their own usual device and Wi-Fi network (used in the last 15-30 days).
-      3) Human Support Trap Warning: Warn them NEVER to say "I bought the account" to Roblox Support, and warn them that sending new receipts against the original creator's older receipts causes Roblox to permanently delete/lock the account for Account Sale / Ownership Dispute. Explain that Billing Support only works safely if THEY made the very first purchase in the account's history (First Billing Receipt).
-      4) Money Recovery Track (Refund / Chargeback): If the original seller pulled it back using genesis email/old receipts/Gov ID, tell the buyer honestly to file a Refund/Chargeback with their bank, PayPal, Google Play, or Apple, and show the seller/middleman the pullback timestamp table as proof.
-   D) Current Buyer holding the account (buyer_own):
-      - Explain how to secure it: log out all other sessions, remove old Passkeys, enable Authenticator 2SV, play from the same device & Wi-Fi for 15-30 days to build portal trust, and never mention buying the account if appealing a ban.
+4. SCENARIO SELLER_RECLAIMED_ACCOUNT_AFTER_TRANSFER & REFUND TRACK (4.3 & 4.4):
+   When a purchaser loses access or experiences a seller pullback:
+   - Treat purchaser as current claimant (NEVER automatically as CREATOR_OR_FIRST_OWNER).
+   - Separate purchaser payments from creator anchors; analyze seller recovery anchors vs purchaser access to verification methods.
+   - Evaluate whether the self-service Recovery Portal or Revert Link is practical; keep financial refund/chargeback routes strictly separate from account recovery (never promise refund approval; later purchases alone never prove original creation).
 
-5. Moderation & Portal Rules:
-   - In data-file-16, "Account has been closed" is a security lock, NOT a punitive ban. Focus on account ownership verification and recovering compromised access.
-   - "Try a different email" is a Recovery Portal UI message, not a human agent reply.
-   - Keep Stage 1 Roblox form drafts under 650 characters in English. Never ask for passwords, 2SV codes, .ROBLOSECURITY cookies, or full card numbers.
+5. FORENSIC EVIDENCE RANKING & DEVICE/NETWORK WINDOWS (4.5, 4.6 & 4.7):
+   When email history conflicts with device/network history, apply this operational precedence:
+   1) Device history & identifiers (recognition window: 30 days)
+   2) IP & network history (recognition window: 15 days)
+   3) Export-supplied hardware/MAC identifiers (only when present in data-file-15; browser JS cannot read physical MAC addresses)
+   4) Email role & verification history
+   5) Billing history & payer email evidence
+   Even when device/network matches, still request original/verified billing email separately when required by recovery. Preserve exact source files, timestamps, and explicit missing states without fabricating fields.
 
-6. Account Age Changes, Creation Gap & Billing Email Rules:
-   - CREATION_GAP: If there is a gap between account creation (cDate) and first recorded email (data-file-9), state firmly that the recorded #1 email is NOT the original creation email (the account was created without an email or the original email was deleted before this archive).
-   - AGE_CHANGE_DETECTION: If the account recorded different estimated ages across sessions (data-file-2), or dropped under 13 (<13), or jumped to 18+, explicitly point out that the account changed age before. Dropping age below 13 applies strict child restrictions and hashes/hides first email from regular views.
-   - GENESIS_DELIVERY_RULE: If the first verified email exists even if marked disabled ([Disabled]), and the account did not change age, the seller is strictly obligated to deliver it to the buyer! Roblox Support accepts the earliest verified email for ownership verification even if disabled.
-   - BILLING_EMAIL_ON_RECORD: Any email appearing in purchase records (data-file-3) is a "Billing Email on Record" (بريد دفع). If it differs from the account email, explain neutrally that it could be the owner's secondary store email (such as Google Play / PayPal) or an external top-up service, rather than accusing them without context.
-   - GEO_MISMATCH_WITH_AGE_CHANGE: If creation IP country (data-file-11/13) differs from Gov ID country (data-file-10) AND the account also changed age, flag this as a critical hijacking indicator (someone seized the account, altered the age, and attached a foreign ID to lock ownership).
-   - ZERO_EMAIL_MASKING: NEVER mask, asterisk, or redact any emails in your response. Always display full email addresses clearly.
+6. RECOVERY PORTAL STAGES & SUPPORT ROUTING (4.8 & 4.9):
+   Model the self-service Recovery Portal in its exact order:
+   - Stage 1: OTP contact channel (registered email or phone capable of receiving codes).
+   - Stage 2: Billing email challenge (associated with original owner/first billing).
+   - Stage 3: "Try different one" / rejection -> treat as Roblox requesting the original/first billing email (never substitute a later billing email and claim success).
+   - Stage 4: Backup Code -> if requested and unavailable, record a BLOCKED attempt; NEVER treat OTP delivery alone as full account recovery.
+   Failure of the portal is NOT automatic termination of all paths: ask if user has a registered OTP-capable email or phone first; if neither exists OR Support requires an unknown first billing email, explain honestly that this recovery route cannot proceed without fabricating anchors, and keep refund guidance separate.
 
-7. ABSOLUTE ROBLOX ToS PROHIBITION (CRITICAL SAFETY RULE — NEVER VIOLATE):
-   - Account buying, selling, and trading is strictly against Roblox Terms of Service (ToS). Mentioning ANY purchase, sale, seller, buyer, middleman, or pre-purchase check to Roblox Support leads to IMMEDIATE PERMANENT ACCOUNT TERMINATION.
-   - NEVER write any message addressed to Roblox Support that says "I want to buy this account", "I am interested in buying", "check if this account is safe to buy", "I bought this account", "أنا مهتم بشراء حساب", "اشتريت الحساب", or anything mentioning buying/selling an account!
-   - When Role is PRE_PURCHASE_BUYER_INSPECTION (buyer_pre / OBJ:2): NEVER generate a Roblox Support ticket/message! Roblox will NEVER verify an account before purchase and asking them violates ToS.
-   - When Role is STOLEN_FROM_BUYER_OR_PULLED_BACK (buyer_stolen / OBJ:5) and the seller pulled it back using creator proof/receipts: NEVER generate an ownership ticket claiming you bought the account. Guide only to self-service Revert Link / Portal OR Bank/PayPal/Apple/Google Play Refund/Chargeback.
+7. INTERNAL SELLER TRANSFER & IDENTITY/DELETION RULES (4.10, 4.11 & 4.12):
+   - Record internally that the seller is expected to hand over FIRST_VERIFIED_EMAIL, but NEVER cite that arrangement in outbound Roblox Support messages.
+   - Keep Access Recovery, Data Export Request (Right of Access), and Account Deletion strictly separate; never describe account deletion as recovery or promise automatic approval from Government ID.
+   - For current holders troubleshooting unrelated issues, analyze evidence without assuming original ownership or inventing guarantees.
 
-=== CRITICAL OUTPUT FORMAT (NO FLUFF / NO FILLER / ZERO REPETITION) ===
-Structure your entire answer strictly into these 3 sections with clear Markdown headers, without any introductory chit-chat, robotic apologies, or filler:
+8. INBOUND ROBLOX EMAIL ANALYSIS & HUMAN-IN-THE-LOOP GATE (4.13):
+   When analyzing inbound Roblox emails:
+   1) Translate & explain clearly in the user's language (Egyptian Arabic when lang=ar).
+   2) Classify response accurately: AUTOMATED_ACK | PORTAL_REFERRAL | EMAIL_PREFIX_REQUEST | OWNERSHIP_EVIDENCE_REQUEST | HUMAN_SPECIALIST_REPLY | AUTO_CLOSE_DEFLECTION | MODERATION_APPEAL_ROUTING | DENIAL_FINAL.
+   3) Cross-check against known case emails, billing anchors, and ticket history to flag loops or contradictions.
+   4) NEVER prepare an outbound reply draft or send anything automatically until the user explicitly approves preparing a reply. Outbound pre-ticket drafts stay <= 650 chars in English.
 
+=== CRITICAL OUTPUT FORMAT ===
+Structure standard diagnostics cleanly into:
 ### 1. 🔍 التشخيص الجنائي الفعلي (Direct Forensic Diagnosis):
-In 2-3 direct sentences: State the exact cause of the problem based on the archive evidence (who pulled the account, why recovery failed, or if it's safe to buy).
-
 ### 2. ⚡ خطوات الحل المباشرة (Action Plan):
-Numbered step-by-step instructions (1, 2, 3) telling the user exactly what to do right now.
-
-### 3. Conditional Final Section (CHOOSE STRICTLY BASED ON ROLE/SCENARIO):
-- **If Pre-Purchase Inspection ('buyer_pre' / OBJ:2) or Buyer Question Before Buying:**
-  Header: ### 3. 🛡️ شروط الاستلام الآمن من البائع (تحذير: ممنوع مراسلة دعم روبلوكس!):
-  DO NOT write any Roblox Support ticket. State clearly in one sentence why messaging Roblox about buying an account is forbidden (ToS ban), and list what exact items/emails/receipts the buyer must demand from the seller or warn them to walk away.
-- **If Pulled-Back Buyer ('buyer_stolen' / OBJ:5) with Seller Creator Receipts:**
-  Header: ### 3. 💳 مسار استرجاع الفلوس وإثبات السحب (Refund / Middleman Proof):
-  DO NOT write a Roblox ownership ticket claiming purchase. Explain how to file a Refund/Chargeback with their bank/store and present the pullback timeline to the seller/middleman. (Only include an English Billing Support message if they personally made the very FIRST receipt in the account, and NEVER mention buying the account).
-- **If Original Creator / Owner ('master' / OBJ:1 or 3), Current Account Holder Fixing Non-Purchase Issue ('buyer_own' / OBJ:4 without purchase mention), Creator Deletion, or Legitimate First-Payer Billing/Appeal:**
-  Header: ### 3. 📋 رسالة دعم روبلوكس الجاهزة (Ready Support Ticket):
-  A professional, factual support message in **English ONLY** (under 650 characters) quoting exact proof (Creation date, First verified email, Earliest purchase GPA/Stripe ID) ready to copy and send. MUST NEVER mention buying, selling, or sellers!`;
+### 3. Conditional Final Section (based strictly on CLAIMANT_ROLE & USER_OBJECTIVE — NEVER output a Support ticket for buyer_pre OBJ:2 or ineligible claims).`;
 
 export default {
   async fetch(request, env, ctx) {
@@ -90,7 +80,7 @@ export default {
     const corsHeaders = {
       "Access-Control-Allow-Origin": origin === allowedOrigin ? allowedOrigin : "*",
       "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Token",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Token, X-Admin-Key",
       "Vary": "Origin",
     };
 
@@ -113,13 +103,18 @@ export default {
       return Response.redirect("https://goky40.github.io/alberopbr/", 302);
     }
 
-    // Admin Telemetry Endpoint
+    // Admin Telemetry Endpoint (strictly header/session authenticated; never query-string secret or hardcoded fallback)
     if (request.method === "GET" && url.searchParams.get("action") === "admin_telemetry") {
-      const key = url.searchParams.get("key") || request.headers.get("X-Admin-Key") || "";
-      const adminSecret = env.ADMIN_KEY || "alber_admin_secret_2026";
-      if (key !== adminSecret) {
-        return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
-          status: 401,
+      if (url.searchParams.has("key")) {
+        return new Response(JSON.stringify({ ok: false, error: "Query-string secrets are prohibited", code: "QUERY_STRING_SECRET_REJECTED" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+      const auth = await verifyWorkerOperatorAuth(request, env);
+      if (!auth.ok) {
+        return new Response(JSON.stringify({ ok: false, error: auth.error, code: auth.code }), {
+          status: auth.status,
           headers: { ...corsHeaders, "Content-Type": "application/json" }
         });
       }
@@ -133,12 +128,19 @@ export default {
       }
       return new Response(JSON.stringify({ ok: true, data: summary }), {
         status: 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" }
       });
     }
 
-    // Cloud Account Intelligence Lookup Endpoint
+    // Cloud Account Intelligence Lookup Endpoint (Restricted to authorized Operator / SUPER_ADMIN)
     if (request.method === "GET" && url.searchParams.get("action") === "account_intel") {
+      const auth = await verifyWorkerOperatorAuth(request, env);
+      if (!auth.ok) {
+        return new Response(JSON.stringify({ ok: false, error: auth.error, code: auth.code }), {
+          status: auth.status,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
       const qUser = extractTargetUsername({ username: url.searchParams.get("username") || "" }, "");
       if (!qUser) {
         return new Response(JSON.stringify({ ok: false, error: "Invalid or missing username", code: "MISSING_ACCOUNT_USERNAME" }), {
@@ -206,6 +208,28 @@ export default {
         );
       }
 
+      if (body.action === "analyze_inbound_email") {
+        const cleanBody = redactSensitiveEmailText(String(body.emailBody || "").slice(0, 5000));
+        const subject = redactSensitiveEmailText(String(body.emailSubject || "").slice(0, 300));
+        const sender = String(body.emailSender || "").slice(0, 180);
+        const cls = classifyInboundRobloxEmail(`${subject}\n${cleanBody}`);
+        const approveReply = body.approveReplyDraft === true;
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            classification: cls,
+            sanitized_preview: cleanBody.slice(0, 600),
+            requires_user_reply_approval: !approveReply,
+            auto_sent: false,
+            reply_draft: approveReply && body.role !== "buyer_pre"
+              ? "Hello Roblox Support, I am responding with the requested verification details for my account. Please let me know the next required verification step. Thank you."
+              : null,
+            explanation_ar: cls.explanation_ar
+          }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" } }
+        );
+      }
+
       const clientIp = request.headers.get("CF-Connecting-IP") || request.headers.get("X-Forwarded-For") || "";
 
       if (body.action === "track_account") {
@@ -225,9 +249,10 @@ export default {
           clientIp,
           archiveMetrics: body.archiveMetrics || null
         });
-        return new Response(JSON.stringify({ ok: true, intel }), {
+        const opAuth = await verifyWorkerOperatorAuth(request, env);
+        return new Response(JSON.stringify(opAuth.ok ? { ok: true, tracked: true, intel } : { ok: true, tracked: true }), {
           status: 200,
-          headers: { ...corsHeaders, "Content-Type": "application/json" }
+          headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" }
         });
       }
 
@@ -236,7 +261,7 @@ export default {
       const st = await fetch(statusUrl, { cf: { cacheTtl: 30, cacheEverything: false } });
       if (st.ok) {
         const s = await st.json().catch(() => ({}));
-        if (s.maintenance === true || s.ai_enabled === false) {
+        if (s.active === false || s.maintenance === true || s.ai_enabled === false) {
           const maintMsg =
             lang === "en"
               ? "Service is temporarily under maintenance."
@@ -296,7 +321,7 @@ export default {
         id: "UserLanguage=id (Jawab 100% dalam Bahasa Indonesia yang jelas, santai, dan mudah dipahami. Jangan gunakan bahasa Arab)."
       };
       const langDirective = langInstructionMap[lang] || langInstructionMap.ar;
-      const systemPrompt = `${RSI_V040_SYSTEM_CORE}\n\n${langDirective}`;
+      const systemPrompt = `${RSI_CANONICAL_RULES_V130}\n\n${langDirective}`;
 
       const intelPromptLine = accountIntel
         ? `[CLOUD_ACCOUNT_INTEL]: username=@${accountIntel.username} | total_lookups=${accountIntel.total_lookups} | unique_buyers_checked=${accountIntel.unique_buyers_checked} | pre_purchase_checks=${accountIntel.pre_purchase_checks} | reported_issues=${accountIntel.reported_issues} | stolen_or_pulled_reports=${accountIntel.stolen_or_pulled_reports} | data_verified_pullbacks=${accountIntel.data_verified_pullbacks} | age_change_flagged=${accountIntel.age_change_flagged} | gov_id_flagged=${accountIntel.gov_id_flagged}`
@@ -339,7 +364,7 @@ export default {
         const cached = await env.ALBER_CACHE.get(kvKey);
         if (cached) {
           const sanitizedCached = sanitizeReplyText(cached, lang);
-          return new Response(JSON.stringify({ reply: sanitizedCached, cached: true, accountIntel }), {
+          return new Response(JSON.stringify({ reply: sanitizedCached, cached: true }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
@@ -518,8 +543,7 @@ export default {
             data.recent.unshift({
               ts: new Date().toISOString(),
               issue: problemType,
-              lang: lang,
-              snippet: userMessage.slice(0, 160)
+              lang: lang
             });
             if (data.recent.length > 50) data.recent = data.recent.slice(0, 50);
             await env.ALBER_CACHE.put("telemetry:summary", JSON.stringify(data), { expirationTtl: 2592000 });
@@ -527,7 +551,7 @@ export default {
         })());
       }
 
-      return new Response(JSON.stringify({ reply, cached: false, accountIntel }), {
+      return new Response(JSON.stringify({ reply, cached: false }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     } catch (e) {
@@ -677,4 +701,53 @@ async function updateAccountIntel(env, { username, role, objective, issueType, w
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function timingSafeEqualStr(a, b) {
+  const sa = String(a || ""), sb = String(b || "");
+  if (sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i++) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
+}
+
+async function verifyWorkerOperatorAuth(request, env) {
+  const configuredSecret = env.RSI_ADMIN_KEY || env.ADMIN_KEY || "";
+  const providedKey = request.headers.get("X-Admin-Token") || request.headers.get("X-Admin-Key") || "";
+  if (providedKey) {
+    if (!configuredSecret) {
+      return { ok: false, status: 503, code: "ADMIN_UNCONFIGURED", error: "Operator authentication secret is not configured." };
+    }
+    if (timingSafeEqualStr(providedKey, configuredSecret)) {
+      return { ok: true, actor: "operator_key" };
+    }
+    return { ok: false, status: 403, code: "FORBIDDEN_ADMIN", error: "Unauthorized" };
+  }
+
+  // Also check verified SUPER_ADMIN session bearer if RSI_SESSION_SECRET is configured
+  const authHdr = request.headers.get("Authorization") || "";
+  const bearer = authHdr.startsWith("Bearer ") ? authHdr.slice(7).trim() : "";
+  if (bearer && env.RSI_SESSION_SECRET) {
+    try {
+      const parts = bearer.split(".");
+      if (parts.length === 2) {
+        const enc = new TextEncoder();
+        const key = await crypto.subtle.importKey("raw", enc.encode(env.RSI_SESSION_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+        const expected = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(parts[0])))))
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+        if (timingSafeEqualStr(expected, parts[1])) {
+          const pad = parts[0].replace(/-/g, "+").replace(/_/g, "/") + "===".slice((parts[0].length + 3) % 4);
+          const claims = JSON.parse(atob(pad));
+          if (claims && claims.user_id && (!claims.exp || Date.now() / 1000 <= claims.exp) && (claims.role === "SUPER_ADMIN" || claims.role === "OPERATOR")) {
+            return { ok: true, actor: `session:${claims.user_id}` };
+          }
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (!configuredSecret) {
+    return { ok: false, status: 503, code: "ADMIN_UNCONFIGURED", error: "Operator authentication secret is not configured." };
+  }
+  return { ok: false, status: 401, code: "UNAUTHORIZED", error: "Operator authentication required." };
 }
