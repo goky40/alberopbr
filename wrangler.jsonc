@@ -1,16 +1,41 @@
 {
-  "name": "alberopbr",
-  "main": "worker.js",
-  "compatibility_date": "2026-11-19",
-  "ai": {
-    "binding": "AI"
-  },
-  "kv_namespaces": [
+	"name": "alberopbr",
+	"main": "worker.js",
+	"compatibility_date": "2026-11-19",
+	"ai": {
+		"binding": "AI"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "ALBER_CACHE",
+			"id": "77c4d88e3ebf42909a38ebfd1180722c"
+		}
+	],
+	"preview_urls": false,
+	"workers_dev": true,
+  "d1_databases": [
     {
-      "binding": "ALBER_CACHE",
-      "id": "77c4d88e3ebf42909a38ebfd1180722c"
+      "binding": "RSI_DB",
+      "database_name": "alberopbr-rsi-prod",
+      "database_id": "a16146cf-d959-49e5-99ea-140125c8e305",
+      "migrations_dir": "migrations"
     }
   ],
-  "preview_urls": false,
-  "workers_dev": true
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "persist": true
+    },
+    "issues": {
+      "enabled": true
+    }
+  }
 }
