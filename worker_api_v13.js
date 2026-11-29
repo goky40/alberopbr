@@ -268,7 +268,9 @@ async function requireOperatorAuth(request, env, cors) {
       return { errorResp: jsonResp({ ok: false, error: "Operator authentication secret not configured (RSI_ADMIN_KEY).", code: "ADMIN_UNCONFIGURED" }, 503, cors) };
     }
     if (timingSafeEqualStr(provided, adminKey)) {
-      return { adminActor: "authorized_operator" };
+      // A shared operator key grants OPERATOR access only; it must never
+      // inherit SUPER_ADMIN-only moderation privileges.
+      return { adminActor: "authorized_operator", role: "OPERATOR" };
     }
     return { errorResp: jsonResp({ ok: false, error: "Operator authorization denied.", code: "FORBIDDEN_ADMIN" }, 403, cors) };
   }
@@ -719,7 +721,7 @@ export async function handleV13Api(request, env, cors) {
   if ((path === "/api/admin/ban-customer" || path === "/api/admin/unban-customer") && method === "POST") {
     const authOp = await requireOperatorAuth(request, env, cors);
     if (authOp.errorResp) return authOp.errorResp;
-    if (authOp.role && authOp.role !== "SUPER_ADMIN") {
+    if (authOp.role !== "SUPER_ADMIN") {
       return jsonResp({ ok: false, error: "SUPER_ADMIN privileges required for user moderation.", code: "SUPER_ADMIN_REQUIRED" }, 403, cors);
     }
     const body = await request.json().catch(() => ({}));
