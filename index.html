@@ -668,7 +668,7 @@
 
   </div>
 
-  <script src="core.min.js?v=3.5.0"></script>
+  <script src="core.min.js?v=3.6.0"></script>
   <script>
     (function () {
       const URL_W = "https://alberopbr.goky40.workers.dev";
@@ -702,7 +702,14 @@
         box.scrollTop = box.scrollHeight;
 
         try {
-          const codecVal = (document.getElementById("codecArea")?.value || "").trim();
+          const roleVal = document.getElementById("fRole")?.value || window.getActiveRsiCase?.()?.claimant_role || "";
+          let codecVal = (document.getElementById("codecArea")?.value || "").trim();
+          if (!codecVal && window.RsiAiContextEngine && typeof window.getActiveRsiCase === "function") {
+            try {
+              const ctxObj = window.RsiAiContextEngine.buildAiContext(window.getActiveRsiCase());
+              codecVal = window.RsiAiContextEngine.formatPromptForChat(ctxObj);
+            } catch (_) {}
+          }
           const issueVal = document.getElementById("fIssue")?.value || "hijacked";
           const lang = document.getElementById("portalLangSelect")?.value || "ar";
 
@@ -712,6 +719,7 @@
             body: JSON.stringify({
               message: msg,
               contextSummary: codecVal.slice(0, 3600),
+              role: roleVal,
               issueType: issueVal,
               lang: lang
             })
@@ -734,11 +742,14 @@
         }
       };
 
-      window.setQuickChatPrompt = function (text) {
+      window.setQuickChatPrompt = function (text, autoSend = false) {
         const input = document.getElementById("aiChatInput");
         if (input) {
           input.value = text;
           input.focus();
+          if (autoSend && typeof window.sendAiChatMessage === "function") {
+            window.sendAiChatMessage();
+          }
         }
       };
 
@@ -749,8 +760,13 @@
         }
         if (autoAsk) {
           const input = document.getElementById("aiChatInput");
+          const roleVal = document.getElementById("fRole")?.value || "";
           if (input && !input.value) {
-            input.value = "حلل لي حالة الحساب ده بالكامل، وقولي مين اللي سحبه وإيه خطوات استرجاعه خطوة بخطوة؟";
+            input.value = roleVal === "buyer_pre"
+              ? "حلل لي أمان الحساب ده قبل الشراء، وهل فيه خطر سحب من البائع وإيه المطلوب أستلمه منه؟"
+              : roleVal === "buyer_own"
+                ? "إزاي أأمّن الحساب ده وأقفل أي ثغرات سحب قديمة خطوة بخطوة؟"
+                : "حلل لي حالة الحساب ده بالكامل، وقولي مين اللي سحبه وإيه الخطوات الصح خطوة بخطوة؟";
           }
         }
       };

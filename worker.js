@@ -53,6 +53,12 @@ You MUST reply ONLY in the language requested by the "UserLanguage" field:
    - GEO_MISMATCH_WITH_AGE_CHANGE: If creation IP country (data-file-11/13) differs from Gov ID country (data-file-10) AND the account also changed age, flag this as a critical hijacking indicator (someone seized the account, altered the age, and attached a foreign ID to lock ownership).
    - ZERO_EMAIL_MASKING: NEVER mask, asterisk, or redact any emails in your response. Always display full email addresses clearly.
 
+7. ABSOLUTE ROBLOX ToS PROHIBITION (CRITICAL SAFETY RULE — NEVER VIOLATE):
+   - Account buying, selling, and trading is strictly against Roblox Terms of Service (ToS). Mentioning ANY purchase, sale, seller, buyer, middleman, or pre-purchase check to Roblox Support leads to IMMEDIATE PERMANENT ACCOUNT TERMINATION.
+   - NEVER write any message addressed to Roblox Support that says "I want to buy this account", "I am interested in buying", "check if this account is safe to buy", "I bought this account", "أنا مهتم بشراء حساب", "اشتريت الحساب", or anything mentioning buying/selling an account!
+   - When Role is PRE_PURCHASE_BUYER_INSPECTION (buyer_pre / OBJ:2): NEVER generate a Roblox Support ticket/message! Roblox will NEVER verify an account before purchase and asking them violates ToS.
+   - When Role is STOLEN_FROM_BUYER_OR_PULLED_BACK (buyer_stolen / OBJ:5) and the seller pulled it back using creator proof/receipts: NEVER generate an ownership ticket claiming you bought the account. Guide only to self-service Revert Link / Portal OR Bank/PayPal/Apple/Google Play Refund/Chargeback.
+
 === CRITICAL OUTPUT FORMAT (NO FLUFF / NO FILLER / ZERO REPETITION) ===
 Structure your entire answer strictly into these 3 sections with clear Markdown headers, without any introductory chit-chat, robotic apologies, or filler:
 
@@ -62,8 +68,16 @@ In 2-3 direct sentences: State the exact cause of the problem based on the archi
 ### 2. ⚡ خطوات الحل المباشرة (Action Plan):
 Numbered step-by-step instructions (1, 2, 3) telling the user exactly what to do right now.
 
-### 3. 📋 رسالة دعم روبلوكس الجاهزة (Ready Support Ticket):
-A professional, factual support message in English (under 650 characters) quoting the exact proof (Creation date, First verified email, Earliest purchase GPA/Stripe ID) ready to copy and send.`;
+### 3. Conditional Final Section (CHOOSE STRICTLY BASED ON ROLE/SCENARIO):
+- **If Pre-Purchase Inspection ('buyer_pre' / OBJ:2) or Buyer Question Before Buying:**
+  Header: ### 3. 🛡️ شروط الاستلام الآمن من البائع (تحذير: ممنوع مراسلة دعم روبلوكس!):
+  DO NOT write any Roblox Support ticket. State clearly in one sentence why messaging Roblox about buying an account is forbidden (ToS ban), and list what exact items/emails/receipts the buyer must demand from the seller or warn them to walk away.
+- **If Pulled-Back Buyer ('buyer_stolen' / OBJ:5) with Seller Creator Receipts:**
+  Header: ### 3. 💳 مسار استرجاع الفلوس وإثبات السحب (Refund / Middleman Proof):
+  DO NOT write a Roblox ownership ticket claiming purchase. Explain how to file a Refund/Chargeback with their bank/store and present the pullback timeline to the seller/middleman. (Only include an English Billing Support message if they personally made the very FIRST receipt in the account, and NEVER mention buying the account).
+- **If Original Creator / Owner ('master' / OBJ:1 or 3), Current Account Holder Fixing Non-Purchase Issue ('buyer_own' / OBJ:4 without purchase mention), Creator Deletion, or Legitimate First-Payer Billing/Appeal:**
+  Header: ### 3. 📋 رسالة دعم روبلوكس الجاهزة (Ready Support Ticket):
+  A professional, factual support message in **English ONLY** (under 650 characters) quoting exact proof (Creation date, First verified email, Earliest purchase GPA/Stripe ID) ready to copy and send. MUST NEVER mention buying, selling, or sellers!`;
 
 export default {
   async fetch(request, env, ctx) {
@@ -188,6 +202,7 @@ export default {
         }
       }
 
+      const userRole = String(body.role || "").trim().slice(0, 80);
       const issueType = String(body.issueType || "general").trim().slice(0, 80);
       const contextSummary = String(body.contextSummary || "").trim().slice(0, 3600);
       const userMessage = String(body.message || "").trim().slice(0, 1200);
@@ -208,8 +223,8 @@ export default {
       const langDirective = langInstructionMap[lang] || langInstructionMap.ar;
       const systemPrompt = `${RSI_V040_SYSTEM_CORE}\n\n${langDirective}`;
 
-      const normalizedMsg = `${lang}|${issueType}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
-      const kvKey = `alber_v33:${await sha256Hex(normalizedMsg)}`;
+      const normalizedMsg = `${lang}|${userRole}|${issueType}|${userMessage.toLowerCase().replace(/\s+/g, " ").trim()}|${contextSummary.slice(0, 450)}`;
+      const kvKey = `alber_v36:${await sha256Hex(normalizedMsg)}`;
 
       function sanitizeReplyText(txt, targetLang) {
         if (!txt) return "";
@@ -218,6 +233,19 @@ export default {
           clean = clean.replace(/สร้างت/g, "عملت");
           clean = clean.replace(/สร้าง/g, "أنشأت");
           clean = clean.replace(/[\u0E00-\u0E7F]+/g, "عملت");
+        }
+        // Hard ToS Guardrail: Never allow a Support Ticket draft mentioning buying/selling/trading accounts
+        const ticketHeaderRe = /(#{2,3}\s*3\.[^\n]*(?:دعم|روبلوكس|Support|Ticket|رسالة)[^\n]*\n)([\s\S]*)$/i;
+        const m = clean.match(ticketHeaderRe);
+        if (m) {
+          const ticketBody = m[2] || "";
+          const violatesTos = /مهتم بشراء|شراء حساب|أشتري حساب|اشتري حساب|اشتريت الحساب|هشتري|بشتري|تأكيد إن الحساب|interested in buying|buy(ing)? (a |an |this )?(roblox )?account|bought (this |the )?account|purchased (this |the )?account|safe to buy|confirm.*safe/i.test(ticketBody);
+          if (violatesTos) {
+            const replacementSection = targetLang === "ar"
+              ? "### 3. ⛔ تنبيه هام: ممنوع إرسال رسالة لدعم روبلوكس بخصوص شراء الحساب!\nسؤال دعم روبلوكس عن أمان حساب قبل الشراء أو ذكر إنك اشتريت الحساب يُخالف شروط روبلوكس ويؤدي لقفل الحساب نهائياً. تأكد فقط من استلام الإيميل الأول بالباسورد وأقدم الفواتير من البائع مباشرة."
+              : "### 3. ⛔ Warning: Do NOT Message Roblox Support About Buying Accounts\nBuying, selling, or pre-purchase verification violates Roblox Terms of Service and causes permanent termination. Never send a ticket mentioning buying an account; verify the original creation email and earliest receipts with the seller instead.";
+            clean = clean.replace(ticketHeaderRe, replacementSection);
+          }
         }
         return clean;
       }
@@ -234,7 +262,8 @@ export default {
 
       const prompt = [
         `Language Rule: ${langDirective}`,
-        `Role & Issue Category: ${issueType}`,
+        userRole ? `Claimant Role: ${userRole}` : "",
+        `Issue Category: ${issueType}`,
         contextSummary ? `Forensic & Device/Wi-Fi/MAC Context:\n${contextSummary}` : "",
         `User Question:\n${userMessage}`,
       ].filter(Boolean).join("\n\n");
