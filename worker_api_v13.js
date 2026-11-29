@@ -649,8 +649,36 @@ export async function handleV13Api(request, env, cors) {
       }
       enriched.push({ ...acc, cases: linkedCases });
     }
+    let users = [];
+    try {
+      users = (await env.RSI_DB.prepare(
+        "SELECT user_id, auth_provider, verified_email, display_name, role, account_status, is_banned, visit_count, created_at, last_login_at FROM rsi_users ORDER BY last_login_at DESC LIMIT 200"
+      ).all()).results || [];
+    } catch (_) {
+      try {
+        users = (await env.RSI_DB.prepare(
+          "SELECT user_id, auth_provider, verified_email, display_name, account_status, visit_count, created_at, last_login_at FROM rsi_users ORDER BY last_login_at DESC LIMIT 200"
+        ).all()).results || [];
+      } catch (__) { users = []; }
+    }
+
+    const kvIntel = [];
+    let kvTelemetry = null;
+    if (env.ALBER_CACHE && typeof env.ALBER_CACHE.list === "function") {
+      try {
+        kvTelemetry = await env.ALBER_CACHE.get("telemetry:summary", "json");
+      } catch (_) {}
+      try {
+        const listed = await env.ALBER_CACHE.list({ prefix: "acct_intel:", limit: 50 });
+        for (const k of (listed?.keys || [])) {
+          const val = await env.ALBER_CACHE.get(k.name, "json").catch(() => null);
+          if (val) kvIntel.push({ key: k.name, username: k.name.replace(/^acct_intel:/, ""), ...val });
+        }
+      } catch (_) {}
+    }
+
     await recordAdminAudit(env, { adminActor, action: "VIEW_ACCOUNT_INDEX", targetType: "roblox_accounts", result: "OK" });
-    return jsonResp({ ok: true, accounts: enriched }, 200, cors);
+    return jsonResp({ ok: true, accounts: enriched, users, kv_intel: kvIntel, kv_telemetry: kvTelemetry }, 200, cors);
   }
 
   const adminCaseMatch = path.match(/^\/api\/admin\/cases\/([^/]+)$/);
