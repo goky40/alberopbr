@@ -1,0 +1,70 @@
+:root {
+  color-scheme: dark;
+
+  /* Surface & Canvas */
+  --rsi-bg: #060911;
+  --rsi-bg-grad-top: #0b1120;
+  --rsi-bg-grad-bottom: #050810;
+  --rsi-surface: #0e1424;
+  --rsi-surface-raised: #131c31;
+  --rsi-surface-muted: #070a13;
+
+  /* Typography & Ink */
+  --rsi-text: #f1f5f9;
+  --rsi-text-secondary: #cbd5e1;
+  --rsi-text-muted: #94a3b8;
+  --rsi-border: #263449;
+  --rsi-border-subtle: rgba(51, 65, 85, 0.55);
+
+  /* Semantic Interactive & Status Accents */
+  --rsi-primary: #06b6d4;
+  --rsi-primary-hover: #22d3ee;
+  --rsi-primary-ink: #020617;
+  --rsi-primary-tint: rgba(6, 182, 212, 0.14);
+
+  --rsi-success: #10b981;
+  --rsi-success-hover: #34d399;
+  --rsi-success-tint: rgba(16, 185, 129, 0.14);
+
+  --rsi-warning: #f59e0b;
+  --rsi-warning-tint: rgba(245, 158, 11, 0.14);
+
+  --rsi-danger: #ef4444;
+  --rsi-danger-tint: rgba(239, 68, 68, 0.14);
+
+  --rsi-info: #60a5fa;
+  --rsi-info-tint: rgba(96, 165, 250, 0.14);
+
+  /* Fonts */
+  --rsi-font-ui: "Cairo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --rsi-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing Scale */
+  --rsi-space-1: 0.25rem;
+  --rsi-space-2: 0.5rem;
+  --rsi-space-3: 0.75rem;
+  --rsi-space-4: 1rem;
+  --rsi-space-5: 1.25rem;
+  --rsi-space-6: 1.5rem;
+  --rsi-space-8: 2rem;
+
+  /* Radii */
+  --rsi-radius-sm: 0.5rem;
+  --rsi-radius-md: 0.75rem;
+  --rsi-radius-lg: 1rem;
+  --rsi-radius-xl: 1.25rem;
+  --rsi-radius-pill: 9999px;
+
+  /* Elevation & Motion */
+  --rsi-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 28px -16px rgba(0, 0, 0, 0.65);
+  --rsi-shadow-focus: 0 0 0 2px #060911, 0 0 0 4px #22d3ee;
+  --rsi-duration-fast: 140ms;
+  --rsi-duration-normal: 220ms;
+  --rsi-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layering */
+  --rsi-z-sticky: 20;
+  --rsi-z-drawer-backdrop: 40;
+  --rsi-z-drawer: 50;
+  --rsi-z-modal: 60;
+}

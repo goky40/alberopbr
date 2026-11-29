@@ -55,6 +55,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/rsi.min.css?v=1.1.0" />
   <style>
     h1 { font-size: 1.5rem; line-height: 2rem; font-weight: 800; }
     h2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 700; }
@@ -139,7 +140,7 @@
 <body class="min-h-screen bg-[#060911] text-slate-100 p-3 sm:p-5 pb-16 overflow-x-hidden">
   <div id="killScreen" class="hidden max-w-xl mx-auto mt-20 bg-rose-950/40 border border-rose-500/50 rounded-2xl p-8 text-center text-rose-300 font-bold text-base"></div>
 
-  <div id="appContent" class="max-w-7xl mx-auto space-y-4">
+  <div id="appContent" class="rsi-app-shell max-w-7xl mx-auto space-y-4">
 
     <!-- 1. EXECUTIVE BRANDED NAVBAR & HEADER -->
     <header class="rounded-2xl border border-slate-800 bg-[#0e1424] p-4 sm:p-5 shadow-sm">
@@ -194,7 +195,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
       <!-- LEFT/START SIDEBAR: MULTI-CASE SWITCHER & WORKSPACE CONTROLS -->
-      <aside id="rsiSidebar" class="hidden lg:block lg:col-span-3 bg-[#0e1424] border border-slate-800 rounded-2xl p-3.5 space-y-3 shadow-sm">
+      <aside id="rsiSidebar" class="rsi-sidebar hidden lg:block lg:col-span-3 bg-[#0e1424] border border-slate-800 rounded-2xl p-3.5 space-y-3 shadow-sm">
         <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
           <span data-i18n="sideWorkspaceTitle" class="text-xs font-bold text-white">🗂️ القضايا ومساحة العمل</span>
           <span id="rsiSidebarWorkspaceId" class="text-[10px] font-mono bg-slate-800 text-cyan-300 px-2 py-0.5 rounded border border-slate-700">INIT</span>
@@ -225,7 +226,7 @@
           </div>
         </div>
 
-        <div id="rsiSidebarCaseList" class="space-y-2 max-h-[52vh] overflow-y-auto pe-0.5"></div>
+        <div id="rsiSidebarCaseList" class="rsi-case-list space-y-2 max-h-[52vh] overflow-y-auto pe-0.5"></div>
 
         <div class="pt-2.5 border-t border-slate-800 grid grid-cols-2 gap-1.5">
           <button type="button" onclick="deleteRsiCookies()" data-i18n="sideDeleteCookies" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 py-1.5 px-2 rounded-lg text-[10px] font-semibold">🍪 حذف الكوكيز</button>
@@ -237,7 +238,7 @@
       <main id="rsiMainViewport" class="lg:col-span-9 space-y-4 min-w-0">
 
         <!-- Persistent 7-Point Case Orientation Bar -->
-        <div id="rsiContextBar" class="bg-[#0e1424] border border-slate-800 rounded-2xl px-4 py-3 shadow-sm"></div>
+        <div id="rsiContextBar" class="rsi-context-bar bg-[#0e1424] border border-slate-800 rounded-2xl px-4 py-3 shadow-sm"></div>
 
         <!-- VIEW 1: SINGLE GATEWAY (Shown strictly step-by-step on entry) -->
         <section id="rsiGatewayView" class="space-y-4"></section>
@@ -275,6 +276,7 @@
       </div>
 
       <div id="aiChatMessages" class="h-96 overflow-y-auto bg-[#070a13] border border-slate-800 rounded-xl p-4 space-y-3 text-xs leading-relaxed"></div>
+      <div id="aiPreSendNotice" class="rsi-pre-send-box space-y-1.5"><div class="font-bold text-cyan-300" id="aiPreSendTitle"></div><div class="text-slate-300 text-[11px]" id="aiPreSendBody"></div></div>
 
       <div class="flex gap-2">
         <textarea id="aiChatInput" data-i18n-placeholder="chatInputPlaceholder" class="flex-1 bg-[#070a13] border border-slate-700/80 focus:border-cyan-500 rounded-xl p-3 text-xs text-white outline-none resize-none h-14" rows="2"></textarea>

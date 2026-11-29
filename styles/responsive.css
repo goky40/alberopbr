@@ -1,0 +1,44 @@
+@media (max-width: 1023px) {
+  .rsi-workbench-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rsi-sidebar--drawer-open {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: var(--rsi-z-drawer);
+    width: 18rem;
+    max-width: 85vw;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 639px) {
+  .rsi-grid-2,
+  .rsi-grid-3,
+  .rsi-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .rsi-gateway-card,
+  .rsi-card {
+    padding: var(--rsi-space-3);
+  }
+
+  .rsi-btn,
+  .rsi-tab-btn,
+  .rsi-choice-card {
+    min-height: 2.5rem;
+  }
+
+  .rsi-modal {
+    padding: var(--rsi-space-3);
+  }
+}
+
+@media (min-width: 1440px) {
+  .rsi-app-shell {
+    max-width: 1440px;
+  }
+}
