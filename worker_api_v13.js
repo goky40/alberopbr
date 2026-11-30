@@ -349,6 +349,42 @@ export async function handleV13Api(request, env, cors) {
     }, 200, cors);
   }
 
+  // ── PROXY ARCHIVE DOWNLOAD (FOR DIRECT URL DATA INSPECTION) ─────────────────
+  if (path === "/api/proxy-archive" && method === "GET") {
+    const targetUrl = url.searchParams.get("url");
+    if (!targetUrl || !/^https?:\/\/.+/i.test(targetUrl)) {
+      return jsonResp({ ok: false, error: "Valid HTTP(S) URL required.", code: "INVALID_URL" }, 400, cors);
+    }
+    const lower = targetUrl.toLowerCase();
+    if (!lower.includes("access-results.zip") && !lower.includes(".zip")) {
+      return jsonResp({ ok: false, error: "Target URL must point to access-results.zip archive.", code: "INVALID_ARCHIVE_NAME" }, 400, cors);
+    }
+    try {
+      const upstream = await fetch(targetUrl, {
+        headers: { "User-Agent": "AlberOPBR-RSI-Forensics/1.3.0" }
+      });
+      if (!upstream.ok) {
+        return jsonResp({ ok: false, error: `Upstream server returned HTTP ${upstream.status}` }, 502, cors);
+      }
+      const cType = upstream.headers.get("Content-Type") || "application/zip";
+      const body = await upstream.arrayBuffer();
+      if (body.byteLength > 60 * 1024 * 1024) {
+        return jsonResp({ ok: false, error: "Archive exceeds maximum permitted size (60MB).", code: "PAYLOAD_TOO_LARGE" }, 413, cors);
+      }
+      return new Response(body, {
+        status: 200,
+        headers: {
+          ...cors,
+          "Content-Type": cType,
+          "Content-Disposition": 'attachment; filename="access-results.zip"',
+          "Cache-Control": "no-store"
+        }
+      });
+    } catch (e) {
+      return jsonResp({ ok: false, error: `Failed to fetch archive from URL: ${e?.message || e}` }, 502, cors);
+    }
+  }
+
   // ── 1. SESSION AUTHENTICATION (/api/auth/session) ────────────────────────────
   if (path === "/api/auth/session" && method === "POST") {
     if (!env.RSI_DB || !env.RSI_SESSION_SECRET) {
