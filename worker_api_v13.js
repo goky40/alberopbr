@@ -541,7 +541,47 @@ export async function handleV13Api(request, env, cors) {
     }
 
     let recurrence = null;
-    if (rbx) recurrence = await refreshRobloxAccountRecurrence(env.RSI_DB, rbx.normalized, rbx.display, nowIso);
+    if (rbx) {
+      recurrence = await refreshRobloxAccountRecurrence(env.RSI_DB, rbx.normalized, rbx.display, nowIso);
+      if (env.ALBER_CACHE) {
+        try {
+          const kvKey = `acct_intel:${rbx.normalized}`;
+          const existingIntel = await env.ALBER_CACHE.get(kvKey, "json").catch(() => null);
+          const snapObj = body.analysis_snapshot || body.snapshot || {};
+          const snapData = snapObj?.caseData || snapObj;
+          const rec = existingIntel && typeof existingIntel === "object" ? existingIntel : {
+            username: rbx.display,
+            total_lookups: 0,
+            pre_purchase_checks: 0,
+            reported_issues: 0,
+            stolen_or_pulled_reports: 0,
+            data_verified_pullbacks: 0,
+            data_counter_pulls: 0,
+            data_mass_reverts: 0,
+            has_archive_data: false,
+            age_change_flagged: false,
+            gov_id_flagged: false,
+            has_paid_receipts: false,
+            unique_reporter_hashes: [],
+            unique_buyer_hashes: [],
+            first_seen_at: nowIso,
+            last_seen_at: nowIso
+          };
+          rec.total_lookups = (rec.total_lookups || 0) + 1;
+          rec.last_seen_at = nowIso;
+          if (snapData && (snapData.actualPulls !== undefined || snapData.hasAgeChange !== undefined)) {
+            rec.has_archive_data = true;
+            rec.data_verified_pullbacks = Math.max(rec.data_verified_pullbacks || 0, Number(snapData.actualPulls || 0));
+            rec.data_counter_pulls = Math.max(rec.data_counter_pulls || 0, Number(snapData.counterPulls || 0));
+            rec.data_mass_reverts = Math.max(rec.data_mass_reverts || 0, Number(snapData.massReverts || 0));
+            if (snapData.hasAgeChange) rec.age_change_flagged = true;
+            if (snapData.govIdActive) rec.gov_id_flagged = true;
+            if (Number(snapData.paidCount || 0) > 0) rec.has_paid_receipts = true;
+          }
+          await env.ALBER_CACHE.put(kvKey, JSON.stringify(rec), { expirationTtl: 15552000 });
+        } catch (_) {}
+      }
+    }
     const saved = await env.RSI_DB.prepare("SELECT * FROM rsi_cases WHERE case_id = ? AND user_id = ?").bind(caseId, user.user_id).first();
     return jsonResp({ ok: true, case_record: saved, recurrence: recurrence ? { submission_count: recurrence.submission_count, distinct_customer_count: recurrence.distinct_customer_count } : null }, 200, cors);
   }
@@ -687,7 +727,62 @@ export async function handleV13Api(request, env, cors) {
         const listed = await env.ALBER_CACHE.list({ prefix: "acct_intel:", limit: 50 });
         for (const k of (listed?.keys || [])) {
           const val = await env.ALBER_CACHE.get(k.name, "json").catch(() => null);
-          if (val) kvIntel.push({ key: k.name, username: k.name.replace(/^acct_intel:/, ""), ...val });
+          if (val) {
+            const rawUser = val.username || k.name.replace(/^acct_intel:/, "");
+            const buyersCount = Array.isArray(val.unique_buyer_hashes) ? val.unique_buyer_hashes.length : (val.unique_buyers_checked || 0);
+            
+            // Cross-check with linked D1 accounts to backfill forensic indicators if available in snapshot
+            let verifiedPulls = val.data_verified_pullbacks || 0;
+            let counterPulls = val.data_counter_pulls || 0;
+            let ageFlagged = !!val.age_change_flagged;
+            let govFlagged = !!val.gov_id_flagged;
+            let paidFlagged = !!val.has_paid_receipts;
+
+            const normKey = rawUser.toLowerCase().replace(/^@+/, "");
+            const d1Acc = enriched.find(a => (a.normalized_username || "").toLowerCase() === normKey);
+            if (d1Acc && Array.isArray(d1Acc.cases)) {
+              for (const c of d1Acc.cases) {
+                if (c.snapshot_json) {
+                  try {
+                    const snap = JSON.parse(c.snapshot_json);
+                    const cd = snap?.caseData || snap;
+                    if (cd.actualPulls) verifiedPulls = Math.max(verifiedPulls, Number(cd.actualPulls));
+                    if (cd.counterPulls) counterPulls = Math.max(counterPulls, Number(cd.counterPulls));
+                    if (cd.hasAgeChange) ageFlagged = true;
+                    if (cd.govIdActive) govFlagged = true;
+                    if (cd.paidCount) paidFlagged = true;
+                  } catch (_) {}
+                }
+                if (Array.isArray(c.billing) && c.billing.length > 0) paidFlagged = true;
+              }
+            }
+
+            kvIntel.push({
+              key: k.name,
+              username: rawUser,
+              lookups: val.total_lookups || 0,
+              total_lookups: val.total_lookups || 0,
+              buyers: buyersCount,
+              unique_buyers_checked: buyersCount,
+              issues: val.reported_issues || 0,
+              reported_issues: val.reported_issues || 0,
+              pulls: verifiedPulls,
+              data_verified_pullbacks: verifiedPulls,
+              counter_pulls: counterPulls,
+              data_counter_pulls: counterPulls,
+              mass_reverts: val.data_mass_reverts || 0,
+              data_mass_reverts: val.data_mass_reverts || 0,
+              age_change_flagged: ageFlagged,
+              gov_id_flagged: govFlagged,
+              has_archive_data: !!val.has_archive_data,
+              has_paid_receipts: paidFlagged,
+              firstSeen: val.first_seen_at || null,
+              lastSeen: val.last_seen_at || null,
+              first_seen_at: val.first_seen_at || null,
+              last_seen_at: val.last_seen_at || null,
+              ...val
+            });
+          }
         }
       } catch (_) {}
     }
